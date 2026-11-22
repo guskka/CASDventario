@@ -3,6 +3,17 @@
 // arquivo .env na pasta do frontend com: VITE_API_URL=http://endereco:porta
 export const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:3333";
 
+// Formulário multipart: "dados" (JSON) + as fotos no campo "fotos" (item 25).
+function formularioComFotos(dados, fotos) {
+  const formulario = new FormData();
+  formulario.append("dados", JSON.stringify(dados));
+  fotos.forEach((blob, i) => {
+    const extensao = blob.type === "image/webp" ? "webp" : "jpg";
+    formulario.append("fotos", blob, `foto-${i + 1}.${extensao}`);
+  });
+  return formulario;
+}
+
 // Função genérica que todas as chamadas usam por baixo dos panos.
 // Ela já lida com JSON e com erros vindos da API.
 async function request(caminho, opcoes = {}) {
@@ -361,10 +372,11 @@ export function listarEmprestimos(situacao) {
 
 // dados: { notebookId, alunoRm, previsaoDevolucao: "AAAA-MM-DD", checklist: {...} }
 // O notebook passa a "emprestado" sozinho; a API recusa se não estiver disponível.
-export function registrarEmprestimo(dados) {
+// fotos = Blobs (de 1 a 8) do notebook na saída, já reduzidos (lib/fotos.js).
+export function registrarEmprestimo(dados, fotos) {
   return request("/emprestimos", {
     method: "POST",
-    body: JSON.stringify(dados),
+    body: formularioComFotos(dados, fotos),
   });
 }
 
@@ -383,10 +395,11 @@ export function desfazerEmprestimo(id) {
 
 // dados: { emprestimoId, checklist: {...}, dataDevolucao?, enviarParaManutencao? }
 // O notebook volta a ficar disponível, ou vai para manutenção se voltou com dano.
-export function registrarDevolucao(dados) {
+// fotos = Blobs (de 1 a 8) do notebook na volta, já reduzidos (lib/fotos.js).
+export function registrarDevolucao(dados, fotos) {
   return request("/devolucoes", {
     method: "POST",
-    body: JSON.stringify(dados),
+    body: formularioComFotos(dados, fotos),
   });
 }
 
@@ -408,11 +421,26 @@ export function buscarNotebook(id) {
   return request(`/notebooks/${id}`);
 }
 
-export function cadastrarNotebook(dados) {
+// dados inclui checklist (estado das peças ao chegar); fotos = de 1 a 8 Blobs.
+export function cadastrarNotebook(dados, fotos) {
   return request("/notebooks", {
     method: "POST",
-    body: JSON.stringify(dados),
+    body: formularioComFotos(dados, fotos),
   });
+}
+
+// Adiciona fotos ao cadastro (máximo 8 no total). Num notebook antigo, sem o
+// estado do cadastro, mande também o checklist. Devolve o notebook atualizado.
+export function adicionarFotosNotebook(id, fotos, checklist) {
+  return request(`/notebooks/${id}/fotos`, {
+    method: "PATCH",
+    body: formularioComFotos(checklist ? { checklist } : {}, fotos),
+  });
+}
+
+// Remove uma foto do cadastro (fica sempre pelo menos 1). Devolve o notebook.
+export function removerFotoNotebook(id, idFoto) {
+  return request(`/notebooks/${id}/fotos/${idFoto}`, { method: "DELETE" });
 }
 
 export function atualizarNotebook(id, dados) {

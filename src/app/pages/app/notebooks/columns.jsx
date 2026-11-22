@@ -1,4 +1,5 @@
 import { createColumnHelper } from '@tanstack/react-table';
+import { CameraSlashIcon } from '@phosphor-icons/react';
 
 import { DataTable } from '../user-management/data-table';
 import { Badge } from '@/components/ui/badge';
@@ -26,7 +27,21 @@ const notebooksColumns = columnHelper.columns([
     {
       id: 'modelo',
       header: 'Modelo',
-      cell: ({ row }) => <span className="font-medium">{row.original.modelo}</span>,
+      // Notebook cadastrado antes das fotos (item 25): ícone de "sem fotos".
+      cell: ({ row }) => (
+        <div className="flex min-w-0 items-center gap-1.5">
+          {row.original.qtd_fotos === 0 && (
+            <CameraSlashIcon
+              className="size-4 shrink-0 text-muted-foreground"
+              aria-label="Sem fotos do cadastro"
+              role="img"
+            >
+              <title>Sem fotos do cadastro: adicione pelo Editar</title>
+            </CameraSlashIcon>
+          )}
+          <span className="truncate font-medium">{row.original.modelo}</span>
+        </div>
+      ),
     },
   ),
 

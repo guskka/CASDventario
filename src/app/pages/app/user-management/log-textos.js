@@ -106,6 +106,9 @@ const CAMPOS = {
   portas_usb_c: 'Portas USB-C',
   observacoes: 'Observações',
   url_foto: 'Foto',
+  qtd_fotos: 'Fotos do cadastro',
+  qtd_fotos_saida: 'Fotos na saída',
+  qtd_fotos_devolucao: 'Fotos na devolução',
 };
 
 export function rotuloCampo(campo) {

@@ -6,6 +6,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
+import PainelFotos from '@/components/painel-fotos';
+import { urlFoto } from '@/lib/fotos';
 import {
   Table,
   TableBody,
@@ -29,6 +31,9 @@ function Estado({ valor, mudou }) {
   );
 }
 
+const fotosDoPainel = (checklist) =>
+  (checklist?.fotos ?? []).map((f) => ({ chave: f.id_foto_notebook, src: urlFoto(f.url_foto) }));
+
 const STATUS_NOTEBOOK = {
   DISPONIVEL: 'Disponível',
   INDISPONIVEL: 'Indisponível (emprestado)',
@@ -45,7 +50,7 @@ export default function EmprestimoDetalhesDialog({ emprestimo, onFechar }) {
 
   return (
     <Dialog open={Boolean(emprestimo)} onOpenChange={(aberta) => !aberta && onFechar()}>
-      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
         {emprestimo && (
           <>
             <DialogHeader>
@@ -123,6 +128,14 @@ export default function EmprestimoDetalhesDialog({ emprestimo, onFechar }) {
                 <span className="text-muted-foreground">Observações na devolução: </span>
                 {volta.observacoes}
               </p>
+            )}
+
+            {/* Fotos (item 25): saída e volta lado a lado, para comparar */}
+            {(saida?.fotos?.length > 0 || volta?.fotos?.length > 0) && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <PainelFotos titulo="Fotos na saída" fotos={fotosDoPainel(saida)} />
+                {volta && <PainelFotos titulo="Fotos na devolução" fotos={fotosDoPainel(volta)} />}
+              </div>
             )}
           </>
         )}

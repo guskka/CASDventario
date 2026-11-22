@@ -16,14 +16,18 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import PainelFotos from '@/components/painel-fotos';
 import { registrarDevolucao } from '@/lib/api';
+import { MIN_FOTOS, urlFoto, useFotosNovas } from '@/lib/fotos';
 import { avisar, EMPRESTIMOS_ALTERADOS, NOTEBOOKS_ALTERADOS } from '@/lib/eventos';
 import ChecklistCampos from './checklist-campos';
 import { formatarDataSemHora } from '../../remessas/remessas-textos';
 import { checklistParaFormulario, hojeMaisDias, partesComDano } from '../emprestimos-textos';
 
 // Janela "Registrar devolução": checklist de volta (começa igual ao da saída,
-// é só mudar o que estiver diferente) e mostra para onde o notebook vai.
+// é só mudar o que estiver diferente), de 1 a 8 fotos de como o notebook
+// voltou (item 25), com as fotos da saída ao lado para comparar, e mostra
+// para onde o notebook vai.
 export default function DevolucaoDialog({ emprestimo }) {
   const saida = checklistParaFormulario(emprestimo.checklist_saida);
 
@@ -32,6 +36,7 @@ export default function DevolucaoDialog({ emprestimo }) {
   const [checklist, setChecklist] = useState(saida);
   const [observacoes, setObservacoes] = useState('');
   const [manutencao, setManutencao] = useState(false);
+  const fotos = useFotosNovas();
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
 
@@ -41,6 +46,7 @@ export default function DevolucaoDialog({ emprestimo }) {
       setChecklist(checklistParaFormulario(emprestimo.checklist_saida));
       setObservacoes('');
       setManutencao(false);
+      fotos.limpar();
       setErro('');
     }
     setAberta(abrir);
@@ -53,6 +59,10 @@ export default function DevolucaoDialog({ emprestimo }) {
   async function handleSubmit(event) {
     event.preventDefault();
     setErro('');
+    if (fotos.fotos.length < MIN_FOTOS) {
+      setErro('Adicione pelo menos 1 foto de como o notebook voltou (botão "Enviar imagem").');
+      return;
+    }
 
     const dados = {
       emprestimoId: emprestimo.id_emprestimo_notebook,
@@ -66,7 +76,10 @@ export default function DevolucaoDialog({ emprestimo }) {
 
     setSalvando(true);
     try {
-      const devolucao = await registrarDevolucao(dados);
+      const devolucao = await registrarDevolucao(
+        dados,
+        fotos.fotos.map((f) => f.blob),
+      );
       toast.add({
         type: 'success',
         description: devolucao.motivo_manutencao
@@ -96,7 +109,7 @@ export default function DevolucaoDialog({ emprestimo }) {
       >
         <ArrowUDownLeftIcon />
       </DialogTrigger>
-      <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Registrar devolução</DialogTitle>
           <DialogDescription>
@@ -106,63 +119,87 @@ export default function DevolucaoDialog({ emprestimo }) {
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
-          <FieldGroup>
-            {erro && <p className="text-sm text-destructive">{erro}</p>}
+          {erro && <p className="mb-4 text-sm text-destructive">{erro}</p>}
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+            <FieldGroup className="min-w-0">
 
-            <Field>
-              <Label htmlFor="devolucao-data">Data da devolução</Label>
-              <Input
-                id="devolucao-data"
-                type="date"
-                max={hojeMaisDias(0)}
-                value={data}
-                onChange={(e) => setData(e.target.value)}
-              />
-            </Field>
+              <Field>
+                <Label htmlFor="devolucao-data">Data da devolução</Label>
+                <Input
+                  id="devolucao-data"
+                  type="date"
+                  max={hojeMaisDias(0)}
+                  value={data}
+                  onChange={(e) => setData(e.target.value)}
+                />
+              </Field>
 
-            <div className="space-y-2">
-              <h4 className="font-semibold">Checklist de devolução</h4>
-              <p className="text-sm text-muted-foreground">
-                Já vem igual ao checklist de saída: mude só o que estiver diferente agora.
-              </p>
-              <ChecklistCampos
-                prefixo="volta"
-                valores={checklist}
-                onChange={(chave, valor) => setChecklist((atual) => ({ ...atual, [chave]: valor }))}
-                observacoes={observacoes}
-                onObservacoes={setObservacoes}
-                referencia={saida}
-              />
-            </div>
-
-            {/* Para onde o notebook vai depois da devolução */}
-            <div
-              className={`flex items-start gap-3 rounded-md border p-3 ${vaiParaManutencao ? 'border-destructive/50' : ''}`}
-            >
-              {vaiParaManutencao ? (
-                <WrenchIcon className="mt-0.5 shrink-0 text-destructive" />
-              ) : (
-                <CheckCircleIcon weight="fill" className="mt-0.5 shrink-0 text-primary" />
-              )}
-              <div className="space-y-2 text-sm">
-                <p>
-                  O notebook vai ficar:{' '}
-                  <strong>{vaiParaManutencao ? 'Em manutenção' : 'Disponível'}</strong>
-                  {comDano.length > 0 && ` (com dano: ${comDano.join(', ')})`}
+              <div className="space-y-2">
+                <h4 className="font-semibold">Checklist de devolução</h4>
+                <p className="text-sm text-muted-foreground">
+                  Já vem igual ao checklist de saída: mude só o que estiver diferente agora.
                 </p>
-                {comDano.length === 0 && (
-                  <label className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={manutencao}
-                      onChange={(e) => setManutencao(e.target.checked)}
-                    />
-                    Mandar para manutenção mesmo assim (ex: faltou o carregador)
-                  </label>
-                )}
+                <ChecklistCampos
+                  prefixo="volta"
+                  valores={checklist}
+                  onChange={(chave, valor) => setChecklist((atual) => ({ ...atual, [chave]: valor }))}
+                  observacoes={observacoes}
+                  onObservacoes={setObservacoes}
+                  referencia={saida}
+                />
               </div>
-            </div>
-          </FieldGroup>
+
+              {/* Para onde o notebook vai depois da devolução */}
+              <div
+                className={`flex items-start gap-3 rounded-md border p-3 ${vaiParaManutencao ? 'border-destructive/50' : ''}`}
+              >
+                {vaiParaManutencao ? (
+                  <WrenchIcon className="mt-0.5 shrink-0 text-destructive" />
+                ) : (
+                  <CheckCircleIcon weight="fill" className="mt-0.5 shrink-0 text-primary" />
+                )}
+                <div className="space-y-2 text-sm">
+                  <p>
+                    O notebook vai ficar:{' '}
+                    <strong>{vaiParaManutencao ? 'Em manutenção' : 'Disponível'}</strong>
+                    {comDano.length > 0 && ` (com dano: ${comDano.join(', ')})`}
+                  </p>
+                  {comDano.length === 0 && (
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={manutencao}
+                        onChange={(e) => setManutencao(e.target.checked)}
+                      />
+                      Mandar para manutenção mesmo assim (ex: faltou o carregador)
+                    </label>
+                  )}
+                </div>
+              </div>
+            </FieldGroup>
+            <aside className="min-w-0 space-y-6 lg:sticky lg:top-0 lg:self-start">
+              <PainelFotos
+                titulo="Fotos na devolução"
+                obrigatorio
+                dica="De 1 a 8 fotos de como o notebook voltou."
+                fotos={fotos.fotos}
+                onEscolher={(blobs) => {
+                  setErro('');
+                  fotos.adicionar(blobs);
+                }}
+                onRemover={fotos.remover}
+              />
+              {emprestimo.checklist_saida?.fotos?.length > 0 && (
+                <PainelFotos
+                  titulo="Como ele saiu"
+                  fotos={emprestimo.checklist_saida.fotos.map((f) => ({
+                    chave: f.id_foto_notebook,
+                    src: urlFoto(f.url_foto),
+                  }))}
+                />
+              )}
+            </aside>
+          </div>
           <DialogFooter className="mt-4">
             <Button type="submit" disabled={salvando}>
               {salvando ? 'Registrando...' : 'Registrar devolução'}
