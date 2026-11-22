@@ -21,11 +21,13 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from '@/components/ui/toast';
 import { importarAlunos, previaImportacaoAlunos } from '@/lib/api';
 import { avisar, ALUNOS_ALTERADOS } from '@/lib/eventos';
 import { baixarModeloAlunos, lerPlanilhaAlunos } from '@/lib/planilha-alunos';
-import { CURSOS, STATUS_ALUNO, rotulo } from '../alunos-textos';
+import { CURSOS, STATUS_ALUNO, VARIANTE_STATUS, rotulo } from '../alunos-textos';
 
 function plural(n, um, varios) {
   return `${n} ${n === 1 ? um : varios}`;
@@ -66,8 +68,25 @@ function TabelaPrevia({ colunas, linhas, vazio }) {
 
 const COLUNA_LINHA = { titulo: 'Linha', classe: 'w-16 text-muted-foreground', valor: (l) => l.linha };
 
-// "Importar planilha" (item 17a): escolher o arquivo, ver a prévia e confirmar.
-// Nada é salvo antes de clicar em "Importar N alunos"; a API confere tudo de novo.
+// Como cada campo de um aluno já cadastrado aparece na lista "o que muda".
+const NOME_DO_CAMPO = { nome_completo: 'Nome', email: 'Email', curso: 'Curso', turma: 'Turma' };
+function valorDoCampo(campo, valor) {
+  if (campo === 'curso') return rotulo(CURSOS, valor);
+  if (campo === 'turma') return valor ?? 'Sem turma';
+  return valor;
+}
+
+// Texto do botão principal, conforme o que vai acontecer.
+function textoDoBotao(novos, atualizar) {
+  if (novos && atualizar) return `Importar ${novos} e atualizar ${atualizar}`;
+  if (atualizar) return `Atualizar ${plural(atualizar, 'aluno', 'alunos')}`;
+  return `Importar ${plural(novos, 'aluno', 'alunos')}`;
+}
+
+// "Importar planilha" (itens 17a e 17b): escolher o arquivo, ver a prévia e
+// confirmar. Na prévia, os alunos já cadastrados mostram o que mudaria, e só
+// são atualizados os que forem marcados. Nada é salvo antes do clique no botão
+// principal; a API confere tudo de novo.
 export default function ImportarAlunosDialog() {
   const entrada = useRef(null);
   const [aberta, setAberta] = useState(false);
@@ -79,12 +98,15 @@ export default function ImportarAlunosDialog() {
   const [lendo, setLendo] = useState(false);
   const [importando, setImportando] = useState(false);
   const [baixando, setBaixando] = useState(false);
+  // RMs dos alunos já cadastrados marcados para atualizar
+  const [atualizar, setAtualizar] = useState(() => new Set());
 
   function recomecar() {
     setArquivo('');
     setLinhas(null);
     setPrevia(null);
     setErro('');
+    setAtualizar(new Set());
   }
 
   function abrirOuFechar(abrir) {
@@ -121,7 +143,15 @@ export default function ImportarAlunosDialog() {
       const resultado = await previaImportacaoAlunos(lido.linhas);
       setLinhas(lido.linhas);
       setPrevia(resultado);
-      setAba(resultado.problemas.length ? 'problemas' : 'novos');
+      // Abre na aba que pede atenção primeiro.
+      const comMudanca = resultado.existentes.some((e) => e.mudancas.length);
+      setAba(
+        resultado.problemas.length
+          ? 'problemas'
+          : resultado.novos.length || !comMudanca
+            ? 'novos'
+            : 'existentes',
+      );
     } catch (err) {
       setErro(err.message);
     } finally {
@@ -133,11 +163,14 @@ export default function ImportarAlunosDialog() {
     setErro('');
     setImportando(true);
     try {
-      const resultado = await importarAlunos(linhas);
+      const resultado = await importarAlunos(linhas, [...atualizar]);
+      const partes = [];
+      if (resultado.importados) partes.push(plural(resultado.importados, 'aluno importado', 'alunos importados'));
+      if (resultado.atualizados) partes.push(plural(resultado.atualizados, 'aluno atualizado', 'alunos atualizados'));
       toast.add({
         type: 'success',
         description:
-          `${plural(resultado.importados, 'aluno importado', 'alunos importados')}.` +
+          `${partes.join(' e ')}.` +
           (resultado.com_problema
             ? ` ${plural(resultado.com_problema, 'linha com problema ficou', 'linhas com problema ficaram')} de fora.`
             : ''),
@@ -154,6 +187,21 @@ export default function ImportarAlunosDialog() {
   const novos = previa?.novos ?? [];
   const problemas = previa?.problemas ?? [];
   const existentes = previa?.existentes ?? [];
+  const comMudanca = existentes.filter((e) => e.mudancas.length);
+  const todosMarcados = comMudanca.length > 0 && comMudanca.every((e) => atualizar.has(e.rm));
+  const algumMarcado = comMudanca.some((e) => atualizar.has(e.rm));
+
+  function marcar(rm, marcado) {
+    setAtualizar((atual) => {
+      const novo = new Set(atual);
+      if (marcado) novo.add(rm);
+      else novo.delete(rm);
+      return novo;
+    });
+  }
+  function marcarTodos(marcado) {
+    setAtualizar(marcado ? new Set(comMudanca.map((e) => e.rm)) : new Set());
+  }
 
   return (
     <Dialog open={aberta} onOpenChange={abrirOuFechar}>
@@ -271,7 +319,17 @@ export default function ImportarAlunosDialog() {
                   colunas={[
                     COLUNA_LINHA,
                     { titulo: 'RM', classe: 'w-24', valor: (l) => l.rm || '—' },
-                    { titulo: 'Nome', valor: (l) => l.nome || '—' },
+                    {
+                      titulo: 'Nome',
+                      valor: (l) => (
+                        <>
+                          {l.nome || '—'}
+                          {l.ja_cadastrado && (
+                            <span className="block text-xs text-muted-foreground">já cadastrado</span>
+                          )}
+                        </>
+                      ),
+                    },
                     {
                       titulo: 'O que corrigir',
                       valor: (l) => <span className="text-destructive">{l.motivos.join('; ')}</span>,
@@ -280,20 +338,69 @@ export default function ImportarAlunosDialog() {
                 />
               </TabsContent>
               <TabsContent value="existentes">
-                <p className="mb-2 text-sm text-muted-foreground">
-                  Já estão cadastrados (mesmo RM) e não serão alterados.
-                </p>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm text-muted-foreground">
+                    Marque quem deve receber os dados da planilha. Célula vazia não muda nada, e o
+                    status (ativo ou inativo) continua o mesmo.
+                  </p>
+                  {comMudanca.length > 0 && (
+                    <label className="flex shrink-0 items-center gap-2 text-sm font-medium">
+                      <Checkbox
+                        checked={todosMarcados}
+                        indeterminate={algumMarcado && !todosMarcados}
+                        onCheckedChange={marcarTodos}
+                      />
+                      Marcar todos ({comMudanca.length})
+                    </label>
+                  )}
+                </div>
                 <TabelaPrevia
                   vazio="Nenhum aluno desta planilha já estava cadastrado."
                   linhas={existentes}
                   colunas={[
+                    {
+                      titulo: 'Atualizar',
+                      classe: 'w-20',
+                      valor: (l) =>
+                        l.mudancas.length ? (
+                          <Checkbox
+                            checked={atualizar.has(l.rm)}
+                            onCheckedChange={(marcado) => marcar(l.rm, marcado)}
+                            aria-label={`Atualizar ${l.nome_cadastrado}`}
+                          />
+                        ) : null,
+                    },
                     COLUNA_LINHA,
                     { titulo: 'RM', classe: 'w-24', valor: (l) => l.rm },
-                    { titulo: 'Nome no sistema', valor: (l) => l.nome_cadastrado },
                     {
-                      titulo: 'Status',
-                      classe: 'w-24',
-                      valor: (l) => rotulo(STATUS_ALUNO, l.status_cadastrado),
+                      titulo: 'Nome no sistema',
+                      valor: (l) => (
+                        <>
+                          {l.nome_cadastrado}
+                          {l.status_cadastrado !== 'ATIVO' && (
+                            <Badge variant={VARIANTE_STATUS[l.status_cadastrado]} className="ml-2">
+                              {rotulo(STATUS_ALUNO, l.status_cadastrado)}
+                            </Badge>
+                          )}
+                        </>
+                      ),
+                    },
+                    {
+                      titulo: 'O que muda',
+                      classe: '[overflow-wrap:anywhere]',
+                      valor: (l) =>
+                        l.mudancas.length ? (
+                          <ul className="space-y-0.5">
+                            {l.mudancas.map((m) => (
+                              <li key={m.campo}>
+                                <span className="text-muted-foreground">{NOME_DO_CAMPO[m.campo]}:</span>{' '}
+                                {valorDoCampo(m.campo, m.antes)} → <strong className="font-medium">{valorDoCampo(m.campo, m.depois)}</strong>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <span className="text-muted-foreground">Sem mudanças</span>
+                        ),
                     },
                   ]}
                 />
@@ -311,10 +418,11 @@ export default function ImportarAlunosDialog() {
         <DialogFooter>
           <DialogClose render={<Button variant="outline">Cancelar</Button>} />
           {previa && (
-            <Button onClick={importar} disabled={importando || lendo || novos.length === 0}>
-              {importando
-                ? 'Importando...'
-                : `Importar ${plural(novos.length, 'aluno', 'alunos')}`}
+            <Button
+              onClick={importar}
+              disabled={importando || lendo || (novos.length === 0 && atualizar.size === 0)}
+            >
+              {importando ? 'Salvando...' : textoDoBotao(novos.length, atualizar.size)}
             </Button>
           )}
         </DialogFooter>

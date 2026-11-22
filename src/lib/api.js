@@ -204,7 +204,8 @@ export function deletarAluno(rm) {
 }
 
 // Importação por planilha. linhas = [{ linha, rm, nome, email, curso, turma }].
-// A prévia só confere; importar cadastra os novos sem problema.
+// A prévia só confere; importar cadastra os novos sem problema e atualiza os já
+// cadastrados cujos RMs estão em "atualizar".
 export function previaImportacaoAlunos(linhas) {
   return request("/alunos/importar/previa", {
     method: "POST",
@@ -212,10 +213,10 @@ export function previaImportacaoAlunos(linhas) {
   });
 }
 
-export function importarAlunos(linhas) {
+export function importarAlunos(linhas, atualizar = []) {
   return request("/alunos/importar", {
     method: "POST",
-    body: JSON.stringify({ linhas }),
+    body: JSON.stringify({ linhas, atualizar }),
   });
 }
 

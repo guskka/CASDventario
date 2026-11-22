@@ -136,7 +136,8 @@ export async function baixarModeloAlunos() {
     ['Curso', 'Obrigatório: Extensivo ou Semi-extensivo'],
     ['Turma', 'Opcional: T1, T2, T3 ou T4 (vazio = sem turma)'],
     ['', ''],
-    ['Dica', 'Preencha a aba "Alunos" a partir da linha 2. Alunos que já estão cadastrados (mesmo RM) são ignorados, então dá para enviar o mesmo arquivo de novo depois de corrigir.'],
+    ['Alunos já cadastrados', 'Se o RM já existe no sistema, a prévia mostra o que mudaria e você escolhe quem atualizar. Para esses alunos, célula vazia = não muda; para tirar a turma, escreva "Sem turma". O email só muda se vier preenchido. O status (ativo ou inativo) nunca muda pela planilha.'],
+    ['Dica', 'Preencha a aba "Alunos" a partir da linha 2. Dá para enviar o mesmo arquivo de novo depois de corrigir: ninguém é cadastrado duas vezes.'],
   ];
   await writeExcelFile([
     {
