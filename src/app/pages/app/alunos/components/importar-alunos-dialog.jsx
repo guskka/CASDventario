@@ -26,7 +26,11 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from '@/components/ui/toast';
 import { importarAlunos, previaImportacaoAlunos } from '@/lib/api';
 import { avisar, ALUNOS_ALTERADOS } from '@/lib/eventos';
-import { baixarModeloAlunos, lerPlanilhaAlunos } from '@/lib/planilha-alunos';
+import {
+  baixarLinhasComProblema,
+  baixarModeloAlunos,
+  lerPlanilhaAlunos,
+} from '@/lib/planilha-alunos';
 import { CURSOS, STATUS_ALUNO, VARIANTE_STATUS, rotulo } from '../alunos-textos';
 
 function plural(n, um, varios) {
@@ -114,6 +118,15 @@ export default function ImportarAlunosDialog() {
     setAberta(abrir);
   }
 
+  // Item 17c: as linhas recusadas, com o motivo, num .xlsx para corrigir e reenviar.
+  async function baixarProblemas(linhasLidas, lista, nome) {
+    try {
+      await baixarLinhasComProblema(linhasLidas, lista, nome);
+    } catch {
+      toast.add({ type: 'error', description: 'Não foi possível gerar a planilha das linhas com problema.' });
+    }
+  }
+
   async function baixarModelo() {
     setBaixando(true);
     try {
@@ -167,6 +180,8 @@ export default function ImportarAlunosDialog() {
       const partes = [];
       if (resultado.importados) partes.push(plural(resultado.importados, 'aluno importado', 'alunos importados'));
       if (resultado.atualizados) partes.push(plural(resultado.atualizados, 'aluno atualizado', 'alunos atualizados'));
+      // Com linhas de fora, o aviso oferece baixá-las (a janela fecha a seguir).
+      const [linhasLidas, lista, nome] = [linhas, previa?.problemas ?? [], arquivo];
       toast.add({
         type: 'success',
         description:
@@ -174,6 +189,13 @@ export default function ImportarAlunosDialog() {
           (resultado.com_problema
             ? ` ${plural(resultado.com_problema, 'linha com problema ficou', 'linhas com problema ficaram')} de fora.`
             : ''),
+        ...(lista.length && {
+          timeout: 15000,
+          actionProps: {
+            children: 'Baixar linhas com problema',
+            onClick: () => baixarProblemas(linhasLidas, lista, nome),
+          },
+        }),
       });
       avisar(ALUNOS_ALTERADOS);
       setAberta(false);
@@ -309,10 +331,22 @@ export default function ImportarAlunosDialog() {
                 />
               </TabsContent>
               <TabsContent value="problemas">
-                <p className="mb-2 text-sm text-muted-foreground">
-                  Estas linhas ficam de fora. Corrija na planilha e envie o arquivo de novo:
-                  quem já foi importado não se repete.
-                </p>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">
+                    Estas linhas ficam de fora. Corrija e envie de novo: quem já foi importado não
+                    se repete.
+                  </p>
+                  {problemas.length > 0 && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => baixarProblemas(linhas, problemas, arquivo)}
+                    >
+                      <DownloadSimpleIcon />
+                      Baixar linhas com problema
+                    </Button>
+                  )}
+                </div>
                 <TabelaPrevia
                   vazio="Nenhuma linha com problema."
                   linhas={problemas}

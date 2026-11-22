@@ -124,10 +124,14 @@ export async function lerPlanilhaAlunos(arquivo) {
   return { linhas };
 }
 
-// Modelo para baixar: aba "Alunos" com os títulos e aba "Como preencher".
-export async function baixarModeloAlunos() {
-  const { default: writeExcelFile } = await import('write-excel-file/browser');
-  const titulo = (valor) => ({ value: valor, fontWeight: 'bold', backgroundColor: '#E8EEF7' });
+// ---------- Arquivos para baixar (modelo e linhas com problema) ----------
+
+const TITULOS_MODELO = ['RM', 'Nome completo', 'Email', 'Curso', 'Turma'];
+const LARGURAS_MODELO = [{ width: 12 }, { width: 40 }, { width: 55 }, { width: 18 }, { width: 10 }];
+const titulo = (valor) => ({ value: valor, fontWeight: 'bold', backgroundColor: '#E8EEF7' });
+
+// Aba "Como preencher", igual no modelo e no arquivo de correção.
+function abaComoPreencher() {
   const instrucoes = [
     ['Coluna', 'Como preencher'],
     ['RM', 'Obrigatório. Exatamente 7 números, sem zero na frente. Ex.: 1234567'],
@@ -139,19 +143,66 @@ export async function baixarModeloAlunos() {
     ['Alunos já cadastrados', 'Se o RM já existe no sistema, a prévia mostra o que mudaria e você escolhe quem atualizar. Para esses alunos, célula vazia = não muda; para tirar a turma, escreva "Sem turma". O email só muda se vier preenchido. O status (ativo ou inativo) nunca muda pela planilha.'],
     ['Dica', 'Preencha a aba "Alunos" a partir da linha 2. Dá para enviar o mesmo arquivo de novo depois de corrigir: ninguém é cadastrado duas vezes.'],
   ];
+  return {
+    sheet: 'Como preencher',
+    data: instrucoes.map((linha, i) =>
+      i === 0 ? linha.map(titulo) : [{ value: linha[0], fontWeight: 'bold' }, { value: linha[1], wrap: true }],
+    ),
+    columns: [{ width: 22 }, { width: 90 }],
+  };
+}
+
+// Modelo para baixar: aba "Alunos" só com os títulos, e a aba "Como preencher".
+export async function baixarModeloAlunos() {
+  const { default: writeExcelFile } = await import('write-excel-file/browser');
   await writeExcelFile([
     {
       sheet: 'Alunos',
-      data: [['RM', 'Nome completo', 'Email', 'Curso', 'Turma'].map(titulo)],
-      columns: [{ width: 12 }, { width: 40 }, { width: 55 }, { width: 18 }, { width: 10 }],
+      data: [TITULOS_MODELO.map(titulo)],
+      columns: LARGURAS_MODELO,
       stickyRowsCount: 1,
     },
-    {
-      sheet: 'Como preencher',
-      data: instrucoes.map((linha, i) =>
-        i === 0 ? linha.map(titulo) : [{ value: linha[0], fontWeight: 'bold' }, { value: linha[1], wrap: true }],
-      ),
-      columns: [{ width: 16 }, { width: 90 }],
-    },
+    abaComoPreencher(),
   ]).toFile('modelo-importacao-alunos.xlsx');
+}
+
+// Célula para o arquivo de correção: o valor como estava na planilha original.
+// RM só com números (sem zero na frente) vira número, como o Excel guarda;
+// o resto fica como texto, para o erro continuar visível (ex.: "0123456").
+function celulaOriginal(valor, ehRm) {
+  if (!valor) return null;
+  return ehRm && /^[1-9]\d{0,14}$/.test(valor) ? Number(valor) : valor;
+}
+
+// Item 17c: as linhas recusadas, com o motivo, para corrigir e enviar de novo.
+// linhas = o que foi lido do arquivo; problemas = a lista da prévia (API).
+// As colunas "O que corrigir" e "Linha original" são ignoradas na nova importação.
+export async function baixarLinhasComProblema(linhas, problemas, nomeArquivo) {
+  const { default: writeExcelFile } = await import('write-excel-file/browser');
+  const porLinha = new Map(linhas.map((l) => [l.linha, l]));
+  const dados = [
+    [...TITULOS_MODELO, 'O que corrigir', 'Linha original'].map(titulo),
+    ...problemas.map((p) => {
+      const l = porLinha.get(p.linha) ?? {};
+      return [
+        celulaOriginal(l.rm, true),
+        celulaOriginal(l.nome),
+        celulaOriginal(l.email),
+        celulaOriginal(l.curso),
+        celulaOriginal(l.turma),
+        { value: p.motivos.join('; '), textColor: '#B42318', wrap: true },
+        p.linha,
+      ];
+    }),
+  ];
+  const base = (nomeArquivo || 'planilha').replace(/\.(xlsx|csv)$/i, '');
+  await writeExcelFile([
+    {
+      sheet: 'Alunos',
+      data: dados,
+      columns: [...LARGURAS_MODELO, { width: 60 }, { width: 14 }],
+      stickyRowsCount: 1,
+    },
+    abaComoPreencher(),
+  ]).toFile(`${base}-para-corrigir.xlsx`);
 }
