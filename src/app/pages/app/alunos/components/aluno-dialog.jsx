@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowsClockwiseIcon, PencilSimpleIcon, PlusIcon } from '@phosphor-icons/react';
+import { PencilSimpleIcon, PlusIcon } from '@phosphor-icons/react';
 
 import {
   Dialog,
@@ -14,28 +14,17 @@ import {
 import { Field, FieldDescription, FieldGroup } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  InputGroupText,
-} from '@/components/ui/input-group';
 import { Button } from '@/components/ui/button';
 import CampoSelect from '@/components/campo-select';
 import { toast } from '@/components/ui/toast';
 import { atualizarAluno, cadastrarAluno } from '@/lib/api';
 import {
   dicaRm,
-  DOMINIO_EMAIL_ALUNO,
-  inicioEmailEsperado,
-  inicioEmailValido,
-  limparInicioEmail,
+  emailInstitucional,
   limparRm,
-  MENSAGEM_INICIO_EMAIL,
   MENSAGEM_RM,
   MENSAGEM_SOBRENOME,
   rmValido,
-  separarEmailAluno,
   temSobrenome,
 } from '@/lib/aluno';
 import { avisar, ALUNOS_ALTERADOS } from '@/lib/eventos';
@@ -52,10 +41,6 @@ export default function AlunoDialog({ aluno }) {
   const [aberta, setAberta] = useState(false);
   const [rm, setRm] = useState('');
   const [nome, setNome] = useState('');
-  // Só a parte antes do @: o final do email é sempre o domínio institucional.
-  const [inicioEmail, setInicioEmail] = useState('');
-  // Edição de aluno antigo cujo email não é institucional: o email de antes.
-  const [emailAntigo, setEmailAntigo] = useState(null);
   const [curso, setCurso] = useState(null);
   const [turma, setTurma] = useState(SEM_TURMA);
   const [status, setStatus] = useState('ATIVO');
@@ -67,42 +52,12 @@ export default function AlunoDialog({ aluno }) {
     if (abrir) {
       setRm(aluno ? String(aluno.rm_aluno) : '');
       setNome(aluno?.nome_completo ?? '');
-      if (aluno) {
-        // Email de outro domínio: já sugere o do padrão e avisa a troca.
-        const salvo = separarEmailAluno(aluno.email);
-        setInicioEmail(
-          salvo.institucional
-            ? salvo.inicio
-            : inicioEmailEsperado(aluno.nome_completo, aluno.rm_aluno),
-        );
-        setEmailAntigo(salvo.institucional ? null : aluno.email);
-      } else {
-        setInicioEmail('');
-        setEmailAntigo(null);
-      }
       setCurso(aluno?.curso ?? null);
       setTurma(aluno?.turma ?? SEM_TURMA);
       setStatus(aluno?.status ?? 'ATIVO');
       setErro('');
     }
     setAberta(abrir);
-  }
-
-  // No cadastro, o email acompanha o nome e o RM enquanto a pessoa não mudar o
-  // email à mão (ou se ela apagar o email). Na edição, o email não muda sozinho.
-  function emailSegue() {
-    return !editando && (inicioEmail === '' || inicioEmail === inicioEmailEsperado(nome, rm));
-  }
-
-  function mudarNome(novoNome) {
-    if (emailSegue()) setInicioEmail(inicioEmailEsperado(novoNome, rm));
-    setNome(novoNome);
-  }
-
-  function mudarRm(texto) {
-    const novoRm = limparRm(texto);
-    if (emailSegue()) setInicioEmail(inicioEmailEsperado(nome, novoRm));
-    setRm(novoRm);
   }
 
   async function handleSubmit(event) {
@@ -114,17 +69,9 @@ export default function AlunoDialog({ aluno }) {
       setErro(MENSAGEM_RM);
       return;
     }
-    // Sobrenome: obrigatório para alunos novos (os antigos seguem editáveis).
-    if (!editando && !temSobrenome(nome)) {
+    // Sobrenome: obrigatório, porque o email é montado com ele.
+    if (!temSobrenome(nome)) {
       setErro(MENSAGEM_SOBRENOME);
-      return;
-    }
-    if (!inicioEmail) {
-      setErro('Preencha o email (a parte antes do @).');
-      return;
-    }
-    if (!inicioEmailValido(inicioEmail)) {
-      setErro(MENSAGEM_INICIO_EMAIL);
       return;
     }
     if (!curso) {
@@ -132,9 +79,9 @@ export default function AlunoDialog({ aluno }) {
       return;
     }
 
+    // Sem email: a API monta pelo padrão (item 28).
     const dados = {
       nome: nome.trim(),
-      email: `${inicioEmail}@${DOMINIO_EMAIL_ALUNO}`,
       curso,
       turma: turma === SEM_TURMA ? null : turma,
       status,
@@ -161,19 +108,13 @@ export default function AlunoDialog({ aluno }) {
   }
 
   const dica = editando ? null : dicaRm(rm);
-  const inicioEsperado = inicioEmailEsperado(nome, editando ? aluno.rm_aluno : rm);
+  const faltaSobrenome = nome.trim() !== '' && !temSobrenome(nome);
 
-  // Botão "Refazer pelo padrão" (aparece no aviso amarelo). O aviso some depois
-  // do clique, então o foco volta para o campo de email.
-  function refazerPeloPadrao() {
-    setInicioEmail(inicioEsperado);
-    document.getElementById('aluno-email')?.focus();
-  }
-  const foraDoPadrao = Boolean(inicioEsperado && inicioEmail && inicioEmail !== inicioEsperado);
-  const faltaSobrenome = !editando && nome.trim() !== '' && !temSobrenome(nome);
-  const dicasEmail = ['aluno-email-dominio'];
-  if (emailAntigo) dicasEmail.push('aluno-email-antigo');
-  if (foraDoPadrao) dicasEmail.push('aluno-email-padrao');
+  // O email que vai ser salvo: montado com o nome e o RM (só leitura).
+  const email =
+    editando || rmValido(rm) ? emailInstitucional(nome, editando ? aluno.rm_aluno : rm) : null;
+  // Na edição, avisa quando o email vai mudar (por exemplo, porque o nome mudou).
+  const emailVaiMudar = editando && email && email !== aluno.email;
 
   return (
     <Dialog open={aberta} onOpenChange={abrirOuFechar}>
@@ -212,7 +153,7 @@ export default function AlunoDialog({ aluno }) {
                 required
                 disabled={editando}
                 value={rm}
-                onChange={(e) => mudarRm(e.target.value)}
+                onChange={(e) => setRm(limparRm(e.target.value))}
                 aria-invalid={dica?.erro || undefined}
                 aria-describedby={editando ? undefined : 'aluno-rm-dica'}
               />
@@ -234,7 +175,7 @@ export default function AlunoDialog({ aluno }) {
                 required
                 maxLength={80}
                 value={nome}
-                onChange={(e) => mudarNome(e.target.value)}
+                onChange={(e) => setNome(e.target.value)}
                 aria-describedby={faltaSobrenome ? 'aluno-nome-dica' : undefined}
               />
               {faltaSobrenome && (
@@ -244,50 +185,26 @@ export default function AlunoDialog({ aluno }) {
               )}
             </Field>
             <Field>
-              <Label htmlFor="aluno-email">
-                Email<span className="text-destructive">*</span>
-              </Label>
-              {/* flex-wrap: em tela estreita, o final do email desce para a linha de baixo */}
-              <InputGroup className="h-auto min-h-8 flex-wrap">
-                <InputGroupInput
-                  id="aluno-email"
-                  className="min-w-36"
-                  autoComplete="off"
-                  spellCheck={false}
-                  required
-                  value={inicioEmail}
-                  onChange={(e) => setInicioEmail(limparInicioEmail(e.target.value))}
-                  aria-describedby={dicasEmail.join(' ')}
-                />
-                <InputGroupAddon align="inline-end" className="pl-2.5">
-                  <InputGroupText id="aluno-email-dominio">@{DOMINIO_EMAIL_ALUNO}</InputGroupText>
-                </InputGroupAddon>
-              </InputGroup>
-              {!editando && !foraDoPadrao && (
-                <FieldDescription>
-                  Montado sozinho com o nome e o RM. Dá para mudar a parte antes do @.
-                </FieldDescription>
-              )}
-              {foraDoPadrao && (
-                <div className={`${AVISO_AMARELO} flex flex-wrap items-center gap-x-3 gap-y-1.5`}>
-                  <p id="aluno-email-padrao" className="min-w-0 flex-1 basis-56">
-                    Fora do padrão. O esperado é{' '}
-                    <strong className="font-medium break-all">
-                      {inicioEsperado}@{DOMINIO_EMAIL_ALUNO}
-                    </strong>
-                    . Dá para salvar assim mesmo.
-                  </p>
-                  <Button type="button" variant="outline" size="sm" onClick={refazerPeloPadrao}>
-                    <ArrowsClockwiseIcon />
-                    Refazer pelo padrão
-                  </Button>
-                </div>
-              )}
-              {emailAntigo && (
-                <p id="aluno-email-antigo" className={AVISO_AMARELO}>
-                  O email atual, <strong className="font-medium break-all">{emailAntigo}</strong>,
-                  não é institucional. Ao salvar, ele será trocado pelo email acima.
+              <Label htmlFor="aluno-email">Email</Label>
+              {/* Só leitura (item 28): <output> mostra o email montado; o texto quebra
+                  linha em qualquer ponto, para um email comprido não ficar cortado. */}
+              <output
+                id="aluno-email"
+                htmlFor="aluno-rm aluno-nome"
+                aria-describedby="aluno-email-dica"
+                className={`block min-h-8 rounded-lg border border-input bg-input/50 px-2.5 py-1.5 text-sm [overflow-wrap:anywhere] dark:bg-input/80 ${email ? '' : 'text-muted-foreground'}`}
+              >
+                {email ?? (editando ? aluno.email : 'Preencha o RM e o nome com sobrenome.')}
+              </output>
+              {emailVaiMudar ? (
+                <p id="aluno-email-dica" className={AVISO_AMARELO}>
+                  Ao salvar, o email muda. O atual é{' '}
+                  <strong className="font-medium [overflow-wrap:anywhere]">{aluno.email}</strong>.
                 </p>
+              ) : (
+                <FieldDescription id="aluno-email-dica">
+                  Montado sozinho com o nome e o RM. Não pode ser editado.
+                </FieldDescription>
               )}
             </Field>
             <div className="grid grid-cols-3 gap-3">

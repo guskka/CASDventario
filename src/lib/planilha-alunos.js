@@ -136,11 +136,11 @@ function abaComoPreencher() {
     ['Coluna', 'Como preencher'],
     ['RM', 'Obrigatório. Exatamente 7 números, sem zero na frente. Ex.: 1234567'],
     ['Nome completo', 'Obrigatório, com sobrenome. Ex.: João Pedro Conceição Lima'],
-    ['Email', 'Opcional. Se ficar vazio, é montado sozinho: primeiro nome + "." + último nome + RM + @alunos.cursoalbertosantosdumont.org.br. Se preencher, precisa terminar em @alunos.cursoalbertosantosdumont.org.br'],
+    ['Email', 'Pode deixar vazio: o sistema monta sozinho, com primeiro nome + "." + último nome + "." + RM + @alunos.cursoalbertosantosdumont.org.br, sem acento. Ex.: joao.lima.1234567@alunos.cursoalbertosantosdumont.org.br. Se preencher, precisa ser exatamente esse.'],
     ['Curso', 'Obrigatório: Extensivo ou Semi-extensivo'],
     ['Turma', 'Opcional: T1, T2, T3 ou T4 (vazio = sem turma)'],
     ['', ''],
-    ['Alunos já cadastrados', 'Se o RM já existe no sistema, a prévia mostra o que mudaria e você escolhe quem atualizar. Para esses alunos, célula vazia = não muda; para tirar a turma, escreva "Sem turma". O email só muda se vier preenchido. O status (ativo ou inativo) nunca muda pela planilha.'],
+    ['Alunos já cadastrados', 'Se o RM já existe no sistema, a prévia mostra o que mudaria e você escolhe quem atualizar. Para esses alunos, célula vazia = não muda; para tirar a turma, escreva "Sem turma". O email muda junto com o nome. O status (ativo ou inativo) nunca muda pela planilha.'],
     ['Dica', 'Preencha a aba "Alunos" a partir da linha 2. Dá para enviar o mesmo arquivo de novo depois de corrigir: ninguém é cadastrado duas vezes.'],
   ];
   return {
