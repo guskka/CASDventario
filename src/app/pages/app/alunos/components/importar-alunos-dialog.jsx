@@ -294,10 +294,15 @@ export default function ImportarAlunosDialog() {
 
             <Tabs value={aba} onValueChange={setAba}>
               {/* em tela estreita, as abas quebram em duas linhas */}
+              {/* "Com problema" e "Já cadastrados" só aparecem quando têm alguma linha (item 27) */}
               <TabsList variant="line" className="flex-wrap justify-start gap-y-2 group-data-horizontal/tabs:h-auto">
                 <TabsTrigger value="novos">Novos ({novos.length})</TabsTrigger>
-                <TabsTrigger value="problemas">Com problema ({problemas.length})</TabsTrigger>
-                <TabsTrigger value="existentes">Já cadastrados ({existentes.length})</TabsTrigger>
+                {problemas.length > 0 && (
+                  <TabsTrigger value="problemas">Com problema ({problemas.length})</TabsTrigger>
+                )}
+                {existentes.length > 0 && (
+                  <TabsTrigger value="existentes">Já cadastrados ({existentes.length})</TabsTrigger>
+                )}
               </TabsList>
               <TabsContent value="novos">
                 <p className="mb-2 text-sm text-muted-foreground">
