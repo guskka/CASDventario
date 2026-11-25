@@ -27,8 +27,8 @@ import { toast } from '@/components/ui/toast';
 import { importarAlunos, previaImportacaoAlunos } from '@/lib/api';
 import { avisar, ALUNOS_ALTERADOS } from '@/lib/eventos';
 import {
-  baixarLinhasComProblema,
   baixarModeloAlunos,
+  baixarPlanilhaParaCorrigir,
   lerPlanilhaAlunos,
 } from '@/lib/planilha-alunos';
 import { CURSOS, STATUS_ALUNO, VARIANTE_STATUS, rotulo } from '../alunos-textos';
@@ -87,10 +87,11 @@ function textoDoBotao(novos, atualizar) {
   return `Importar ${plural(novos, 'aluno', 'alunos')}`;
 }
 
-// "Importar planilha" (itens 17a e 17b): escolher o arquivo, ver a prévia e
+// "Importar planilha" (itens 17a, 17b e 29): escolher o arquivo, ver a prévia e
 // confirmar. Na prévia, os alunos já cadastrados mostram o que mudaria, e só
 // são atualizados os que forem marcados. Nada é salvo antes do clique no botão
-// principal; a API confere tudo de novo.
+// principal; a API confere tudo de novo. Tudo ou nada: com qualquer linha com
+// problema, o botão fica desligado e nada é salvo.
 export default function ImportarAlunosDialog() {
   const entrada = useRef(null);
   const [aberta, setAberta] = useState(false);
@@ -118,12 +119,13 @@ export default function ImportarAlunosDialog() {
     setAberta(abrir);
   }
 
-  // Item 17c: as linhas recusadas, com o motivo, num .xlsx para corrigir e reenviar.
-  async function baixarProblemas(linhasLidas, lista, nome) {
+  // Itens 17c e 29: a planilha inteira num .xlsx, com as linhas com problema
+  // primeiro e o que corrigir, para enviar de novo.
+  async function baixarParaCorrigir() {
     try {
-      await baixarLinhasComProblema(linhasLidas, lista, nome);
+      await baixarPlanilhaParaCorrigir(linhas, problemas, arquivo);
     } catch {
-      toast.add({ type: 'error', description: 'Não foi possível gerar a planilha das linhas com problema.' });
+      toast.add({ type: 'error', description: 'Não foi possível gerar a planilha para corrigir.' });
     }
   }
 
@@ -180,23 +182,7 @@ export default function ImportarAlunosDialog() {
       const partes = [];
       if (resultado.importados) partes.push(plural(resultado.importados, 'aluno importado', 'alunos importados'));
       if (resultado.atualizados) partes.push(plural(resultado.atualizados, 'aluno atualizado', 'alunos atualizados'));
-      // Com linhas de fora, o aviso oferece baixá-las (a janela fecha a seguir).
-      const [linhasLidas, lista, nome] = [linhas, previa?.problemas ?? [], arquivo];
-      toast.add({
-        type: 'success',
-        description:
-          `${partes.join(' e ')}.` +
-          (resultado.com_problema
-            ? ` ${plural(resultado.com_problema, 'linha com problema ficou', 'linhas com problema ficaram')} de fora.`
-            : ''),
-        ...(lista.length && {
-          timeout: 15000,
-          actionProps: {
-            children: 'Baixar linhas com problema',
-            onClick: () => baixarProblemas(linhasLidas, lista, nome),
-          },
-        }),
-      });
+      toast.add({ type: 'success', description: `${partes.join(' e ')}.` });
       avisar(ALUNOS_ALTERADOS);
       setAberta(false);
     } catch (err) {
@@ -264,8 +250,8 @@ export default function ImportarAlunosDialog() {
             </li>
             <li className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3">
               <span>
-                <strong>2.</strong> Preencha e escolha o arquivo. Alunos já cadastrados (mesmo RM)
-                são ignorados.
+                <strong>2.</strong> Preencha e escolha o arquivo. Se alguma linha tiver problema,
+                nada é salvo: a prévia mostra a linha e o campo para corrigir.
               </span>
               <Button onClick={() => entrada.current?.click()} disabled={lendo}>
                 <MicrosoftExcelLogoIcon />
@@ -338,19 +324,13 @@ export default function ImportarAlunosDialog() {
               <TabsContent value="problemas">
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <p className="min-w-0 flex-1 basis-64 text-sm text-muted-foreground">
-                    Estas linhas ficam de fora. Corrija e envie de novo: quem já foi importado não
-                    se repete.
+                    Nada é salvo enquanto houver linha com problema. Corrija e envie o arquivo
+                    inteiro de novo.
                   </p>
-                  {problemas.length > 0 && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => baixarProblemas(linhas, problemas, arquivo)}
-                    >
-                      <DownloadSimpleIcon />
-                      Baixar linhas com problema
-                    </Button>
-                  )}
+                  <Button variant="outline" size="sm" onClick={baixarParaCorrigir}>
+                    <DownloadSimpleIcon />
+                    Baixar planilha para corrigir
+                  </Button>
                 </div>
                 <TabelaPrevia
                   vazio="Nenhuma linha com problema."
@@ -370,8 +350,19 @@ export default function ImportarAlunosDialog() {
                       ),
                     },
                     {
+                      // Um erro por linha: o campo (coluna da planilha) e o que corrigir.
                       titulo: 'O que corrigir',
-                      valor: (l) => <span className="text-destructive">{l.motivos.join('; ')}</span>,
+                      classe: '[overflow-wrap:anywhere]',
+                      valor: (l) => (
+                        <ul className="space-y-0.5">
+                          {l.erros.map((e) => (
+                            <li key={`${e.campo}-${e.mensagem}`}>
+                              <strong className="font-medium">{e.campo}:</strong>{' '}
+                              <span className="text-destructive">{e.mensagem}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ),
                     },
                   ]}
                 />
@@ -454,12 +445,27 @@ export default function ImportarAlunosDialog() {
           </p>
         )}
 
+        {problemas.length > 0 && (
+          <p id="importar-bloqueado" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {problemas.length === 1
+              ? '1 linha tem problema'
+              : `${problemas.length} linhas têm problema`}
+            : nada será salvo até corrigir. Veja a aba “Com problema”.
+          </p>
+        )}
+
         <DialogFooter>
           <DialogClose render={<Button variant="outline">Cancelar</Button>} />
           {previa && (
             <Button
               onClick={importar}
-              disabled={importando || lendo || (novos.length === 0 && atualizar.size === 0)}
+              disabled={
+                importando ||
+                lendo ||
+                problemas.length > 0 ||
+                (novos.length === 0 && atualizar.size === 0)
+              }
+              aria-describedby={problemas.length > 0 ? 'importar-bloqueado' : undefined}
             >
               {importando ? 'Salvando...' : textoDoBotao(novos.length, atualizar.size)}
             </Button>

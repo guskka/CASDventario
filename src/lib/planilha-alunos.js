@@ -124,7 +124,7 @@ export async function lerPlanilhaAlunos(arquivo) {
   return { linhas };
 }
 
-// ---------- Arquivos para baixar (modelo e linhas com problema) ----------
+// ---------- Arquivos para baixar (modelo e planilha para corrigir) ----------
 
 const TITULOS_MODELO = ['RM', 'Nome completo', 'Email', 'Curso', 'Turma'];
 const LARGURAS_MODELO = [{ width: 12 }, { width: 40 }, { width: 55 }, { width: 18 }, { width: 10 }];
@@ -141,7 +141,7 @@ function abaComoPreencher() {
     ['Turma', 'Opcional: T1, T2, T3 ou T4 (vazio = sem turma)'],
     ['', ''],
     ['Alunos já cadastrados', 'Se o RM já existe no sistema, a prévia mostra o que mudaria e você escolhe quem atualizar. Para esses alunos, célula vazia = não muda; para tirar a turma, escreva "Sem turma". O email muda junto com o nome. O status (ativo ou inativo) nunca muda pela planilha.'],
-    ['Dica', 'Preencha a aba "Alunos" a partir da linha 2. Dá para enviar o mesmo arquivo de novo depois de corrigir: ninguém é cadastrado duas vezes.'],
+    ['Dica', 'Preencha a aba "Alunos" a partir da linha 2. Se alguma linha tiver problema, nada é salvo: corrija e envie o arquivo inteiro de novo.'],
   ];
   return {
     sheet: 'Como preencher',
@@ -174,24 +174,39 @@ function celulaOriginal(valor, ehRm) {
   return ehRm && /^[1-9]\d{0,14}$/.test(valor) ? Number(valor) : valor;
 }
 
-// Item 17c: as linhas recusadas, com o motivo, para corrigir e enviar de novo.
+// Texto de "O que corrigir": "RM: está vazio; Curso: ..." (erros = [{ campo, mensagem }]).
+export function textoDosErros(erros) {
+  return erros.map((e) => `${e.campo}: ${e.mensagem}`).join('; ');
+}
+
+const FUNDO_PROBLEMA = '#FDECEA';
+
+// Itens 17c e 29: a planilha INTEIRA para corrigir e enviar de novo (com o tudo
+// ou nada, nenhuma linha foi salva). As linhas com problema vêm primeiro, com
+// fundo vermelho claro e o que corrigir; depois as outras, na ordem original.
 // linhas = o que foi lido do arquivo; problemas = a lista da prévia (API).
 // As colunas "O que corrigir" e "Linha original" são ignoradas na nova importação.
-export async function baixarLinhasComProblema(linhas, problemas, nomeArquivo) {
+export async function baixarPlanilhaParaCorrigir(linhas, problemas, nomeArquivo) {
   const { default: writeExcelFile } = await import('write-excel-file/browser');
-  const porLinha = new Map(linhas.map((l) => [l.linha, l]));
+  const errosDaLinha = new Map(problemas.map((p) => [p.linha, p.erros]));
+  const comProblema = linhas.filter((l) => errosDaLinha.has(l.linha));
+  const semProblema = linhas.filter((l) => !errosDaLinha.has(l.linha));
   const dados = [
     [...TITULOS_MODELO, 'O que corrigir', 'Linha original'].map(titulo),
-    ...problemas.map((p) => {
-      const l = porLinha.get(p.linha) ?? {};
+    ...[...comProblema, ...semProblema].map((l) => {
+      const erros = errosDaLinha.get(l.linha);
+      const estilo = erros ? { backgroundColor: FUNDO_PROBLEMA } : {};
+      const celula = (valor, ehRm) => ({ value: celulaOriginal(valor, ehRm), ...estilo });
       return [
-        celulaOriginal(l.rm, true),
-        celulaOriginal(l.nome),
-        celulaOriginal(l.email),
-        celulaOriginal(l.curso),
-        celulaOriginal(l.turma),
-        { value: p.motivos.join('; '), textColor: '#B42318', wrap: true },
-        p.linha,
+        celula(l.rm, true),
+        celula(l.nome),
+        celula(l.email),
+        celula(l.curso),
+        celula(l.turma),
+        erros
+          ? { value: textoDosErros(erros), textColor: '#B42318', wrap: true, ...estilo }
+          : null,
+        { value: l.linha, ...estilo },
       ];
     }),
   ];
