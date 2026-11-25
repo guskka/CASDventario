@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
+import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react/dist/csr/ArrowCounterClockwise';
 
 import {
   Dialog,

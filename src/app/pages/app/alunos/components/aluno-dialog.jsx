@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { PencilSimpleIcon, PlusIcon } from '@phosphor-icons/react';
+import { PencilSimpleIcon } from '@phosphor-icons/react/dist/csr/PencilSimple';
+import { PlusIcon } from '@phosphor-icons/react/dist/csr/Plus';
 
 import {
   Dialog,

@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  BookIcon,
-  ClockIcon,
-  HandHeartIcon,
-  LaptopIcon,
-  UsersIcon,
-  WarningCircleIcon,
-} from '@phosphor-icons/react';
+import { BookIcon } from '@phosphor-icons/react/dist/csr/Book';
+import { ClockIcon } from '@phosphor-icons/react/dist/csr/Clock';
+import { HandHeartIcon } from '@phosphor-icons/react/dist/csr/HandHeart';
+import { LaptopIcon } from '@phosphor-icons/react/dist/csr/Laptop';
+import { UsersIcon } from '@phosphor-icons/react/dist/csr/Users';
+import { WarningCircleIcon } from '@phosphor-icons/react/dist/csr/WarningCircle';
 
 import Header from '@/components/ui/header';
 import { SidebarProvider } from '@/components/ui/sidebar';

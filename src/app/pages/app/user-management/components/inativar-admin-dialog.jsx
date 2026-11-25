@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { UserMinusIcon } from '@phosphor-icons/react';
+import { UserMinusIcon } from '@phosphor-icons/react/dist/csr/UserMinus';
 
 import {
   Dialog,

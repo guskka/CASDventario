@@ -22,7 +22,7 @@ import {
   SelectGroup,
 } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
-import { PencilSimpleIcon } from '@phosphor-icons/react';
+import { PencilSimpleIcon } from '@phosphor-icons/react/dist/csr/PencilSimple';
 import { atualizarUsuario, usuarioLogado, atualizarSessao, reenviarConvite } from '@/lib/api';
 import { avisar, USUARIOS_ALTERADOS } from '@/lib/eventos';
 import { avisarResultadoConvite } from './avisar-convite';

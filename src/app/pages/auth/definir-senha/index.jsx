@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeftIcon, CheckCircleIcon, CircleIcon } from '@phosphor-icons/react';
+import { ArrowLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowLeft';
+import { CheckCircleIcon } from '@phosphor-icons/react/dist/csr/CheckCircle';
+import { CircleIcon } from '@phosphor-icons/react/dist/csr/Circle';
 import LogoWhite from '../../../../assets/brand/casdventario-white-logo.svg';
 import LogotypeBlack from '../../../../assets/brand/casdventario-black-logotype.svg';
 import LogotypeWhite from '../../../../assets/brand/casdventario-white-logotype.svg';

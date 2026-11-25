@@ -1,4 +1,5 @@
-import { EyeIcon, EyeSlashIcon } from '@phosphor-icons/react';
+import { EyeIcon } from '@phosphor-icons/react/dist/csr/Eye';
+import { EyeSlashIcon } from '@phosphor-icons/react/dist/csr/EyeSlash';
 
 import { Button } from '@/components/ui/button';
 

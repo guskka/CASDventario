@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { TrashIcon } from '@phosphor-icons/react';
+import { TrashIcon } from '@phosphor-icons/react/dist/csr/Trash';
 
 import {
   Dialog,

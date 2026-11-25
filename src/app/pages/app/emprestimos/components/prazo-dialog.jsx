@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarPlusIcon } from '@phosphor-icons/react';
+import { CalendarPlusIcon } from '@phosphor-icons/react/dist/csr/CalendarPlus';
 
 import {
   Dialog,

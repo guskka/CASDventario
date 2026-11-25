@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { UsersThreeIcon } from '@phosphor-icons/react';
+import { UsersThreeIcon } from '@phosphor-icons/react/dist/csr/UsersThree';
 
 import {
   Dialog,

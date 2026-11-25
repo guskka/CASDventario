@@ -1,5 +1,5 @@
 import { createColumnHelper } from '@tanstack/react-table';
-import { CameraSlashIcon } from '@phosphor-icons/react';
+import { CameraSlashIcon } from '@phosphor-icons/react/dist/csr/CameraSlash';
 
 import { DataTable } from '../user-management/data-table';
 import { Badge } from '@/components/ui/badge';

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { ChartBarIcon, TableIcon } from '@phosphor-icons/react';
+import { ChartBarIcon } from '@phosphor-icons/react/dist/csr/ChartBar';
+import { TableIcon } from '@phosphor-icons/react/dist/csr/Table';
 
 import { Button } from '@/components/ui/button';
 import {

@@ -9,17 +9,15 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
-import {
-  CirclesFourIcon,
-  UserIcon,
-  PackageIcon,
-  BookIcon,
-  LaptopIcon,
-  UserGearIcon,
-  StudentIcon,
-  HandHeartIcon,
-  ArrowsLeftRightIcon,
-} from "@phosphor-icons/react";
+import { CirclesFourIcon } from "@phosphor-icons/react/dist/csr/CirclesFour";
+import { UserIcon } from "@phosphor-icons/react/dist/csr/User";
+import { PackageIcon } from "@phosphor-icons/react/dist/csr/Package";
+import { BookIcon } from "@phosphor-icons/react/dist/csr/Book";
+import { LaptopIcon } from "@phosphor-icons/react/dist/csr/Laptop";
+import { UserGearIcon } from "@phosphor-icons/react/dist/csr/UserGear";
+import { StudentIcon } from "@phosphor-icons/react/dist/csr/Student";
+import { HandHeartIcon } from "@phosphor-icons/react/dist/csr/HandHeart";
+import { ArrowsLeftRightIcon } from "@phosphor-icons/react/dist/csr/ArrowsLeftRight";
 import LogoBlue from "../assets/brand/casdventario-blue-logo.svg";
 import { usuarioEhMestre } from "@/lib/api";
 

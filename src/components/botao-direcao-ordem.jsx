@@ -1,4 +1,5 @@
-import { SortAscendingIcon, SortDescendingIcon } from '@phosphor-icons/react';
+import { SortAscendingIcon } from '@phosphor-icons/react/dist/csr/SortAscending';
+import { SortDescendingIcon } from '@phosphor-icons/react/dist/csr/SortDescending';
 
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';

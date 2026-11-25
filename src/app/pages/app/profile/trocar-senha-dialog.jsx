@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { CheckCircleIcon, CircleIcon } from '@phosphor-icons/react';
+import { CheckCircleIcon } from '@phosphor-icons/react/dist/csr/CheckCircle';
+import { CircleIcon } from '@phosphor-icons/react/dist/csr/Circle';
 
 import {
   Dialog,

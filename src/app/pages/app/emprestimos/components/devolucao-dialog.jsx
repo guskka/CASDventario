@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { ArrowUDownLeftIcon, CheckCircleIcon, WrenchIcon } from '@phosphor-icons/react';
+import { ArrowUDownLeftIcon } from '@phosphor-icons/react/dist/csr/ArrowUDownLeft';
+import { CheckCircleIcon } from '@phosphor-icons/react/dist/csr/CheckCircle';
+import { WrenchIcon } from '@phosphor-icons/react/dist/csr/Wrench';
 
 import {
   Dialog,

@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
-import { DownloadSimpleIcon, FileArrowUpIcon, MicrosoftExcelLogoIcon } from '@phosphor-icons/react';
+import { DownloadSimpleIcon } from '@phosphor-icons/react/dist/csr/DownloadSimple';
+import { FileArrowUpIcon } from '@phosphor-icons/react/dist/csr/FileArrowUp';
+import { MicrosoftExcelLogoIcon } from '@phosphor-icons/react/dist/csr/MicrosoftExcelLogo';
 
 import {
   Dialog,

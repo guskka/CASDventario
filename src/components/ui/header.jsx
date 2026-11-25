@@ -1,6 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
 
-import { UserIcon, SignOutIcon, PaintBrushIcon } from "@phosphor-icons/react";
+import { UserIcon } from "@phosphor-icons/react/dist/csr/User";
+import { SignOutIcon } from "@phosphor-icons/react/dist/csr/SignOut";
+import { PaintBrushIcon } from "@phosphor-icons/react/dist/csr/PaintBrush";
 
 import { usuarioLogado, encerrarSessao } from "@/lib/api";
 import { urlAvatar } from "@/lib/avatar";

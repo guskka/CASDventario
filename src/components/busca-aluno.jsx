@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { XIcon } from '@phosphor-icons/react';
+import { XIcon } from '@phosphor-icons/react/dist/csr/X';
 
 import { Field } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';

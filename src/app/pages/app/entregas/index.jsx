@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { ClipboardTextIcon } from '@phosphor-icons/react';
+import { ClipboardTextIcon } from '@phosphor-icons/react/dist/csr/ClipboardText';
 
 import Header from '@/components/ui/header';
 import { SidebarProvider } from '@/components/ui/sidebar';

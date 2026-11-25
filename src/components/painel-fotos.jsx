@@ -1,5 +1,9 @@
 import { useRef, useState } from 'react';
-import { CaretLeftIcon, CaretRightIcon, ImageIcon, TrashIcon, UploadSimpleIcon } from '@phosphor-icons/react';
+import { CaretLeftIcon } from '@phosphor-icons/react/dist/csr/CaretLeft';
+import { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight';
+import { ImageIcon } from '@phosphor-icons/react/dist/csr/Image';
+import { TrashIcon } from '@phosphor-icons/react/dist/csr/Trash';
+import { UploadSimpleIcon } from '@phosphor-icons/react/dist/csr/UploadSimple';
 
 import { Button } from '@/components/ui/button';
 import { MAX_FOTOS, reduzirFoto } from '@/lib/fotos';

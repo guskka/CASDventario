@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BellIcon, WarningCircleIcon } from '@phosphor-icons/react';
+import { BellIcon } from '@phosphor-icons/react/dist/csr/Bell';
+import { WarningCircleIcon } from '@phosphor-icons/react/dist/csr/WarningCircle';
 
 import {
   DropdownMenu,
