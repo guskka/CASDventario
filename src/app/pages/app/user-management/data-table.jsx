@@ -21,7 +21,8 @@ import {
 } from '@/components/ui/select';
 import DicaTextoCortado from '@/components/dica-texto-cortado';
 import { features } from './data-table-features';
-import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
+import { CaretLeftIcon } from '@phosphor-icons/react/dist/csr/CaretLeft';
+import { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight';
 
 const OPCOES_LINHAS = [10, 20, 50, 100].map((n) => ({ label: String(n), value: n }));
 const PREFIXO_LINHAS = 'casd-linhas-por-pagina:';
@@ -54,12 +55,20 @@ function salvarLinhas(chave, n) {
 // (ex.: marcar um aluno na página 3 da tela de entregas).
 // pageSize: linhas por página até a pessoa escolher outra quantidade.
 // chaveLinhas: nome da lista, para lembrar a escolha de "Linhas por página".
-export function DataTable({
+// Item 38: a busca é aplicada com prioridade baixa (useDeferredValue). A letra
+// digitada aparece na hora; a tabela (memorizada) é refiltrada logo depois, e
+// quem digita rápido não espera a tabela a cada tecla.
+export function DataTable({ filterValue = '', ...props }) {
+  const filtroAdiado = React.useDeferredValue(filterValue);
+  return <TabelaDeDados {...props} filterValue={filtroAdiado} />;
+}
+
+const TabelaDeDados = React.memo(function TabelaDeDados({
   columns,
   data,
   pageSize = 20,
   chaveLinhas,
-  filterValue = '',
+  filterValue,
   filterColumn = 'name',
   sorting,
   onSortingChange,
@@ -67,6 +76,13 @@ export function DataTable({
   manterPagina = false,
 }) {
   const [linhasIniciais] = React.useState(() => lerLinhasSalvas(chaveLinhas) ?? pageSize);
+
+  // A busca entra no estado da tabela: um desenho por mudança (antes, um
+  // useEffect aplicava o filtro depois, e a tabela era desenhada duas vezes).
+  const columnFilters = React.useMemo(
+    () => (filterValue ? [{ id: filterColumn, value: filterValue }] : []),
+    [filterValue, filterColumn],
+  );
 
   const table = useTable({
     features,
@@ -84,13 +100,10 @@ export function DataTable({
     },
     state: {
       sorting,
+      columnFilters,
     },
     onSortingChange,
   });
-
-  React.useEffect(() => {
-    table.getColumn(filterColumn)?.setFilterValue(filterValue);
-  }, [filterValue, filterColumn, table]);
 
   // Se a página atual deixou de existir (a lista diminuiu), vai para a última.
   const totalPaginas = table.getPageCount();
@@ -194,6 +207,7 @@ export function DataTable({
             size='icon'
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
+            aria-label="Página anterior"
           >
             <CaretLeftIcon />
           </Button>
@@ -206,6 +220,7 @@ export function DataTable({
             size='icon'
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
+            aria-label="Próxima página"
           >
             <CaretRightIcon />
           </Button>
@@ -213,4 +228,4 @@ export function DataTable({
       </div>
     </div>
   );
-}
+});

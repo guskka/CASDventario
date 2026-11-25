@@ -174,7 +174,12 @@ CASDventario/
 | `npm run dev` | Inicia o servidor de desenvolvimento (Vite) |
 | `npm run build` | Gera a build de produção |
 | `npm run preview` | Abre a build de produção localmente, para conferir |
+| `npm run apresentar` | Gera a build e já a abre em `http://localhost:4173`. Use em apresentações ou num computador com pouca memória: as telas ficam de 2 a 3 vezes mais rápidas e cada aba gasta menos memória que no `npm run dev` |
 | `npm run lint` | Verifica o código com o ESLint |
+
+> **Desempenho no `npm run dev`:**
+> - **Ícones:** importe um ícone por vez (`import { XIcon } from '@phosphor-icons/react/dist/csr/X'`). Importar de `'@phosphor-icons/react'` traz todos os 3.000 ícones (16,7 MB) a cada vez que a página abre, e o lint recusa.
+> - **Memória do Vite:** quando o terminal mostrar "dependencies optimized", o servidor de desenvolvimento pode passar de 1 GB. Feche e rode `npm run dev` de novo uma vez: ele volta para uns 300 MB.
 
 ## 📦 Implantação
 
