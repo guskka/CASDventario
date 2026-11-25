@@ -16,15 +16,14 @@ export const TURMAS = [
   { label: 'Sem turma', value: SEM_TURMA },
 ];
 
+// Sem "Pendente" desde o item 30 (migração 008).
 export const STATUS_ALUNO = [
   { label: 'Ativo', value: 'ATIVO' },
   { label: 'Inativo', value: 'INATIVO' },
-  { label: 'Pendente', value: 'PENDENTE' },
 ];
 
 export const VARIANTE_STATUS = {
   ATIVO: 'default',
-  PENDENTE: 'outline',
   INATIVO: 'muted', // etiqueta cinza
 };
 

@@ -13,13 +13,15 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from '@/components/ui/toast';
 import { atualizarAluno, emprestimosDoAluno } from '@/lib/api';
 import { avisar, ALUNOS_ALTERADOS } from '@/lib/eventos';
 import { formatarDataSemHora } from '../../remessas/remessas-textos';
 
 // "Inativar" no lugar de "Excluir": o aluno some da lista, mas continua
-// guardado com todo o histórico. Para reativar, usa-se o Editar.
+// guardado com todo o histórico. Com o aluno inativo, a lista mostra no mesmo
+// lugar o botão Reativar (reativar-aluno-dialog.jsx, item 30).
 // Aluno com notebook emprestado só pode ser inativado depois da devolução
 // (a janela já avisa ao abrir, e a API confere de novo).
 export default function InativarAlunoDialog({ aluno }) {
@@ -63,19 +65,27 @@ export default function InativarAlunoDialog({ aluno }) {
 
   return (
     <Dialog open={aberta} onOpenChange={abrirOuFechar}>
-      <DialogTrigger
-        render={
-          <Button variant="ghost" size="icon" aria-label={`Inativar ${aluno.nome_completo}`} />
-        }
-      >
-        <UserMinusIcon />
-      </DialogTrigger>
+      {/* O mesmo botão abre a dica (ao passar o mouse) e a janela (ao clicar). */}
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <DialogTrigger
+              render={
+                <Button variant="ghost" size="icon" aria-label={`Inativar ${aluno.nome_completo}`} />
+              }
+            />
+          }
+        >
+          <UserMinusIcon />
+        </TooltipTrigger>
+        <TooltipContent>Inativar</TooltipContent>
+      </Tooltip>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Inativar aluno?</DialogTitle>
           <DialogDescription>
             {aluno.nome_completo} (RM {aluno.rm_aluno}) sai da lista, mas continua guardado com
-            todo o histórico. Para reativar, ligue “Mostrar inativos” e use o Editar.
+            todo o histórico. Para reativar, ligue “Mostrar inativos” e use o botão Reativar.
           </DialogDescription>
         </DialogHeader>
         {conferindo && (

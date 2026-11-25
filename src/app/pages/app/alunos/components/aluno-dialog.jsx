@@ -28,13 +28,15 @@ import {
   temSobrenome,
 } from '@/lib/aluno';
 import { avisar, ALUNOS_ALTERADOS } from '@/lib/eventos';
-import { CURSOS, SEM_TURMA, STATUS_ALUNO, TURMAS } from '../alunos-textos';
+import { CURSOS, SEM_TURMA, TURMAS } from '../alunos-textos';
 
 const AVISO_AMARELO =
   'rounded-md bg-yellow-500/15 px-2.5 py-1.5 text-sm text-yellow-700 dark:text-yellow-400';
 
 // Janela de cadastrar (sem "aluno") ou editar (com "aluno") um aluno.
 // Mesmo modelo das janelas da tela de Administradores.
+// Sem o campo Status (item 30): aluno novo entra Ativo, e inativar/reativar é
+// pelo botão da lista.
 export default function AlunoDialog({ aluno }) {
   const editando = Boolean(aluno);
 
@@ -43,7 +45,6 @@ export default function AlunoDialog({ aluno }) {
   const [nome, setNome] = useState('');
   const [curso, setCurso] = useState(null);
   const [turma, setTurma] = useState(SEM_TURMA);
-  const [status, setStatus] = useState('ATIVO');
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
 
@@ -54,7 +55,6 @@ export default function AlunoDialog({ aluno }) {
       setNome(aluno?.nome_completo ?? '');
       setCurso(aluno?.curso ?? null);
       setTurma(aluno?.turma ?? SEM_TURMA);
-      setStatus(aluno?.status ?? 'ATIVO');
       setErro('');
     }
     setAberta(abrir);
@@ -84,7 +84,6 @@ export default function AlunoDialog({ aluno }) {
       nome: nome.trim(),
       curso,
       turma: turma === SEM_TURMA ? null : turma,
-      status,
     };
 
     setSalvando(true);
@@ -135,8 +134,8 @@ export default function AlunoDialog({ aluno }) {
           <DialogTitle>{editando ? 'Editar Aluno' : 'Adicionar Aluno'}</DialogTitle>
           <DialogDescription>
             {editando
-              ? 'O RM não pode ser alterado.'
-              : 'Preencha os campos para cadastrar um novo aluno.'}
+              ? 'O RM não pode ser alterado. Para inativar ou reativar, use o botão ao lado do lápis, na lista.'
+              : 'Preencha os campos para cadastrar um novo aluno. Ele entra como Ativo.'}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
@@ -207,7 +206,7 @@ export default function AlunoDialog({ aluno }) {
                 </FieldDescription>
               )}
             </Field>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-2 gap-3">
               <CampoSelect
                 id="aluno-curso"
                 label="Curso"
@@ -223,13 +222,6 @@ export default function AlunoDialog({ aluno }) {
                 opcoes={TURMAS}
                 valor={turma}
                 onChange={setTurma}
-              />
-              <CampoSelect
-                id="aluno-status"
-                label="Status"
-                opcoes={STATUS_ALUNO}
-                valor={status}
-                onChange={setStatus}
               />
             </div>
           </FieldGroup>
