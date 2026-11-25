@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { PlusIcon } from '@phosphor-icons/react';
 
 import {
@@ -14,28 +14,47 @@ import {
 import { Field, FieldDescription, FieldGroup } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import CampoSelect from '@/components/campo-select';
 import BuscaAluno from '@/components/busca-aluno';
 import PainelFotos from '@/components/painel-fotos';
 import { MIN_FOTOS, useFotosNovas } from '@/lib/fotos';
-import { listarAlunos, listarEmprestimos, listarNotebooks, registrarEmprestimo } from '@/lib/api';
+import {
+  estadoAtualNotebook,
+  listarAlunos,
+  listarEmprestimos,
+  listarNotebooks,
+  registrarEmprestimo,
+} from '@/lib/api';
 import { avisar, EMPRESTIMOS_ALTERADOS, NOTEBOOKS_ALTERADOS } from '@/lib/eventos';
-import ChecklistCampos from './checklist-campos';
-import { PRAZO_PADRAO_DIAS, checklistPadrao, hojeMaisDias } from '../emprestimos-textos';
+import { ChecklistLeitura } from './checklist-campos';
+import {
+  PRAZO_PADRAO_DIAS,
+  checklistParaFormulario,
+  hojeMaisDias,
+  origemDoEstado,
+} from '../emprestimos-textos';
 
 // Janela "Novo Empréstimo": aluno + notebook disponível + previsão de
-// devolução + checklist de saída (estado do notebook quando sai) + de 1 a 8
-// fotos de como ele está saindo (item 25).
+// devolução + checklist de saída + de 1 a 8 fotos de como ele está saindo
+// (item 25).
+// Item 32: o checklist de saída é só para ver. Ele mostra o estado atual do
+// notebook (cadastro, última devolução ou último conserto), e a API copia esse
+// estado. Só as observações da saída são escritas aqui.
 export default function EmprestimoDialog() {
   const [aberta, setAberta] = useState(false);
   const [alunos, setAlunos] = useState([]);
   const [notebooks, setNotebooks] = useState([]);
   const [aluno, setAluno] = useState(null);
   const [notebookId, setNotebookId] = useState(null);
+  // estado atual do notebook escolhido: undefined = carregando (ou nenhum
+  // notebook escolhido); null = notebook sem estado registrado; objeto = o estado
+  const [estado, setEstado] = useState(undefined);
+  // o notebook da última busca: uma resposta atrasada de outro notebook é ignorada
+  const ultimoPedido = useRef(null);
   const [previsao, setPrevisao] = useState('');
-  const [checklist, setChecklist] = useState(checklistPadrao());
   const [observacoes, setObservacoes] = useState('');
   const fotos = useFotosNovas();
   const [erro, setErro] = useState('');
@@ -45,8 +64,9 @@ export default function EmprestimoDialog() {
     if (abrir) {
       setAluno(null);
       setNotebookId(null);
+      setEstado(undefined);
+      ultimoPedido.current = null;
       setPrevisao(hojeMaisDias(PRAZO_PADRAO_DIAS));
-      setChecklist(checklistPadrao());
       setObservacoes('');
       fotos.limpar();
       setErro('');
@@ -71,6 +91,21 @@ export default function EmprestimoDialog() {
     label: `nº ${nb.id_notebook} · ${nb.modelo} · ${nb.memoria_ram_gb} GB RAM · ${nb.armazenamento_gb} GB`,
   }));
 
+  // Ao escolher o notebook, busca o estado atual das peças para mostrar.
+  function escolherNotebook(id) {
+    setNotebookId(id);
+    setEstado(undefined);
+    ultimoPedido.current = id;
+    if (!id) return;
+    estadoAtualNotebook(Number(id))
+      .then((resposta) => {
+        if (ultimoPedido.current === id) setEstado(resposta.estado);
+      })
+      .catch((err) => {
+        if (ultimoPedido.current === id) setErro(err.message);
+      });
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setErro('');
@@ -81,6 +116,14 @@ export default function EmprestimoDialog() {
     }
     if (!notebookId) {
       setErro('Escolha o notebook.');
+      return;
+    }
+    if (!estado) {
+      setErro(
+        estado === null
+          ? 'Este notebook não tem o estado das peças registrado. Registre em Notebooks antes de emprestar.'
+          : 'Aguarde carregar o estado do notebook.',
+      );
       return;
     }
     if (fotos.fotos.length < MIN_FOTOS) {
@@ -95,7 +138,7 @@ export default function EmprestimoDialog() {
           notebookId: Number(notebookId),
           alunoRm: aluno.rm_aluno,
           previsaoDevolucao: previsao,
-          checklist: { ...checklist, observacoes: observacoes.trim() || null },
+          observacoes: observacoes.trim() || null,
         },
         fotos.fotos.map((f) => f.blob),
       );
@@ -144,7 +187,7 @@ export default function EmprestimoDialog() {
                   obrigatorio
                   opcoes={opcoesNotebook}
                   valor={notebookId}
-                  onChange={setNotebookId}
+                  onChange={escolherNotebook}
                   placeholder="Selecione o notebook"
                 />
               )}
@@ -166,19 +209,47 @@ export default function EmprestimoDialog() {
                 </FieldDescription>
               </Field>
 
-              <div className="space-y-2">
-                <h4 className="font-semibold">Checklist de saída</h4>
-                <p className="text-sm text-muted-foreground">
-                  Como o notebook está saindo. Na devolução, o estado será comparado com este.
-                </p>
-                <ChecklistCampos
-                  prefixo="saida"
-                  valores={checklist}
-                  onChange={(chave, valor) => setChecklist((atual) => ({ ...atual, [chave]: valor }))}
-                  observacoes={observacoes}
-                  onObservacoes={setObservacoes}
-                />
-              </div>
+              <section className="space-y-2" aria-labelledby="saida-titulo">
+                <h4 id="saida-titulo" className="font-semibold">
+                  Checklist de saída
+                </h4>
+                {!notebookId ? (
+                  <p className="text-sm text-muted-foreground">
+                    Escolha o notebook para ver o estado das peças.
+                  </p>
+                ) : estado === undefined ? (
+                  <p className="text-sm text-muted-foreground">Carregando o estado do notebook...</p>
+                ) : estado === null ? (
+                  <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                    Este notebook não tem o estado das peças registrado. Em Notebooks, edite-o e
+                    registre o estado e as fotos do cadastro antes de emprestar.
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-sm text-muted-foreground">
+                      Estado {origemDoEstado(estado)}. As peças não mudam aqui: se notar algum dano, não
+                      empreste e mude o notebook para Manutenção, em Notebooks. Na devolução, o
+                      estado será comparado com este.
+                    </p>
+                    <ChecklistLeitura valores={checklistParaFormulario(estado)} />
+                    {estado.observacoes && (
+                      <p className="text-sm break-words">
+                        <span className="text-muted-foreground">Observações do último registro: </span>
+                        {estado.observacoes}
+                      </p>
+                    )}
+                    <Field>
+                      <Label htmlFor="saida-observacoes">Observações da saída (opcional)</Label>
+                      <Textarea
+                        id="saida-observacoes"
+                        placeholder="Ex: aluno avisado do risco na tampa"
+                        value={observacoes}
+                        onChange={(e) => setObservacoes(e.target.value)}
+                      />
+                    </Field>
+                  </>
+                )}
+              </section>
             </FieldGroup>
             <aside className="min-w-0 lg:sticky lg:top-0 lg:self-start">
               <PainelFotos
@@ -195,7 +266,7 @@ export default function EmprestimoDialog() {
             </aside>
           </div>
           <DialogFooter className="mt-4">
-            <Button type="submit" disabled={salvando || notebooks.length === 0}>
+            <Button type="submit" disabled={salvando || notebooks.length === 0 || (notebookId && !estado)}>
               {salvando ? 'Registrando...' : 'Registrar empréstimo'}
             </Button>
             <DialogClose render={<Button variant="outline">Cancelar</Button>} />

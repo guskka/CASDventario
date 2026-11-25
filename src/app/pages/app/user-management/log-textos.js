@@ -107,6 +107,7 @@ const CAMPOS = {
   observacoes: 'Observações',
   url_foto: 'Foto',
   qtd_fotos: 'Fotos do cadastro',
+  estado_pecas: 'Estado das peças', // item 32: muda ao tirar da manutenção
   qtd_fotos_saida: 'Fotos na saída',
   qtd_fotos_devolucao: 'Fotos na devolução',
 };

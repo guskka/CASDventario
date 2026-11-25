@@ -373,6 +373,8 @@ export function listarEmprestimos(situacao) {
 // dados: { notebookId, alunoRm, previsaoDevolucao: "AAAA-MM-DD", checklist: {...} }
 // O notebook passa a "emprestado" sozinho; a API recusa se não estiver disponível.
 // fotos = Blobs (de 1 a 8) do notebook na saída, já reduzidos (lib/fotos.js).
+// dados = { notebookId, alunoRm, previsaoDevolucao, observacoes? }. O estado
+// das peças não vai: a API copia o estado atual do notebook (item 32).
 export function registrarEmprestimo(dados, fotos) {
   return request("/emprestimos", {
     method: "POST",
@@ -419,6 +421,12 @@ export function listarNotebooks(status) {
 
 export function buscarNotebook(id) {
   return request(`/notebooks/${id}`);
+}
+
+// Item 32: estado atual das peças (o mais recente entre cadastro, devolução e
+// conserto). Responde { estado: checklist ou null }.
+export function estadoAtualNotebook(id) {
+  return request(`/notebooks/${id}/estado-atual`);
 }
 
 // dados inclui checklist (estado das peças ao chegar); fotos = de 1 a 8 Blobs.

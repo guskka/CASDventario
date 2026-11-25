@@ -102,6 +102,18 @@ export function partesComDano(valores) {
   );
 }
 
+// Item 32: de onde vem o estado atual do notebook (tipo do checklist mais recente).
+const ORIGEM_ESTADO = {
+  CADASTRO: 'do cadastro (quando chegou na ONG)',
+  DEVOLUCAO: 'da última devolução',
+  MANUTENCAO: 'do último conserto',
+};
+// Ex.: "da última devolução, registrado em 20/11/2026"
+export function origemDoEstado(estado) {
+  const data = new Date(estado.data_registro).toLocaleDateString('pt-BR');
+  return `${ORIGEM_ESTADO[estado.tipo_checklist] ?? 'registrado'}, registrado em ${data}`;
+}
+
 // Checklist que veio da API (colunas snake_case) -> valores do formulário (camelCase).
 export function checklistParaFormulario(checklist) {
   if (!checklist) {

@@ -22,12 +22,18 @@ import {
   adicionarFotosNotebook,
   atualizarNotebook,
   cadastrarNotebook,
+  estadoAtualNotebook,
   removerFotoNotebook,
 } from '@/lib/api';
 import { avisar, NOTEBOOKS_ALTERADOS } from '@/lib/eventos';
 import { MIN_FOTOS, urlFoto, useFotosNovas } from '@/lib/fotos';
 import ChecklistCampos from '../../emprestimos/components/checklist-campos';
-import { checklistPadrao } from '../../emprestimos/emprestimos-textos';
+import {
+  checklistParaFormulario,
+  checklistPadrao,
+  origemDoEstado,
+  partesComDano,
+} from '../../emprestimos/emprestimos-textos';
 import { GB_MAXIMO, STATUS_EDITAVEIS, rotuloMotivo } from '../notebooks-textos';
 
 function CampoTexto({ id, label, valor, onChange, maxLength, tipo = 'text', min, dica }) {
@@ -63,10 +69,14 @@ const paraPainel = (fotos) =>
 //  - Edição de notebook com fotos: adicionar/remover foto vale na hora.
 //  - Edição de notebook antigo (sem fotos): dá para registrar o estado e as
 //    fotos ao salvar (opcional, mas recomendado).
+//  - Item 32: ao tirar da manutenção (Manutenção → Disponível), pede o estado
+//    das peças depois do conserto. Ele vira o estado atual do notebook, que o
+//    próximo empréstimo mostra.
 export default function NotebookDialog({ notebook }) {
   const editando = Boolean(notebook);
   const emprestado = notebook?.status === 'INDISPONIVEL';
   const inativo = notebook?.status === 'INATIVO';
+  const emManutencao = notebook?.status === 'MANUTENCAO';
   const cadastro = notebook?.cadastro ?? null;
   const registrarCadastro = !cadastro; // novo, ou antigo ainda sem estado/fotos
 
@@ -81,6 +91,11 @@ export default function NotebookDialog({ notebook }) {
   const [status, setStatus] = useState('DISPONIVEL');
   const [checklist, setChecklist] = useState(checklistPadrao());
   const [observacoes, setObservacoes] = useState('');
+  // Conserto (item 32): estado antes do conserto (undefined = carregando,
+  // null = sem estado registrado) e o que for marcado depois do conserto.
+  const [estadoAntes, setEstadoAntes] = useState(undefined);
+  const [conserto, setConserto] = useState(checklistPadrao());
+  const [observacoesConserto, setObservacoesConserto] = useState('');
   const fotosNovas = useFotosNovas();
   const [fotosSalvas, setFotosSalvas] = useState([]);
   const [enviandoFoto, setEnviandoFoto] = useState(false);
@@ -102,9 +117,24 @@ export default function NotebookDialog({ notebook }) {
       fotosNovas.limpar();
       setFotosSalvas(paraPainel(cadastro?.fotos));
       setErro('');
+      setEstadoAntes(undefined);
+      setConserto(checklistPadrao());
+      setObservacoesConserto('');
+      // Em manutenção: já busca o estado atual, ponto de partida do conserto.
+      if (emManutencao) {
+        estadoAtualNotebook(notebook.id_notebook)
+          .then(({ estado }) => {
+            setEstadoAntes(estado);
+            setConserto(checklistParaFormulario(estado));
+          })
+          .catch((err) => setErro(err.message));
+      }
     }
     setAberta(abrir);
   }
+
+  const saindoDaManutencao = emManutencao && status === 'DISPONIVEL';
+  const aindaComDano = saindoDaManutencao ? partesComDano(conserto) : [];
 
   // Notebook com fotos: adicionar e remover valem na hora (como a foto de perfil).
   async function adicionarSalvas(blobs) {
@@ -149,6 +179,10 @@ export default function NotebookDialog({ notebook }) {
       setErro('Adicione pelo menos 1 foto do notebook (botão "Enviar imagem").');
       return;
     }
+    if (saindoDaManutencao && estadoAntes === undefined) {
+      setErro('Aguarde carregar o estado das peças.');
+      return;
+    }
 
     const dados = {
       modelo: modelo.trim(),
@@ -164,17 +198,27 @@ export default function NotebookDialog({ notebook }) {
     if (!emprestado && !inativo) {
       dados.status = status;
     }
+    // Saindo da manutenção: o estado das peças depois do conserto (item 32).
+    if (saindoDaManutencao) {
+      dados.checklist = { ...conserto, observacoes: observacoesConserto.trim() || null };
+    }
     const estado = { ...checklist, observacoes: observacoes.trim() || null };
     const blobs = fotosNovas.fotos.map((f) => f.blob);
+    // notebook antigo: registra o estado e as fotos do cadastro, se escolheu fotos
+    const registrarFotosAntigo = editando && registrarCadastro && blobs.length > 0;
 
     setSalvando(true);
     try {
       if (!editando) {
         await cadastrarNotebook({ ...dados, checklist: estado }, blobs);
+      } else if (saindoDaManutencao && registrarFotosAntigo) {
+        // O cadastro vem primeiro: o estado atual é o registro mais novo, e
+        // ele tem de ser o do conserto, não o da chegada na ONG.
+        await adicionarFotosNotebook(notebook.id_notebook, blobs, estado);
+        await atualizarNotebook(notebook.id_notebook, dados);
       } else {
         await atualizarNotebook(notebook.id_notebook, dados);
-        // notebook antigo: registra o estado e as fotos do cadastro, se escolheu fotos
-        if (registrarCadastro && blobs.length) {
+        if (registrarFotosAntigo) {
           await adicionarFotosNotebook(notebook.id_notebook, blobs, estado);
         }
       }
@@ -328,6 +372,40 @@ export default function NotebookDialog({ notebook }) {
                   </div>
                 )}
               </section>
+
+              {saindoDaManutencao && (
+                <section className="space-y-2" aria-labelledby="nb-conserto-titulo">
+                  <h4 id="nb-conserto-titulo" className="font-semibold">
+                    Estado das peças depois do conserto
+                  </h4>
+                  {estadoAntes === undefined ? (
+                    <p className="text-sm text-muted-foreground">Carregando o estado das peças...</p>
+                  ) : (
+                    <>
+                      <p className="text-sm text-muted-foreground">
+                        O notebook está saindo da manutenção. Marque como cada peça ficou: este passa
+                        a ser o estado atual, que aparece no próximo empréstimo.
+                        {estadoAntes && ` Começa igual ao estado ${origemDoEstado(estadoAntes)}.`}
+                      </p>
+                      <ChecklistCampos
+                        prefixo="conserto"
+                        valores={conserto}
+                        onChange={(chave, valor) => setConserto((atual) => ({ ...atual, [chave]: valor }))}
+                        observacoes={observacoesConserto}
+                        onObservacoes={setObservacoesConserto}
+                        referencia={estadoAntes ? checklistParaFormulario(estadoAntes) : undefined}
+                        rotuloReferencia="Antes do conserto"
+                      />
+                      {aindaComDano.length > 0 && (
+                        <p className="rounded-md bg-yellow-500/15 px-2.5 py-1.5 text-sm text-yellow-700 dark:text-yellow-400">
+                          Ainda há peças danificadas ({aindaComDano.join(', ')}). Se o notebook ainda
+                          não pode ser emprestado, deixe-o em Manutenção.
+                        </p>
+                      )}
+                    </>
+                  )}
+                </section>
+              )}
             </div>
 
             <aside className="min-w-0 lg:sticky lg:top-0 lg:self-start">
