@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import { AppProtectedRoutes, ApenasMestre } from './protected';
+import SincronizarSessao from './sincronizar-sessao';
 import SignIn from '../pages/auth/sign-in';
 import ForgotPassword from '../pages/auth/forgotpassword';
 import DefinirSenha from '../pages/auth/definir-senha';
@@ -18,6 +19,8 @@ import DashboardPage from '../pages/app/dashboard';
 export function AppRoutes() {
   return (
     <BrowserRouter>
+      {/* Uma conta por navegador: acompanha login e "Sair" feitos em outra aba (item 36). */}
+      <SincronizarSessao />
       <Routes>
         <Route path="/signin" element={<SignIn />} />
         {/* Cadastro público desativado: só um Mestre cadastra administradores,

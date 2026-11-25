@@ -6,7 +6,7 @@ import LogotypeWhite from '../../../../assets/brand/casdventario-white-logotype.
 import { Link } from 'react-router-dom';
 import InputFloatingLabel from '../../../../components/ui/input-floating-label';
 import { Button } from '@/components/ui/button';
-import { login } from '@/lib/api';
+import { login, salvarSessao } from '@/lib/api';
 
 export default function SignIn() {
   const navigate = useNavigate();
@@ -25,9 +25,10 @@ export default function SignIn() {
     try {
       const usuario = await login(email, senha);
 
-      // Login OK: guarda os dados do usuário e o token (JWT) desta aba.
-      // O token é enviado automaticamente em toda chamada à API (ver lib/api.js).
-      sessionStorage.setItem('usuario', JSON.stringify(usuario));
+      // Login OK: guarda os dados do usuário e o token (JWT) para todas as abas
+      // deste navegador (item 36). Se outra conta estava aberta, ela é trocada
+      // nas outras abas também. O token vai em toda chamada à API (ver lib/api.js).
+      salvarSessao(usuario);
 
       navigate('/'); // página inicial: o Dashboard
     } catch (err) {

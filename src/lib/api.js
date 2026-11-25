@@ -135,15 +135,35 @@ export function reenviarConvite(id) {
   return request(`/usuarios/${id}/reenviar-convite`, { method: "POST" });
 }
 
+// Sessão (item 36): uma conta por navegador. O login fica no localStorage, então
+// todas as abas usam a mesma conta, e ele continua depois de fechar a aba, até
+// o token de 8h vencer ou alguém clicar em "Sair". Quando ele muda numa aba,
+// as outras ficam sabendo pelo evento "storage" (SincronizarSessao, em
+// app/routes/sincronizar-sessao.jsx).
+export const CHAVE_SESSAO = 'usuario';
+
+// Texto guardado da sessão -> objeto (null se vazio ou corrompido).
+export function lerSessao(texto) {
+  try {
+    return texto ? JSON.parse(texto) : null;
+  } catch {
+    return null;
+  }
+}
+
 // Lê o usuário salvo no login. Retorna null se não houver ninguém logado
 // (ou se o dado salvo estiver corrompido).
 export function usuarioLogado() {
   try {
-    const bruto = sessionStorage.getItem('usuario');
-    return bruto ? JSON.parse(bruto) : null;
+    return lerSessao(localStorage.getItem(CHAVE_SESSAO));
   } catch {
     return null;
   }
+}
+
+// Guarda o login (resposta do /login: dados do usuário + token), para todas as abas.
+export function salvarSessao(usuario) {
+  localStorage.setItem(CHAVE_SESSAO, JSON.stringify(usuario));
 }
 
 // true se existe um login com token ainda dentro da validade (8h).
@@ -173,13 +193,18 @@ export function usuarioEhMestre() {
 export function atualizarSessao(dados) {
   const atual = usuarioLogado();
   if (atual) {
-    sessionStorage.setItem('usuario', JSON.stringify({ ...atual, ...dados }));
+    salvarSessao({ ...atual, ...dados });
   }
 }
 
-// Encerra a sessão (botão "Sair").
+// Encerra a sessão (botão "Sair", token vencido ou conta desativada): vale
+// para todas as abas deste navegador.
 export function encerrarSessao() {
-  sessionStorage.removeItem('usuario');
+  try {
+    localStorage.removeItem(CHAVE_SESSAO);
+  } catch {
+    // armazenamento bloqueado: não havia sessão guardada
+  }
 }
 
 // ============================================================
