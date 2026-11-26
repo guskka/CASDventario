@@ -119,9 +119,11 @@ export function listarLogs() {
 
 // Envia (ou troca) a própria foto de perfil. arquivo = File do <input type="file">.
 // A API aceita JPG, PNG ou WebP até 2 MB e devolve o usuário com url_foto.
+// arquivo: a foto já reduzida (Blob WebP ou JPEG, item 35). A API confere o
+// tipo pelo conteúdo; o nome aqui é só informativo.
 export function enviarFoto(id, arquivo) {
   const formulario = new FormData();
-  formulario.append("foto", arquivo);
+  formulario.append("foto", arquivo, arquivo.type === "image/webp" ? "foto.webp" : "foto.jpg");
   return request(`/usuarios/${id}/foto`, { method: "PUT", body: formulario });
 }
 

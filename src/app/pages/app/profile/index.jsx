@@ -28,12 +28,16 @@ import {
   usuarioLogado,
 } from "@/lib/api";
 import { urlAvatar } from "@/lib/avatar";
+import { reduzirFotoPerfil } from "@/lib/fotos";
 import TrocarSenhaDialog from "./trocar-senha-dialog";
 import DesativarContaDialog from "./desativar-conta-dialog";
 
-// Mesmas regras do backend para a foto de perfil.
+// Foto de perfil: os mesmos tipos que o backend aceita. Item 35: a foto é
+// reduzida e convertida para WebP no navegador antes de enviar (fica abaixo
+// dos 2 MB da API), então a original pode ser maior, até um teto que evita
+// travar o navegador com imagens enormes.
 const TIPOS_FOTO = ["image/jpeg", "image/png", "image/webp"];
-const TAMANHO_MAXIMO_FOTO = 2 * 1024 * 1024; // 2 MB
+const TAMANHO_MAXIMO_ORIGINAL = 20 * 1024 * 1024; // 20 MB
 
 // Data do banco -> "dd/mm/aaaa" (ou "—" enquanto carrega).
 function formatarData(valor) {
@@ -103,7 +107,7 @@ export default function ProfilePage() {
     toast.add({ type: "success", description: mensagem });
   }
 
-  // Ao escolher um arquivo, a foto já é enviada (JPG, PNG ou WebP até 2 MB).
+  // Ao escolher um arquivo, a foto é reduzida (WebP, abaixo de 2 MB) e já enviada.
   const handleFileChange = async (event) => {
     const arquivo = event.target.files?.[0];
     event.target.value = ""; // permite escolher o mesmo arquivo de novo depois
@@ -115,14 +119,15 @@ export default function ProfilePage() {
       setErro("Formato não aceito: escolha uma imagem JPG, PNG ou WebP.");
       return;
     }
-    if (arquivo.size > TAMANHO_MAXIMO_FOTO) {
-      setErro("A imagem pode ter no máximo 2 MB.");
+    if (arquivo.size > TAMANHO_MAXIMO_ORIGINAL) {
+      setErro("A imagem pode ter no máximo 20 MB.");
       return;
     }
 
     setEnviandoFoto(true);
     try {
-      fotoAtualizada(await enviarFoto(idUsuario, arquivo), "Foto de perfil atualizada.");
+      const reduzida = await reduzirFotoPerfil(arquivo);
+      fotoAtualizada(await enviarFoto(idUsuario, reduzida), "Foto de perfil atualizada.");
     } catch (err) {
       setErro(err.message);
     } finally {
@@ -282,7 +287,9 @@ export default function ProfilePage() {
                         Remover foto
                       </Button>
                     )}
-                    <p className="text-xs text-muted-foreground">JPG, PNG ou WebP, até 2 MB.</p>
+                    <p className="text-xs text-muted-foreground">
+                      JPG, PNG ou WebP, até 20 MB. A foto é reduzida antes de enviar.
+                    </p>
                   </div>
                 </div>
               </form>
