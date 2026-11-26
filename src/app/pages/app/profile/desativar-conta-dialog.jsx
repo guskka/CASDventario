@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
+import CampoSenha from '@/components/campo-senha';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { atualizarUsuario, encerrarSessao } from '@/lib/api';
@@ -70,9 +70,8 @@ export default function DesativarContaDialog({ idUsuario }) {
           {erro && <p className="text-sm text-destructive">{erro}</p>}
           <Field>
             <Label htmlFor="senha-desativar">Digite sua senha para confirmar</Label>
-            <Input
+            <CampoSenha
               id="senha-desativar"
-              type="password"
               autoComplete="current-password"
               required
               value={senhaAtual}

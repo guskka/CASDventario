@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Field, FieldGroup } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
-import { Input } from '@/components/ui/input';
+import CampoSenha from '@/components/campo-senha';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { atualizarUsuario } from '@/lib/api';
@@ -83,9 +83,8 @@ export default function TrocarSenhaDialog({ idUsuario }) {
             {erro && <p className="text-sm text-destructive">{erro}</p>}
             <Field>
               <Label htmlFor="senha-atual">Senha atual</Label>
-              <Input
+              <CampoSenha
                 id="senha-atual"
-                type="password"
                 autoComplete="current-password"
                 required
                 value={senhaAtual}
@@ -94,9 +93,8 @@ export default function TrocarSenhaDialog({ idUsuario }) {
             </Field>
             <Field>
               <Label htmlFor="nova-senha">Nova senha</Label>
-              <Input
+              <CampoSenha
                 id="nova-senha"
-                type="password"
                 autoComplete="new-password"
                 required
                 value={novaSenha}
@@ -119,9 +117,8 @@ export default function TrocarSenhaDialog({ idUsuario }) {
             </Field>
             <Field>
               <Label htmlFor="confirmar-nova-senha">Confirmar nova senha</Label>
-              <Input
+              <CampoSenha
                 id="confirmar-nova-senha"
-                type="password"
                 autoComplete="new-password"
                 required
                 value={confirmacao}
