@@ -36,6 +36,8 @@ import {
 import { avisar, REMESSAS_ALTERADAS } from '@/lib/eventos';
 import { ORIGENS, SEM_VOLUME, VOLUMES, hojeCampoData, paraCampoData } from '../remessas-textos';
 
+const NOME_ORIGEM = { POLIEDRO: 'do Poliedro', CASD: 'do CASD' };
+
 // Caixa de seleção compacta, sem rótulo (usada em cada linha de material).
 function SelectLinha({ opcoes, valor, onChange, placeholder, disabled, rotulo }) {
   return (
@@ -72,6 +74,8 @@ function linhaVazia() {
 
 // Janela de registrar (sem "remessa") ou editar (com "remessa") uma remessa:
 // dados da chegada + lista de materiais (tipo, volume, ano, quantidade).
+// Item 34: só aparecem os tipos da origem escolhida (e, na edição, os que a
+// remessa já tinha). Um tipo novo é cadastrado com a origem da remessa.
 export default function RemessaDialog({ remessa }) {
   const editando = Boolean(remessa);
 
@@ -118,11 +122,15 @@ export default function RemessaDialog({ remessa }) {
     setAberta(abrir);
   }
 
-  // Opções de tipo: os ativos + os que já estão na remessa (caso algum tenha sido desativado).
+  // Opções de tipo: os ativos da origem escolhida + os que já estão na remessa
+  // (caso algum tenha sido desativado ou seja de outra origem: as linhas antigas
+  // continuam como estão).
+  const daOrigem = materiais.filter((m) => m.origem === origem);
   const opcoesMaterial = [
-    ...materiais.map((m) => ({ label: m.nome, value: String(m.id_material) })),
+    ...daOrigem.map((m) => ({ label: m.nome, value: String(m.id_material) })),
     ...(remessa?.itens ?? [])
-      .filter((item) => !materiais.some((m) => m.id_material === item.id_material))
+      .filter((item) => !daOrigem.some((m) => m.id_material === item.id_material))
+      .filter((item, i, lista) => lista.findIndex((x) => x.id_material === item.id_material) === i)
       .map((item) => ({ label: item.material, value: String(item.id_material) })),
   ];
 
@@ -132,14 +140,27 @@ export default function RemessaDialog({ remessa }) {
     );
   }
 
+  // Trocar a origem limpa o tipo das linhas novas que eram de outra origem
+  // (as linhas que já existiam na remessa ficam como estão).
+  function mudarOrigem(novaOrigem) {
+    setOrigem(novaOrigem);
+    setItens((atuais) =>
+      atuais.map((item) => {
+        if (item.id || !item.materialId) return item;
+        const material = materiais.find((m) => String(m.id_material) === item.materialId);
+        return material && material.origem !== novaOrigem ? { ...item, materialId: null } : item;
+      }),
+    );
+  }
+
   async function adicionarTipo() {
     const nome = novoTipo.trim();
-    if (!nome) {
+    if (!nome || !origem) {
       return;
     }
     setErro('');
     try {
-      await cadastrarMaterial(nome);
+      await cadastrarMaterial(nome, origem);
       toast.add({ type: 'success', description: `Tipo "${nome}" cadastrado.` });
       setNovoTipo('');
       await carregarMateriais();
@@ -261,7 +282,7 @@ export default function RemessaDialog({ remessa }) {
                 obrigatorio
                 opcoes={ORIGENS}
                 valor={origem}
-                onChange={setOrigem}
+                onChange={mudarOrigem}
                 placeholder="Selecione"
               />
             </div>
@@ -297,8 +318,8 @@ export default function RemessaDialog({ remessa }) {
                         opcoes={opcoesMaterial}
                         valor={item.materialId}
                         onChange={(valor) => alterarItem(item.chave, 'materialId', valor)}
-                        placeholder="Selecione"
-                        disabled={travado}
+                        placeholder={origem ? 'Selecione' : 'Escolha a origem'}
+                        disabled={travado || !origem}
                       />
                       <SelectLinha
                         rotulo={`Volume do material ${indice + 1}`}
@@ -359,12 +380,17 @@ export default function RemessaDialog({ remessa }) {
             </div>
 
             <div className="space-y-1 rounded-md border border-dashed p-3">
-              <Label htmlFor="novo-tipo">Não achou o tipo de material? Cadastre um novo:</Label>
+              <Label htmlFor="novo-tipo">
+                {origem
+                  ? `Não achou o tipo de material? Cadastre um novo tipo ${NOME_ORIGEM[origem]}:`
+                  : 'Não achou o tipo de material? Escolha a origem da remessa para cadastrar um novo.'}
+              </Label>
               <div className="flex gap-2">
                 <Input
                   id="novo-tipo"
                   maxLength={80}
                   placeholder="Ex: Física"
+                  disabled={!origem}
                   value={novoTipo}
                   onChange={(e) => setNovoTipo(e.target.value)}
                   onKeyDown={(e) => {
@@ -375,7 +401,7 @@ export default function RemessaDialog({ remessa }) {
                     }
                   }}
                 />
-                <Button type="button" variant="secondary" onClick={adicionarTipo}>
+                <Button type="button" variant="secondary" onClick={adicionarTipo} disabled={!origem}>
                   Cadastrar tipo
                 </Button>
               </div>

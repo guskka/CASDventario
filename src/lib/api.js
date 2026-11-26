@@ -282,10 +282,11 @@ export function listarMateriais() {
   return request("/materiais");
 }
 
-export function cadastrarMaterial(nome) {
+// origem: POLIEDRO ou CASD (item 34). O tipo só aparece nas remessas dessa origem.
+export function cadastrarMaterial(nome, origem) {
   return request("/materiais", {
     method: "POST",
-    body: JSON.stringify({ nome }),
+    body: JSON.stringify({ nome, origem }),
   });
 }
 
