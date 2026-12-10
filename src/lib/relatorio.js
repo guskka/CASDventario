@@ -1,25 +1,51 @@
 import logoUrl from '@/assets/brand/casdventario-blue-logotype.svg';
 
 import { usuarioLogado } from './api';
+import {
+  alinhamento,
+  AZUL,
+  BORDA,
+  BORDA_DESTAQUE,
+  CINZA,
+  dataHoraPorExtenso,
+  FUNDO_CLARO,
+  FUNDO_DESTAQUE,
+  itensDoResumo,
+  nomeDoArquivo,
+  TEXTO,
+  TEXTO_DESTAQUE,
+  textoDosFiltros,
+  valorDaColuna,
+} from './relatorio-comum';
+
+export { diaDeData, diaDeDataHora } from './relatorio-comum';
 
 // Base dos relatórios em PDF e Excel (item 19a; também serve aos itens 18a,
-// 18b, 19b e 20). Tudo é montado no navegador, e as bibliotecas (jsPDF e
-// write-excel-file) só são baixadas na hora de gerar o arquivo.
+// 18b, 19b e 20). Tudo é montado no navegador, e o código de cada formato
+// (jsPDF, ou lib/relatorio-excel.js) só é baixado na hora de gerar o arquivo.
 //
 // relatorio = {
 //   titulo: 'Quem está com cada notebook',
 //   descricao: 'Texto curto abaixo do título.',             (opcional)
 //   arquivo: 'quem-esta-com-cada-notebook',  nome do arquivo (a data entra sozinha)
 //   filtros: [{ rotulo: 'Situação', valor: 'Atrasados' }],  (opcional; [] = "nenhum")
-//   resumo: [{ rotulo: 'Atrasados', valor: 3 }],            (opcional: os totais)
+//   resumo: [                                               (opcional: os cartões)
+//     { rotulo: 'Notebooks emprestados', total: true },
+//     { rotulo: 'Atrasados', conta: { coluna: 'situacao', igual: 'Atrasado' },
+//       percentual: true, alerta: true },
+//   ],
+//   agrupamentos: [...]                       só no Excel (ver lib/relatorio-excel.js)
 //   aba: 'Empréstimos',                       nome da aba da lista no Excel
 //   paisagem: true,                           PDF e impressão do Excel deitados
+//   colunasFixas: 2,                          Excel: colunas paradas ao rolar
 //   colunas: [{
+//     chave: 'situacao',                      (opcional) para o resumo e os agrupamentos
 //     titulo: 'Aluno',
 //     valor: (linha) => texto | número | Date | null,
 //     tipo: 'texto' | 'numero' | 'data',      data = dia do calendário (diaDeData...)
 //     largura: 30,                            largura no Excel, em caracteres
 //     pdf: 40 | 'auto' | false,               largura no PDF em mm; false = só no Excel
+//     excel: false,                           só no PDF
 //     alinhar: 'esquerda' | 'direita',        padrão: números à direita, o resto à esquerda
 //     destacar: true,                         texto vermelho nas linhas em destaque
 //   }],
@@ -28,74 +54,22 @@ import { usuarioLogado } from './api';
 //   vazio: 'Nenhum empréstimo em aberto.',    texto quando não há linhas
 // }
 
-const AZUL = '#0069A8'; // o azul do logo (e da cor principal do sistema)
-const TEXTO = '#1F2933';
-const CINZA = '#5F6B7A';
-const BORDA = '#D5DBE3';
-const FUNDO_CLARO = '#F5F7FA';
-const FUNDO_DESTAQUE = '#FDECEA';
-const BORDA_DESTAQUE = '#F3B8B1';
-const TEXTO_DESTAQUE = '#B42318';
-
 // Tamanho do logo (viewBox do SVG) e quantas vezes ele é ampliado na imagem.
 const LOGO = { largura: 219, altura: 50, escala: 4 };
-
-// ---------------------------------------------------------------------------
-// Datas
-// ---------------------------------------------------------------------------
-
-// Colunas de data guardam o DIA do calendário como meia-noite em UTC: é assim
-// que o Excel grava datas, e o PDF mostra com timeZone UTC.
-
-// Para campos com data e hora (ex.: data_entrega): o dia no horário do
-// computador de quem gera (Brasília), e não o dia em UTC.
-export function diaDeDataHora(valor) {
-  if (!valor) return null;
-  const data = new Date(valor);
-  return new Date(Date.UTC(data.getFullYear(), data.getMonth(), data.getDate()));
-}
-
-// Para campos só de data (DATE no banco, ex.: previsao_devolucao), que a API
-// já manda como meia-noite em UTC ("2026-12-20T00:00:00.000Z").
-export function diaDeData(valor) {
-  if (!valor) return null;
-  return new Date(`${String(valor).slice(0, 10)}T00:00:00Z`);
-}
-
-function dataHoraPorExtenso(data) {
-  const dia = data.toLocaleDateString('pt-BR');
-  const hora = data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  return `${dia} às ${hora}`;
-}
-
-// ex.: quem-esta-com-cada-notebook-2026-12-10.pdf
-function nomeDoArquivo(base, extensao) {
-  return `${base}-${new Date().toLocaleDateString('sv-SE')}.${extensao}`;
-}
 
 function quemGerou() {
   return usuarioLogado()?.nome_completo || 'usuário não identificado';
 }
 
-function textoDosFiltros(filtros) {
-  if (!filtros) return null;
-  if (!filtros.length) return 'nenhum';
-  return filtros.map((f) => `${f.rotulo}: ${f.valor}`).join('; ');
-}
-
-function alinhamento(coluna) {
-  return coluna.alinhar ?? (coluna.tipo === 'numero' ? 'direita' : 'esquerda');
-}
-
 // Texto de uma célula, como aparece no PDF.
 function textoDaCelula(valor, tipo) {
-  if (valor === null || valor === undefined || valor === '') return '';
+  if (valor === null) return '';
   if (tipo === 'data') return valor.toLocaleDateString('pt-BR', { timeZone: 'UTC' });
   return String(valor);
 }
 
 // ---------------------------------------------------------------------------
-// Logo: o SVG vira PNG (o PDF e o Excel não aceitam SVG)
+// Logo: o SVG vira PNG (o PDF não aceita SVG)
 // ---------------------------------------------------------------------------
 
 let logoPronto = null;
@@ -110,8 +84,7 @@ function carregarLogo() {
       tela.width = LOGO.largura * LOGO.escala;
       tela.height = LOGO.altura * LOGO.escala;
       tela.getContext('2d').drawImage(imagem, 0, 0, tela.width, tela.height);
-      const blob = await new Promise((pronto) => tela.toBlob(pronto, 'image/png'));
-      return { dataUrl: tela.toDataURL('image/png'), blob };
+      return { dataUrl: tela.toDataURL('image/png') };
     })();
     logoPronto.catch(() => {
       logoPronto = null; // tenta de novo na próxima vez
@@ -219,13 +192,14 @@ export async function baixarPdf(relatorio) {
   }
 
   // Resumo: um cartão para cada total.
-  if (relatorio.resumo?.length) {
+  const itens = itensDoResumo(relatorio);
+  if (itens.length) {
     const larguraCartao = 44;
     const alturaCartao = 15;
     const espaco = 4;
     y += 5;
     let x = MARGEM;
-    for (const item of relatorio.resumo) {
+    for (const item of itens) {
       if (x + larguraCartao > largura - MARGEM) {
         x = MARGEM;
         y += alturaCartao + espaco;
@@ -261,7 +235,7 @@ export async function baixarPdf(relatorio) {
   // A lista.
   const colunas = relatorio.colunas.filter((c) => c.pdf !== false);
   const corpo = relatorio.linhas.map((linha) =>
-    colunas.map((c) => textoPdf(textoDaCelula(c.valor(linha), c.tipo))),
+    colunas.map((c) => textoPdf(textoDaCelula(valorDaColuna(c, linha), c.tipo))),
   );
   const destacada = relatorio.linhas.map((linha) => Boolean(relatorio.destaque?.linha(linha)));
   autoTable(doc, {
@@ -330,115 +304,22 @@ export async function baixarPdf(relatorio) {
 // Excel
 // ---------------------------------------------------------------------------
 
-// Célula da lista. Datas e números ficam com o tipo certo, para dar para
-// ordenar e fazer contas no Excel.
-function celulaExcel(valor, tipo, estilo = {}) {
-  if (valor === null || valor === undefined || valor === '') {
-    return { value: null, ...estilo };
-  }
-  if (tipo === 'data') return { value: valor, type: Date, format: 'dd/mm/yyyy', ...estilo };
-  if (tipo === 'numero') return { value: valor, type: Number, ...estilo };
-  return { value: String(valor), type: String, ...estilo };
+export async function baixarExcel(relatorio) {
+  const { planilhaDoRelatorio } = await import('./relatorio-excel');
+  const bytes = planilhaDoRelatorio(relatorio, { autor: quemGerou() });
+  baixarArquivo(
+    new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+    nomeDoArquivo(relatorio.arquivo, 'xlsx'),
+  );
 }
 
-const ALINHAR_EXCEL = { esquerda: 'left', direita: 'right' };
-
-export async function baixarExcel(relatorio) {
-  const [{ default: writeExcelFile }, logo] = await Promise.all([
-    import('write-excel-file/browser'),
-    logoOuNada(),
-  ]);
-  const aba = relatorio.aba ?? 'Lista';
-  const rotulo = (valor) => ({ value: valor, fontWeight: 'bold', textColor: CINZA });
-
-  // Aba 1, "Sobre o relatório": logo, título, quando, quem, filtros e o resumo.
-  const sobre = [
-    [{ value: null, height: 46 }], // espaço do logo
-    [{ value: relatorio.titulo, fontWeight: 'bold', fontSize: 16, textColor: AZUL }],
-  ];
-  if (relatorio.descricao) sobre.push([{ value: relatorio.descricao, textColor: CINZA }]);
-  sobre.push([]);
-  sobre.push([rotulo('Gerado em'), { value: dataHoraPorExtenso(new Date()) }]);
-  sobre.push([rotulo('Gerado por'), { value: quemGerou() }]);
-  const filtros = textoDosFiltros(relatorio.filtros);
-  if (filtros) sobre.push([rotulo('Filtros usados'), { value: filtros, wrap: true }]);
-  if (relatorio.resumo?.length) {
-    sobre.push([]);
-    sobre.push([{ value: 'Resumo', fontWeight: 'bold', fontSize: 12, textColor: TEXTO }]);
-    for (const item of relatorio.resumo) {
-      const tipo = typeof item.valor === 'number' ? 'numero' : 'texto';
-      sobre.push([
-        { value: item.rotulo, borderColor: BORDA },
-        celulaExcel(item.valor, tipo, { fontWeight: 'bold', align: 'left', borderColor: BORDA }),
-      ]);
-    }
-  }
-  sobre.push([]);
-  if (relatorio.destaque?.legenda) {
-    sobre.push([
-      rotulo('Destaque'),
-      { value: relatorio.destaque.legenda, backgroundColor: FUNDO_DESTAQUE },
-    ]);
-  }
-  sobre.push([rotulo('A lista'), { value: `Está na aba "${aba}".` }]);
-
-  // Aba 2: a lista, com os títulos fixos no topo.
-  const colunas = relatorio.colunas;
-  const titulos = colunas.map((c) => ({
-    value: c.titulo,
-    fontWeight: 'bold',
-    textColor: '#FFFFFF',
-    backgroundColor: AZUL,
-    wrap: true,
-    alignVertical: 'center',
-    align: ALINHAR_EXCEL[alinhamento(c)],
-  }));
-  const linhas = relatorio.linhas.map((linha) => {
-    const destaque = relatorio.destaque?.linha(linha);
-    return colunas.map((c) =>
-      celulaExcel(c.valor(linha), c.tipo, {
-        align: ALINHAR_EXCEL[alinhamento(c)],
-        ...(destaque ? { backgroundColor: FUNDO_DESTAQUE } : {}),
-        ...(destaque && c.destacar ? { textColor: TEXTO_DESTAQUE, fontWeight: 'bold' } : {}),
-      }),
-    );
-  });
-  if (!linhas.length) {
-    linhas.push([{ value: relatorio.vazio ?? 'Nada para mostrar.', fontStyle: 'italic', textColor: CINZA }]);
-  }
-
-  await writeExcelFile([
-    {
-      sheet: 'Sobre o relatório',
-      data: sobre,
-      columns: [{ width: 22 }, { width: 58 }], // cabe numa folha A4 em pé
-      showGridLines: false,
-      images: logo
-        ? [
-            {
-              content: logo.blob,
-              contentType: 'image/png',
-              width: LOGO.largura * LOGO.escala,
-              height: LOGO.altura * LOGO.escala,
-              dpi: 96 * LOGO.escala, // aparece no tamanho original (219 × 50)
-              anchor: { row: 1, column: 1 },
-              offsetY: 6,
-              title: 'CASDventário',
-            },
-          ]
-        : undefined,
-    },
-    {
-      sheet: aba,
-      data: [titulos, ...linhas],
-      columns: colunas.map((c) => ({ width: c.largura ?? 16 })),
-      stickyRowsCount: 1,
-      orientation: relatorio.paisagem ? 'landscape' : undefined,
-    },
-  ], {
-    // Com o nome da fonte em todas as células: sem ele, o LibreOffice e o
-    // Google Planilhas trocam a fonte dos textos em negrito.
-    fontFamily: 'Calibri',
-    fontSize: 11,
-  }).toFile(nomeDoArquivo(relatorio.arquivo, 'xlsx'));
+function baixarArquivo(blob, nome) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = nome;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }

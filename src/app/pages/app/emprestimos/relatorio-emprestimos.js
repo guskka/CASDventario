@@ -8,15 +8,24 @@ import { diasParaDevolver, textoPrazo } from './emprestimos-textos';
 
 const primeiraMaiuscula = (texto) => texto.charAt(0).toUpperCase() + texto.slice(1);
 
+// A "Situação" do Excel: três grupos fixos, para filtrar e contar. O texto
+// detalhado ("Atrasado há 3 dias") fica na coluna "Prazo".
+const ATRASADO = 'Atrasado';
+const VENCE_EM_BREVE = 'Vence em até 7 dias';
+const NO_PRAZO = 'No prazo';
+function grupoDoPrazo(dias) {
+  if (dias < 0) return ATRASADO;
+  return dias <= 7 ? VENCE_EM_BREVE : NO_PRAZO;
+}
+// cores das barras: vermelho = atrasado; laranja e azul = --grafico-* do Dashboard
+const CORES_SITUACAO = { [ATRASADO]: '#B42318', [VENCE_EM_BREVE]: '#E7A22C', [NO_PRAZO]: '#3193B4' };
+
 export function relatorioQuemEstaComNotebook(emprestimos) {
   const abertos = emprestimos
     .filter((e) => e.situacao !== 'DEVOLVIDO')
     .map((e) => ({ ...e, dias: diasParaDevolver(e.previsao_devolucao) }))
     // do mais atrasado para o que vence por último
     .sort((a, b) => a.dias - b.dias || a.aluno.localeCompare(b.aluno, 'pt-BR'));
-
-  const atrasados = abertos.filter((e) => e.dias < 0).length;
-  const vencendo = abertos.filter((e) => e.dias >= 0 && e.dias <= 7).length;
 
   return {
     titulo: 'Quem está com cada notebook',
@@ -25,10 +34,36 @@ export function relatorioQuemEstaComNotebook(emprestimos) {
     arquivo: 'quem-esta-com-cada-notebook',
     aba: 'Empréstimos em aberto',
     paisagem: true,
+    colunasFixas: 2, // Nº e Aluno
     resumo: [
-      { rotulo: 'Notebooks emprestados', valor: abertos.length },
-      { rotulo: 'Atrasados', valor: atrasados },
-      { rotulo: 'Vencem em até 7 dias', valor: vencendo },
+      { rotulo: 'Notebooks emprestados', total: true },
+      {
+        rotulo: 'Atrasados',
+        conta: { coluna: 'situacao', igual: ATRASADO },
+        percentual: true,
+        alerta: true,
+      },
+      {
+        rotulo: 'Vencem em até 7 dias',
+        conta: { coluna: 'situacao', igual: VENCE_EM_BREVE },
+        percentual: true,
+      },
+    ],
+    agrupamentos: [
+      {
+        titulo: 'Empréstimos por situação',
+        coluna: 'situacao',
+        categorias: [ATRASADO, VENCE_EM_BREVE, NO_PRAZO],
+        rotuloQuantidade: 'Empréstimos',
+        grafico: { cores: CORES_SITUACAO },
+      },
+      {
+        titulo: 'Empréstimos por curso',
+        coluna: 'curso',
+        categorias: CURSOS.map((c) => c.label),
+        rotuloQuantidade: 'Empréstimos',
+        extra: { titulo: 'Atrasados', conta: { coluna: 'situacao', igual: ATRASADO } },
+      },
     ],
     destaque: {
       linha: (e) => e.dias < 0,
@@ -55,6 +90,7 @@ export function relatorioQuemEstaComNotebook(emprestimos) {
         pdf: 18,
       },
       {
+        chave: 'curso',
         titulo: 'Curso',
         valor: (e) => (e.aluno_detalhes ? rotulo(CURSOS, e.aluno_detalhes.curso) : null),
         largura: 15,
@@ -89,18 +125,34 @@ export function relatorioQuemEstaComNotebook(emprestimos) {
         largura: 14,
         pdf: 25,
       },
+      // No PDF, uma coluna só: "Atrasado há 3 dias".
       {
         titulo: 'Situação',
         valor: (e) => primeiraMaiuscula(textoPrazo(e.dias)),
-        largura: 20,
         pdf: 33,
+        excel: false,
         destacar: true,
+      },
+      // No Excel, o grupo (para filtrar e contar) e o prazo detalhado.
+      {
+        chave: 'situacao',
+        titulo: 'Situação',
+        valor: (e) => grupoDoPrazo(e.dias),
+        largura: 19,
+        pdf: false,
+        destacar: true,
+      },
+      {
+        titulo: 'Prazo',
+        valor: (e) => primeiraMaiuscula(textoPrazo(e.dias)),
+        largura: 19,
+        pdf: false,
       },
       {
         titulo: 'Dias de atraso',
         valor: (e) => (e.dias < 0 ? -e.dias : null),
         tipo: 'numero',
-        largura: 10,
+        largura: 12,
         pdf: false,
       },
       { titulo: 'Registrado por', valor: (e) => e.registrado_por, largura: 24, pdf: false },
