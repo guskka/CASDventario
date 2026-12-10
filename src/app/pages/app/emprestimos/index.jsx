@@ -1,6 +1,7 @@
 import Header from '@/components/ui/header';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/app-sidebar';
+import BotaoRelatorios from './components/botao-relatorios';
 import EmprestimoDialog from './components/emprestimo-dialog';
 import EmprestimosSection from './components/emprestimos-section';
 
@@ -22,7 +23,10 @@ export default function EmprestimosPage() {
                     notebook muda automaticamente.
                   </p>
                 </div>
-                <EmprestimoDialog />
+                <div className="flex flex-wrap justify-end gap-2">
+                  <BotaoRelatorios />
+                  <EmprestimoDialog />
+                </div>
               </div>
               <EmprestimosSection />
             </div>
