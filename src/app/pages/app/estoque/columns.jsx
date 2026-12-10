@@ -57,7 +57,13 @@ const estoqueColumns = columnHelper.columns([
   }),
 ]);
 
-export default function EstoqueDataTable({ grupos, filterValue, sorting, onSortingChange }) {
+export default function EstoqueDataTable({
+  grupos,
+  filterValue,
+  sorting,
+  onSortingChange,
+  tabelaRef,
+}) {
   return (
     <DataTable
       columns={estoqueColumns}
@@ -67,6 +73,7 @@ export default function EstoqueDataTable({ grupos, filterValue, sorting, onSorti
       filterColumn="nome"
       sorting={sorting}
       onSortingChange={onSortingChange}
+      tabelaRef={tabelaRef}
     />
   );
 }

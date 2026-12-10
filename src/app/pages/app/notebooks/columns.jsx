@@ -105,7 +105,13 @@ const notebooksColumns = columnHelper.columns([
   }),
 ]);
 
-export default function NotebooksDataTable({ notebooks, filterValue, sorting, onSortingChange }) {
+export default function NotebooksDataTable({
+  notebooks,
+  filterValue,
+  sorting,
+  onSortingChange,
+  tabelaRef,
+}) {
   return (
     <DataTable
       columns={notebooksColumns}
@@ -115,6 +121,7 @@ export default function NotebooksDataTable({ notebooks, filterValue, sorting, on
       filterColumn="modelo"
       sorting={sorting}
       onSortingChange={onSortingChange}
+      tabelaRef={tabelaRef}
     />
   );
 }

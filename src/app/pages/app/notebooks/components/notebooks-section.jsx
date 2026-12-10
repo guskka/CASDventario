@@ -1,14 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import BotaoDirecaoOrdem from '@/components/botao-direcao-ordem';
+import BotaoExportar from '@/components/botao-exportar';
 import BotaoMostrarInativos from '@/components/botao-mostrar-inativos';
 import FiltroSelect from '@/components/filtro-select';
 import NotebooksDataTable from '../columns';
 import { listarNotebooks } from '@/lib/api';
 import { NOTEBOOKS_ALTERADOS } from '@/lib/eventos';
+import { filtrosDaTela, ordemDaTela } from '@/lib/exportar';
+import { relatorioListaNotebooks } from '../exportar-notebooks';
 import { STATUS_NOTEBOOK } from '../notebooks-textos';
 
 // Lista de notebooks: mesmo modelo da lista de alunos, com filtro de status.
@@ -32,6 +35,7 @@ export default function NotebooksSection() {
   const [status, setStatus] = useState(TODOS);
   const [mostrarInativos, setMostrarInativos] = useState(false);
   const [erro, setErro] = useState('');
+  const tabelaRef = useRef(null); // as linhas da tela, para o Exportar
 
   useEffect(() => {
     function carregar() {
@@ -74,6 +78,19 @@ export default function NotebooksSection() {
     });
     return porStatus;
   }, [notebooks]);
+
+  // Item 18a: o que está na tela (busca, filtro e ordem), de todas as páginas.
+  function montarRelatorio() {
+    return relatorioListaNotebooks(tabelaRef.current?.linhasDaTela() ?? [], {
+      filtros: filtrosDaTela({
+        filtros: [{ rotulo: 'Status', valor: status, opcoes: FILTRO_STATUS, todos: TODOS }],
+        busca,
+        inativos: mostrarInativos,
+      }),
+      ordem: ordemDaTela(ORDER_BY, sorted),
+      mostrarInativos,
+    });
+  }
 
   const handleOrderByChange = (columnId) => {
     if (columnId) {
@@ -126,6 +143,7 @@ export default function NotebooksSection() {
             {notebooks.length - contagem.INATIVO} em uso · {contagem.DISPONIVEL} disponíveis ·{' '}
             {contagem.INDISPONIVEL} emprestados · {contagem.MANUTENCAO} em manutenção
           </span>
+          <BotaoExportar montarRelatorio={montarRelatorio} />
         </div>
 
         {erro && (
@@ -136,6 +154,7 @@ export default function NotebooksSection() {
           filterValue={busca}
           sorting={sorted}
           onSortingChange={setSorted}
+          tabelaRef={tabelaRef}
         />
       </div>
     </div>

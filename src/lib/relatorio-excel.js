@@ -181,6 +181,7 @@ export function planilhaDoRelatorio(relatorio, { autor, agora = new Date() } = {
       let valor = item.valor;
       if (item.total) valor = { formula: formulaTotal, resultado: item.valor };
       else if (item.conta) valor = { formula: formulaConta([item.conta]), resultado: item.valor };
+      else if (item.soma) valor = { formula: `SUM(${faixaDaChave(item.soma)})`, resultado: item.valor };
       const vermelho = item.alerta && item.valor > 0;
       resumo.escrever(linha, coluna, item.rotulo, { ...caixa, cor: CINZA, tamanho: 10, vertical: 'bottom' });
       resumo.escrever(linha + 1, coluna, valor, {
@@ -189,8 +190,9 @@ export function planilhaDoRelatorio(relatorio, { autor, agora = new Date() } = {
         tamanho: 22,
         cor: vermelho ? TEXTO_DESTAQUE : TEXTO,
         vertical: 'center',
+        formato: typeof item.valor === 'number' ? '#,##0' : undefined, // 1.234
       });
-      const percentual = item.percentual
+      const percentual = item.percentual && item.conta
         ? {
             formula: `IF(${formulaTotal}=0,0,${celula(linha + 1, coluna)}/${formulaTotal})`,
             resultado: porcentagem(item.valor, total),

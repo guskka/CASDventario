@@ -69,7 +69,13 @@ const remessasColumns = columnHelper.columns([
   }),
 ]);
 
-export default function RemessasDataTable({ remessas, filterValue, sorting, onSortingChange }) {
+export default function RemessasDataTable({
+  remessas,
+  filterValue,
+  sorting,
+  onSortingChange,
+  tabelaRef,
+}) {
   return (
     <DataTable
       columns={remessasColumns}
@@ -79,6 +85,7 @@ export default function RemessasDataTable({ remessas, filterValue, sorting, onSo
       filterColumn="materiais"
       sorting={sorting}
       onSortingChange={onSortingChange}
+      tabelaRef={tabelaRef}
     />
   );
 }

@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import BotaoDirecaoOrdem from '@/components/botao-direcao-ordem';
+import BotaoExportar from '@/components/botao-exportar';
 import FiltroSelect from '@/components/filtro-select';
 import EmprestimosDataTable from '../columns';
 import EmprestimoDetalhesDialog from './emprestimo-detalhes-dialog';
 import { listarEmprestimos } from '@/lib/api';
 import { EMPRESTIMOS_ALTERADOS } from '@/lib/eventos';
+import { filtrosDaTela, ordemDaTela } from '@/lib/exportar';
 import { SITUACOES } from '../emprestimos-textos';
+import { relatorioListaEmprestimos } from '../relatorio-emprestimos';
 
 // Lista de empréstimos de notebook: mesmo modelo das outras listas.
 
@@ -32,6 +35,7 @@ export default function EmprestimosSection() {
   const [filtroSituacao, setFiltroSituacao] = useState(TODAS);
   const [aberto, setAberto] = useState(null); // empréstimo clicado (detalhes)
   const [erro, setErro] = useState('');
+  const tabelaRef = useRef(null); // as linhas da tela, para o Exportar
 
   useEffect(() => {
     function carregar() {
@@ -54,6 +58,19 @@ export default function EmprestimosSection() {
   );
 
   const contar = (valor) => emprestimos.filter((e) => e.situacao === valor).length;
+
+  // Item 18a: o que está na tela (busca, filtro e ordem), de todas as páginas.
+  function montarRelatorio() {
+    return relatorioListaEmprestimos(tabelaRef.current?.linhasDaTela() ?? [], {
+      filtros: filtrosDaTela({
+        filtros: [
+          { rotulo: 'Situação', valor: filtroSituacao, opcoes: FILTRO_SITUACAO, todos: TODAS },
+        ],
+        busca,
+      }),
+      ordem: ordemDaTela(ORDER_BY, sorted),
+    });
+  }
 
   const handleOrderByChange = (columnId) => {
     if (columnId) {
@@ -101,6 +118,7 @@ export default function EmprestimosSection() {
             {contar('EM_ANDAMENTO')} em andamento · {contar('ATRASADO')} atrasado(s) ·{' '}
             {contar('DEVOLVIDO')} devolvido(s)
           </span>
+          <BotaoExportar montarRelatorio={montarRelatorio} />
         </div>
 
         {erro && (
@@ -117,6 +135,7 @@ export default function EmprestimosSection() {
           sorting={sorted}
           onSortingChange={setSorted}
           onRowClick={setAberto}
+          tabelaRef={tabelaRef}
         />
       </div>
       <EmprestimoDetalhesDialog emprestimo={aberto} onFechar={() => setAberto(null)} />

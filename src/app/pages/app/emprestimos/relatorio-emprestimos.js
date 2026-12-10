@@ -1,6 +1,7 @@
+import { descricaoDaExportacao } from '@/lib/exportar';
 import { diaDeData, diaDeDataHora } from '@/lib/relatorio';
 import { CURSOS, TURMAS, rotulo } from '../alunos/alunos-textos';
-import { diasParaDevolver, textoPrazo } from './emprestimos-textos';
+import { diasParaDevolver, situacao, SITUACOES, textoPrazo } from './emprestimos-textos';
 
 // Item 19a: "Quem está com cada notebook". Todos os empréstimos em aberto
 // (em andamento e atrasados), sem depender dos filtros da tela, com os
@@ -145,6 +146,139 @@ export function relatorioQuemEstaComNotebook(emprestimos) {
       {
         titulo: 'Prazo',
         valor: (e) => primeiraMaiuscula(textoPrazo(e.dias)),
+        largura: 19,
+        pdf: false,
+      },
+      {
+        titulo: 'Dias de atraso',
+        valor: (e) => (e.dias < 0 ? -e.dias : null),
+        tipo: 'numero',
+        largura: 12,
+        pdf: false,
+      },
+      { titulo: 'Registrado por', valor: (e) => e.registrado_por, largura: 24, pdf: false },
+    ],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Item 18a: a lista de empréstimos como está na tela (busca, filtro e ordem),
+// com os devolvidos também, se estiverem na tela.
+// ---------------------------------------------------------------------------
+
+const turmaDoAluno = (e) => {
+  if (!e.aluno_detalhes) return null;
+  return e.aluno_detalhes.turma ? rotulo(TURMAS, e.aluno_detalhes.turma) : 'Sem turma';
+};
+const contaSituacao = (valor) => ({ coluna: 'situacao', igual: situacao(valor).label });
+
+export function relatorioListaEmprestimos(emprestimos, { filtros, ordem }) {
+  const linhas = emprestimos.map((e) => ({
+    ...e,
+    dias: e.situacao === 'DEVOLVIDO' ? null : diasParaDevolver(e.previsao_devolucao),
+  }));
+  return {
+    titulo: 'Lista de empréstimos',
+    descricao: descricaoDaExportacao('Empréstimos', ordem),
+    arquivo: 'lista_emprestimos',
+    filtros,
+    aba: 'Empréstimos',
+    paisagem: true,
+    colunasFixas: 2, // Nº e Aluno
+    resumo: [
+      { rotulo: 'Empréstimos na lista', total: true },
+      { rotulo: 'Em andamento', conta: contaSituacao('EM_ANDAMENTO'), percentual: true },
+      { rotulo: 'Atrasados', conta: contaSituacao('ATRASADO'), percentual: true, alerta: true },
+      { rotulo: 'Devolvidos', conta: contaSituacao('DEVOLVIDO'), percentual: true },
+    ],
+    agrupamentos: [
+      {
+        titulo: 'Empréstimos por situação',
+        coluna: 'situacao',
+        categorias: SITUACOES.map((s) => s.label),
+        rotuloQuantidade: 'Empréstimos',
+        // atrasado em vermelho; azul e marrom = --grafico-* do Dashboard
+        grafico: {
+          cores: {
+            [situacao('EM_ANDAMENTO').label]: '#3193B4',
+            [situacao('ATRASADO').label]: '#B42318',
+            [situacao('DEVOLVIDO').label]: '#A56A00',
+          },
+        },
+      },
+      {
+        titulo: 'Empréstimos por curso',
+        coluna: 'curso',
+        categorias: CURSOS.map((c) => c.label),
+        rotuloQuantidade: 'Empréstimos',
+        extra: { titulo: 'Atrasados', conta: contaSituacao('ATRASADO') },
+      },
+    ],
+    destaque: {
+      linha: (e) => e.situacao === 'ATRASADO',
+      legenda: 'Linhas em vermelho: empréstimos atrasados.',
+    },
+    vazio: 'Nenhum empréstimo com esses filtros.',
+    linhas,
+    colunas: [
+      {
+        titulo: 'Nº',
+        valor: (e) => e.id_emprestimo_notebook,
+        tipo: 'numero',
+        alinhar: 'esquerda',
+        largura: 7,
+        pdf: 11,
+      },
+      { titulo: 'Aluno', valor: (e) => e.aluno, largura: 34 },
+      {
+        titulo: 'RM',
+        valor: (e) => e.rm_aluno,
+        tipo: 'numero',
+        alinhar: 'esquerda',
+        largura: 10,
+        pdf: 18,
+      },
+      {
+        chave: 'curso',
+        titulo: 'Curso',
+        valor: (e) => (e.aluno_detalhes ? rotulo(CURSOS, e.aluno_detalhes.curso) : null),
+        largura: 15,
+        pdf: false,
+      },
+      { titulo: 'Turma', valor: turmaDoAluno, largura: 10, pdf: false },
+      { titulo: 'Notebook', valor: (e) => `nº ${e.id_notebook} · ${e.notebook}`, largura: 32 },
+      {
+        titulo: 'Emprestado em',
+        valor: (e) => diaDeDataHora(e.data_entrega),
+        tipo: 'data',
+        largura: 15,
+        pdf: 28,
+      },
+      {
+        titulo: 'Devolver até',
+        valor: (e) => diaDeData(e.previsao_devolucao),
+        tipo: 'data',
+        largura: 14,
+        pdf: 25,
+      },
+      {
+        titulo: 'Devolvido em',
+        valor: (e) => diaDeDataHora(e.data_devolucao),
+        tipo: 'data',
+        largura: 14,
+        pdf: 25,
+      },
+      {
+        chave: 'situacao',
+        titulo: 'Situação',
+        valor: (e) => situacao(e.situacao).label,
+        largura: 14,
+        pdf: 25,
+        destacar: true,
+      },
+      {
+        titulo: 'Prazo',
+        valor: (e) => (e.dias === null ? null : primeiraMaiuscula(textoPrazo(e.dias))),
         largura: 19,
         pdf: false,
       },

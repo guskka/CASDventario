@@ -77,7 +77,13 @@ const alunosColumns = columnHelper.columns([
   }),
 ]);
 
-export default function AlunosDataTable({ alunos, filterValue, sorting, onSortingChange }) {
+export default function AlunosDataTable({
+  alunos,
+  filterValue,
+  sorting,
+  onSortingChange,
+  tabelaRef,
+}) {
   return (
     <DataTable
       columns={alunosColumns}
@@ -87,6 +93,7 @@ export default function AlunosDataTable({ alunos, filterValue, sorting, onSortin
       filterColumn="nome"
       sorting={sorting}
       onSortingChange={onSortingChange}
+      tabelaRef={tabelaRef}
     />
   );
 }

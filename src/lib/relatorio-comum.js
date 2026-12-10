@@ -91,17 +91,28 @@ export function contar(relatorio, condicoes) {
   ).length;
 }
 
+// Soma de uma coluna de números (o que não é número conta como zero, como no Excel).
+export function somar(relatorio, chave) {
+  const coluna = colunaPorChave(relatorio, chave);
+  return relatorio.linhas.reduce((total, linha) => {
+    const valor = valorDaColuna(coluna, linha);
+    return typeof valor === 'number' && Number.isFinite(valor) ? total + valor : total;
+  }, 0);
+}
+
 // Os cartões do resumo, com o valor calculado.
 //   { rotulo, total: true }                       = quantas linhas a lista tem
 //   { rotulo, conta: { coluna, igual } }          = quantas linhas têm esse valor
+//   { rotulo, soma: 'coluna' }                    = a soma de uma coluna de números
 //   { rotulo, valor }                             = um valor pronto
-//   percentual: true  mostra "N% do total" (Excel)
+//   percentual: true  mostra "N% do total" (Excel; só com conta)
 //   alerta: true      número em vermelho quando for maior que zero
 export function itensDoResumo(relatorio) {
   return (relatorio.resumo ?? []).map((item) => {
     let valor = item.valor;
     if (item.total) valor = relatorio.linhas.length;
     else if (item.conta) valor = contar(relatorio, [item.conta]);
+    else if (item.soma) valor = somar(relatorio, item.soma);
     return { ...item, valor };
   });
 }

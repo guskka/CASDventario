@@ -55,6 +55,9 @@ function salvarLinhas(chave, n) {
 // (ex.: marcar um aluno na página 3 da tela de entregas).
 // pageSize: linhas por página até a pessoa escolher outra quantidade.
 // chaveLinhas: nome da lista, para lembrar a escolha de "Linhas por página".
+// tabelaRef (opcional): useRef() que recebe { linhasDaTela() }, as linhas como
+// estão na tela (busca, filtros e ordem), de todas as páginas. É o que o botão
+// "Exportar" leva para o arquivo (item 18a).
 // Item 38: a busca é aplicada com prioridade baixa (useDeferredValue). A letra
 // digitada aparece na hora; a tabela (memorizada) é refiltrada logo depois, e
 // quem digita rápido não espera a tabela a cada tecla.
@@ -74,6 +77,7 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
   onSortingChange,
   onRowClick,
   manterPagina = false,
+  tabelaRef,
 }) {
   const [linhasIniciais] = React.useState(() => lerLinhasSalvas(chaveLinhas) ?? pageSize);
 
@@ -104,6 +108,15 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
     },
     onSortingChange,
   });
+
+  React.useImperativeHandle(
+    tabelaRef,
+    () => ({
+      // antes de dividir em páginas = depois da busca, dos filtros e da ordem
+      linhasDaTela: () => table.getPrePaginatedRowModel().rows.map((linha) => linha.original),
+    }),
+    [table],
+  );
 
   // Se a página atual deixou de existir (a lista diminuiu), vai para a última.
   const totalPaginas = table.getPageCount();

@@ -33,6 +33,7 @@ export { diaDeData, diaDeDataHora } from './relatorio-comum';
 //     { rotulo: 'Notebooks emprestados', total: true },
 //     { rotulo: 'Atrasados', conta: { coluna: 'situacao', igual: 'Atrasado' },
 //       percentual: true, alerta: true },
+//     { rotulo: 'Itens recebidos', soma: 'recebidos' },     (soma de uma coluna)
 //   ],
 //   agrupamentos: [...]                       só no Excel (ver lib/relatorio-excel.js)
 //   aba: 'Empréstimos',                       nome da aba da lista no Excel
@@ -211,7 +212,8 @@ export async function baixarPdf(relatorio) {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(14);
       doc.setTextColor(TEXTO);
-      doc.text(textoPdf(item.valor), x + 4, y + 7.5);
+      const valor = typeof item.valor === 'number' ? item.valor.toLocaleString('pt-BR') : item.valor;
+      doc.text(textoPdf(valor), x + 4, y + 7.5);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
       doc.setTextColor(CINZA);

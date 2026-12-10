@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import BotaoDirecaoOrdem from '@/components/botao-direcao-ordem';
+import BotaoExportar from '@/components/botao-exportar';
 import FiltroSelect from '@/components/filtro-select';
 import RemessasDataTable from '../columns';
 import { listarRemessas } from '@/lib/api';
 import { REMESSAS_ALTERADAS } from '@/lib/eventos';
+import { filtrosDaTela, ordemDaTela } from '@/lib/exportar';
+import { relatorioListaRemessas } from '../exportar-remessas';
 import { ORIGENS } from '../remessas-textos';
 
 // Lista de remessas: mesmo modelo das listas de Alunos e Notebooks.
@@ -28,6 +31,7 @@ export default function RemessasSection() {
   const [sorted, setSorted] = useState([{ id: 'data_recebimento', desc: true }]);
   const [origem, setOrigem] = useState(TODAS);
   const [erro, setErro] = useState('');
+  const tabelaRef = useRef(null); // as linhas da tela, para o Exportar
 
   useEffect(() => {
     function carregar() {
@@ -52,6 +56,17 @@ export default function RemessasSection() {
   );
 
   const totalDisponivel = remessas.reduce((soma, r) => soma + r.total_disponivel, 0);
+
+  // Item 18a: o que está na tela (busca, filtro e ordem), de todas as páginas.
+  function montarRelatorio() {
+    return relatorioListaRemessas(tabelaRef.current?.linhasDaTela() ?? [], {
+      filtros: filtrosDaTela({
+        filtros: [{ rotulo: 'Origem', valor: origem, opcoes: FILTRO_ORIGEM, todos: TODAS }],
+        busca,
+      }),
+      ordem: ordemDaTela(ORDER_BY, sorted),
+    });
+  }
 
   const handleOrderByChange = (columnId) => {
     if (columnId) {
@@ -99,6 +114,7 @@ export default function RemessasSection() {
             {remessas.length} {remessas.length === 1 ? 'remessa' : 'remessas'} · {totalDisponivel}{' '}
             itens disponíveis no estoque
           </span>
+          <BotaoExportar montarRelatorio={montarRelatorio} />
         </div>
 
         {erro && (
@@ -109,6 +125,7 @@ export default function RemessasSection() {
           filterValue={busca}
           sorting={sorted}
           onSortingChange={setSorted}
+          tabelaRef={tabelaRef}
         />
       </div>
     </div>

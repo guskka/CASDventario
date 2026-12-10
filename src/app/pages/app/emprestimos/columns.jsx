@@ -86,6 +86,7 @@ export default function EmprestimosDataTable({
   sorting,
   onSortingChange,
   onRowClick,
+  tabelaRef,
 }) {
   return (
     <DataTable
@@ -96,6 +97,7 @@ export default function EmprestimosDataTable({
       filterColumn="aluno"
       sorting={sorting}
       onSortingChange={onSortingChange}
+      tabelaRef={tabelaRef}
       onRowClick={onRowClick}
     />
   );

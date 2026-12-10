@@ -1,13 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import BotaoDirecaoOrdem from '@/components/botao-direcao-ordem';
+import BotaoExportar from '@/components/botao-exportar';
 import FiltroSelect from '@/components/filtro-select';
 import EstoqueDataTable from '../columns';
 import { resumoEstoque } from '@/lib/api';
 import { REMESSAS_ALTERADAS } from '@/lib/eventos';
+import { filtrosDaTela, ordemDaTela } from '@/lib/exportar';
+import { relatorioEstoque } from '../exportar-estoque';
 
 // Tela Estoque: quanto há de cada material (somando todas as remessas).
 // Mesmo modelo das outras listas, mas só de consulta.
@@ -27,6 +30,7 @@ export default function EstoqueSection() {
   const [material, setMaterial] = useState(TODOS);
   const [ano, setAno] = useState(TODOS);
   const [erro, setErro] = useState('');
+  const tabelaRef = useRef(null); // as linhas da tela, para o Exportar
 
   useEffect(() => {
     function carregar() {
@@ -76,6 +80,20 @@ export default function EstoqueSection() {
   const totalDisponivel = grupos.reduce((soma, g) => soma + g.qtd_disponivel, 0);
   const esgotados = grupos.filter((g) => g.qtd_disponivel === 0).length;
 
+  // Item 18a: o que está na tela (busca, filtros e ordem), de todas as páginas.
+  function montarRelatorio() {
+    return relatorioEstoque(tabelaRef.current?.linhasDaTela() ?? [], {
+      filtros: filtrosDaTela({
+        filtros: [
+          { rotulo: 'Material', valor: material, opcoes: filtroMaterial, todos: TODOS },
+          { rotulo: 'Ano letivo', valor: ano, opcoes: filtroAno, todos: TODOS },
+        ],
+        busca,
+      }),
+      ordem: ordemDaTela(ORDER_BY, sorted),
+    });
+  }
+
   const handleOrderByChange = (columnId) => {
     if (columnId) {
       setSorted(([atual]) => [{ id: columnId, desc: atual?.desc ?? false }]);
@@ -123,6 +141,7 @@ export default function EstoqueSection() {
             {grupos.length} {grupos.length === 1 ? 'material' : 'materiais'} · {totalDisponivel}{' '}
             itens disponíveis · {esgotados} esgotado(s)
           </span>
+          <BotaoExportar montarRelatorio={montarRelatorio} />
         </div>
 
         {erro && (
@@ -138,6 +157,7 @@ export default function EstoqueSection() {
           filterValue={busca}
           sorting={sorted}
           onSortingChange={setSorted}
+          tabelaRef={tabelaRef}
         />
       </div>
     </div>

@@ -1,16 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 
 import BotaoDirecaoOrdem from '@/components/botao-direcao-ordem';
+import BotaoExportar from '@/components/botao-exportar';
 import BotaoMostrarInativos from '@/components/botao-mostrar-inativos';
 import FiltroSelect from '@/components/filtro-select';
 import AlunosDataTable from '../columns';
 import { listarAlunos } from '@/lib/api';
 import { ALUNOS_ALTERADOS } from '@/lib/eventos';
+import { filtrosDaTela, ordemDaTela } from '@/lib/exportar';
 import { CURSOS, SEM_TURMA, STATUS_ALUNO, TURMAS } from '../alunos-textos';
+import { relatorioListaAlunos } from '../exportar-alunos';
 
 // Lista de alunos: mesmo modelo da lista de administradores
 // (components/table-section.jsx), com filtros de curso, turma e status.
@@ -39,6 +42,7 @@ export default function AlunosSection() {
   const [status, setStatus] = useState(TODOS);
   const [mostrarInativos, setMostrarInativos] = useState(false);
   const [erro, setErro] = useState('');
+  const tabelaRef = useRef(null); // as linhas da tela, para o Exportar
 
   useEffect(() => {
     function carregar() {
@@ -76,6 +80,23 @@ export default function AlunosSection() {
     // Ao esconder os inativos, o filtro "Inativo" deixa de fazer sentido.
     if (mostrarInativos && status === 'INATIVO') setStatus(TODOS);
     setMostrarInativos(!mostrarInativos);
+  }
+
+  // Item 18a: o que está na tela (busca, filtros e ordem), de todas as páginas.
+  function montarRelatorio() {
+    return relatorioListaAlunos(tabelaRef.current?.linhasDaTela() ?? [], {
+      filtros: filtrosDaTela({
+        filtros: [
+          { rotulo: 'Curso', valor: curso, opcoes: FILTRO_CURSO, todos: TODOS },
+          { rotulo: 'Turma', valor: turma, opcoes: FILTRO_TURMA, todos: TODOS },
+          { rotulo: 'Status', valor: status, opcoes: FILTRO_STATUS, todos: TODOS },
+        ],
+        busca,
+        inativos: mostrarInativos,
+      }),
+      ordem: ordemDaTela(ORDER_BY, sorted),
+      mostrarInativos,
+    });
   }
 
   const handleOrderByChange = (columnId) => {
@@ -130,6 +151,7 @@ export default function AlunosSection() {
           <span className="ml-auto text-sm text-muted-foreground">
             {alunos.length} {alunos.length === 1 ? 'aluno cadastrado' : 'alunos cadastrados'}
           </span>
+          <BotaoExportar montarRelatorio={montarRelatorio} />
         </div>
 
         {erro && (
@@ -140,6 +162,7 @@ export default function AlunosSection() {
           filterValue={busca}
           sorting={sorted}
           onSortingChange={setSorted}
+          tabelaRef={tabelaRef}
         />
       </div>
     </div>
