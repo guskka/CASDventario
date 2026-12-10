@@ -1,8 +1,10 @@
 import { descricaoDaExportacao } from '@/lib/exportar';
 import { diaDeDataHora } from '@/lib/relatorio';
-import { descreverVideo, rotuloMotivo } from './notebooks-textos';
+import { descreverVideo, MOTIVOS_INATIVACAO, rotuloMotivo } from './notebooks-textos';
 
 // Item 18a: a lista de notebooks como está na tela, em PDF e Excel.
+// Item 18b: os inativos escondidos entram no resumo, e os motivos da
+// inativação ganham uma tabela (quando os inativos estão na lista).
 
 // Nomes curtos dos status, para a tabela e o resumo.
 const STATUS = {
@@ -12,7 +14,11 @@ const STATUS = {
   INATIVO: 'Inativo',
 };
 
-export function relatorioListaNotebooks(notebooks, { filtros, ordem, mostrarInativos }) {
+// inativosEscondidos: inativos que passariam pelos filtros, mas estão escondidos
+export function relatorioListaNotebooks(
+  notebooks,
+  { filtros, ordem, mostrarInativos, inativosEscondidos = 0 },
+) {
   const contaStatus = (valor) => ({ coluna: 'status', igual: STATUS[valor] });
   return {
     titulo: 'Lista de notebooks',
@@ -27,9 +33,10 @@ export function relatorioListaNotebooks(notebooks, { filtros, ordem, mostrarInat
       { rotulo: 'Disponíveis', conta: contaStatus('DISPONIVEL'), percentual: true },
       { rotulo: 'Emprestados', conta: contaStatus('INDISPONIVEL'), percentual: true },
       { rotulo: 'Em manutenção', conta: contaStatus('MANUTENCAO'), percentual: true },
-      ...(mostrarInativos
-        ? [{ rotulo: 'Inativos', conta: contaStatus('INATIVO'), percentual: true }]
-        : []),
+      // escondidos, os inativos não estão na lista: o número vem pronto
+      mostrarInativos
+        ? { rotulo: 'Inativos', conta: contaStatus('INATIVO'), percentual: true }
+        : { rotulo: 'Inativos fora da lista', valor: inativosEscondidos },
     ],
     agrupamentos: [
       {
@@ -40,6 +47,20 @@ export function relatorioListaNotebooks(notebooks, { filtros, ordem, mostrarInat
           .map(([, texto]) => texto),
         rotuloQuantidade: 'Notebooks',
       },
+      // só os inativos têm motivo; os outros ficam de fora da tabela
+      ...(mostrarInativos
+        ? [
+            {
+              titulo: 'Inativos por motivo',
+              coluna: 'motivo',
+              categorias: MOTIVOS_INATIVACAO.map((m) => m.label),
+              mostrarVazias: false,
+              ignorarVazias: true,
+              percentualDoTotal: false,
+              rotuloQuantidade: 'Notebooks',
+            },
+          ]
+        : []),
     ],
     vazio: 'Nenhum notebook com esses filtros.',
     linhas: notebooks,
@@ -72,6 +93,7 @@ export function relatorioListaNotebooks(notebooks, { filtros, ordem, mostrarInat
         pdf: 26,
       },
       {
+        chave: 'motivo',
         titulo: 'Motivo da inativação',
         valor: (nb) => (nb.motivo_inativacao ? rotuloMotivo(nb.motivo_inativacao) : null),
         largura: 22,

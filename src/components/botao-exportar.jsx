@@ -17,7 +17,8 @@ import { baixarExcel, baixarPdf } from '@/lib/relatorio';
 
 // Botão "Exportar" das listas (item 18a): baixa em PDF ou Excel o que está na
 // tela, com a busca, os filtros e a ordem, de todas as páginas.
-// montarRelatorio(): devolve a descrição do relatório (ver lib/relatorio.js).
+// montarRelatorio(): devolve a descrição do relatório (ver lib/relatorio.js),
+// ou uma Promise dela, quando precisa buscar mais dados (item 18b).
 // Também é o botão "Relatório" da tela Entregas (item 19b), com outro texto.
 export default function BotaoExportar({
   montarRelatorio,
@@ -31,7 +32,7 @@ export default function BotaoExportar({
   async function baixar(formato) {
     setGerando(true);
     try {
-      const relatorio = montarRelatorio();
+      const relatorio = await montarRelatorio();
       await (formato === 'pdf' ? baixarPdf(relatorio) : baixarExcel(relatorio));
       toast.add({
         type: 'success',

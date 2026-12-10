@@ -91,10 +91,13 @@ export function contar(relatorio, condicoes) {
   ).length;
 }
 
-// Soma de uma coluna de números (o que não é número conta como zero, como no Excel).
-export function somar(relatorio, chave) {
+// Soma de uma coluna de números (o que não é número conta como zero, como no
+// Excel), só nas linhas que atendem às condições (= SOMASES / SUMIFS).
+export function somar(relatorio, chave, condicoes = []) {
   const coluna = colunaPorChave(relatorio, chave);
+  const colunas = condicoes.map((c) => colunaPorChave(relatorio, c.coluna));
   return relatorio.linhas.reduce((total, linha) => {
+    if (!condicoes.every((c, i) => mesmoValor(valorDaColuna(colunas[i], linha), c.igual))) return total;
     const valor = valorDaColuna(coluna, linha);
     return typeof valor === 'number' && Number.isFinite(valor) ? total + valor : total;
   }, 0);
@@ -117,15 +120,28 @@ export function itensDoResumo(relatorio) {
   });
 }
 
+// A coluna extra de um agrupamento numa categoria: uma contagem
+// (extra.conta) ou a soma de uma coluna de números (extra.soma).
+function valorDoExtra(relatorio, agrupamento, valor) {
+  const { extra } = agrupamento;
+  if (!extra) return null;
+  const daCategoria = { coluna: agrupamento.coluna, igual: valor };
+  return extra.soma
+    ? somar(relatorio, extra.soma, [daCategoria])
+    : contar(relatorio, [daCategoria, extra.conta]);
+}
+
 // As categorias de um agrupamento, na ordem de `categorias` (mesmo as que
 // ficaram com zero, a não ser com mostrarVazias: false) e depois as que só
-// aparecem nos dados, da maior para a menor. Valor vazio vira "Sem informação".
+// aparecem nos dados, da maior para a menor. Valor vazio vira "Sem informação",
+// ou fica de fora com ignorarVazias: true (ex.: o motivo, que só os inativos têm).
 export const SEM_INFORMACAO = 'Sem informação';
 export function categoriasDoAgrupamento(relatorio, agrupamento) {
   const coluna = colunaPorChave(relatorio, agrupamento.coluna);
   const categorias = (agrupamento.categorias ?? []).map((valor) => ({ valor }));
   for (const linha of relatorio.linhas) {
     const valor = valorDaColuna(coluna, linha);
+    if (valor === null && agrupamento.ignorarVazias) continue;
     if (!categorias.some((c) => mesmoValor(c.valor, valor))) categorias.push({ valor, novo: true });
   }
   const resultado = categorias.map(({ valor, novo }) => ({
@@ -133,9 +149,7 @@ export function categoriasDoAgrupamento(relatorio, agrupamento) {
     rotulo: valor === null ? SEM_INFORMACAO : String(valor),
     novo,
     quantidade: contar(relatorio, [{ coluna: agrupamento.coluna, igual: valor }]),
-    extra: agrupamento.extra
-      ? contar(relatorio, [{ coluna: agrupamento.coluna, igual: valor }, agrupamento.extra.conta])
-      : null,
+    extra: valorDoExtra(relatorio, agrupamento, valor),
   }));
   const fixas = resultado.filter(
     (c) => !c.novo && (agrupamento.mostrarVazias !== false || c.quantidade > 0),
@@ -144,4 +158,18 @@ export function categoriasDoAgrupamento(relatorio, agrupamento) {
     .filter((c) => c.novo)
     .sort((a, b) => b.quantidade - a.quantidade || a.rotulo.localeCompare(b.rotulo, 'pt-BR'));
   return [...fixas, ...novas];
+}
+
+// Quadros: tabelas do Resumo (só no Excel) em que cada linha tem as suas
+// próprias contagens. Ex.: uma linha por material, contando Recebido e
+// Pendente na coluna daquele material.
+//   { titulo, rotulo: 'Material', colunas: ['Receberam', 'Faltam'],
+//     percentual: '% receberam',      (opcional) 1ª coluna ÷ soma das colunas
+//     linhas: [{ rotulo, contas: [{ coluna, igual }, ...] }] }  uma conta por coluna
+export function linhasDoQuadro(relatorio, quadro) {
+  return quadro.linhas.map((linha) => {
+    const valores = linha.contas.map((conta) => contar(relatorio, [conta]));
+    const soma = valores.reduce((s, v) => s + v, 0);
+    return { ...linha, valores, percentual: soma ? valores[0] / soma : 0 };
+  });
 }

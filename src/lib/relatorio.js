@@ -35,7 +35,7 @@ export { diaDeData, diaDeDataHora } from './relatorio-comum';
 //       percentual: true, alerta: true },
 //     { rotulo: 'Itens recebidos', soma: 'recebidos' },     (soma de uma coluna)
 //   ],
-//   agrupamentos: [...]                       só no Excel (ver lib/relatorio-excel.js)
+//   agrupamentos, quadros, graficos: [...]    só no Excel (ver lib/relatorio-excel.js)
 //   aba: 'Empréstimos',                       nome da aba da lista no Excel
 //   paisagem: true,                           PDF e impressão do Excel deitados
 //   colunasFixas: 2,                          Excel: colunas paradas ao rolar

@@ -25,6 +25,8 @@ export function relatorioListaRemessas(remessas, { filtros, ordem }) {
         coluna: 'origem',
         categorias: ORIGENS.map((o) => o.label),
         rotuloQuantidade: 'Remessas',
+        // item 18b: quantos itens chegaram de cada origem
+        extra: { titulo: 'Itens recebidos', soma: 'recebidos' },
       },
     ],
     vazio: 'Nenhuma remessa com esses filtros.',

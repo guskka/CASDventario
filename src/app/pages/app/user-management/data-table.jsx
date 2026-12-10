@@ -57,7 +57,8 @@ function salvarLinhas(chave, n) {
 // chaveLinhas: nome da lista, para lembrar a escolha de "Linhas por página".
 // tabelaRef (opcional): useRef() que recebe { linhasDaTela() }, as linhas como
 // estão na tela (busca, filtros e ordem), de todas as páginas. É o que o botão
-// "Exportar" leva para o arquivo (item 18a).
+// "Exportar" leva para o arquivo (item 18a). E passamNaBusca(linhas), para
+// contar no resumo os inativos escondidos que a busca acharia (item 18b).
 // Item 38: a busca é aplicada com prioridade baixa (useDeferredValue). A letra
 // digitada aparece na hora; a tabela (memorizada) é refiltrada logo depois, e
 // quem digita rápido não espera a tabela a cada tecla.
@@ -114,8 +115,19 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
     () => ({
       // antes de dividir em páginas = depois da busca, dos filtros e da ordem
       linhasDaTela: () => table.getPrePaginatedRowModel().rows.map((linha) => linha.original),
+      // Quais destas linhas, de fora da tabela (ex.: os inativos escondidos),
+      // passariam pela busca da tela. Mesma regra da busca: o texto digitado
+      // dentro do valor da coluna, sem diferenciar maiúsculas (item 18b).
+      passamNaBusca: (linhas) => {
+        const termo = filterValue ? String(filterValue).toLowerCase() : '';
+        if (!termo) return linhas;
+        const coluna = table.getColumn(filterColumn);
+        return linhas.filter((linha, i) =>
+          String(coluna.accessorFn(linha, i) ?? '').toLowerCase().includes(termo),
+        );
+      },
     }),
-    [table],
+    [table, filterValue, filterColumn],
   );
 
   // Se a página atual deixou de existir (a lista diminuiu), vai para a última.

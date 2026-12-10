@@ -11,6 +11,8 @@ import {
   FUNDO_CLARO,
   FUNDO_DESTAQUE,
   itensDoResumo,
+  linhasDoQuadro,
+  SEM_INFORMACAO,
   TEXTO,
   TEXTO_DESTAQUE,
   textoDosFiltros,
@@ -37,17 +39,35 @@ import {
 //   colunasFixas: 2       quantas colunas ficam paradas ao rolar para o lado
 //   agrupamentos: [{ titulo, coluna, categorias?, rotuloQuantidade?,
 //                    mostrarVazias?: false,      esconde as categorias com zero
+//                    ignorarVazias?: true,       sem a categoria "Sem informação"
 //                    percentualDoTotal?: false,  sem a coluna "% do total"
 //                    extra?: { titulo, conta: { coluna, igual },
 //                              percentual?: true },  + coluna "% <extra>" = extra ÷ quantidade
+//                          | { titulo, soma: 'coluna' },  soma da coluna em cada categoria
 //                    grafico?: false | { cores: { categoria: '#hex' } } }]
-//   A tabela de cada agrupamento cabe em 4 colunas: a categoria e até 3 números.
+//   quadros: [...]   tabelas com uma linha por item (ver linhasDoQuadro em
+//                    lib/relatorio-comum.js), ex.: receberam × faltam por material
+//   graficos: [{ titulo, categorias: 'coluna', valores: 'coluna', cor? }]
+//                    uma barra por linha da lista (ex.: disponíveis por material)
+//   A tabela de cada agrupamento ou quadro cabe em 4 colunas: o nome e até 3 números.
 //
 // A primeira coluna da lista precisa estar preenchida em toda linha (ela conta
 // o total).
 
 const SEPARADOR = { cor: '#FFFFFF', tipo: 'thick' }; // o "vão" entre os cartões
 const LINHA_FINA = { cor: '#E1E6EC' };
+
+// tabelas do Resumo: as linhas e a linha "Total"
+const CORPO_TABELA = { cor: TEXTO, vertical: 'center', borda: { baixo: LINHA_FINA }, recuo: 1 };
+const TOTAL_TABELA = {
+  negrito: true,
+  cor: TEXTO,
+  fundo: FUNDO_CLARO,
+  vertical: 'center',
+  borda: { cima: { cor: CINZA }, baixo: { cor: BORDA } },
+  recuo: 1,
+};
+const TITULO_SECAO = { negrito: true, tamanho: 13, cor: TEXTO, vertical: 'center' };
 
 const CABECALHO = {
   negrito: true,
@@ -81,9 +101,20 @@ function titulosUnicos(colunas) {
 
 const porcentagem = (parte, total) => (total ? parte / total : 0);
 
+// Nome na 1ª coluna das tabelas do Resumo (B, largura 22; cabem ~26 letras
+// comuns, ex.: "Kit Poliedro Vol. 1 (2026)"): nome comprido
+// quebra em duas linhas, numa linha mais alta, em vez de ser cortado.
+const CABE_NA_COLUNA = 26;
+const alturaDoNome = (texto) => (String(texto).length > CABE_NA_COLUNA ? 30 : 20);
+
 export function planilhaDoRelatorio(relatorio, { autor, agora = new Date() } = {}) {
   const livro = new Livro({ fonte: 'Calibri', tamanho: 11 });
-  const temResumo = Boolean(relatorio.resumo?.length || relatorio.agrupamentos?.length);
+  const temResumo = Boolean(
+    relatorio.resumo?.length ||
+      relatorio.agrupamentos?.length ||
+      relatorio.quadros?.length ||
+      relatorio.graficos?.length,
+  );
   const resumo = temResumo ? livro.aba('Resumo', { grade: false, cor: AZUL }) : null;
   const lista = livro.aba(relatorio.aba ?? 'Lista');
 
@@ -104,8 +135,14 @@ export function planilhaDoRelatorio(relatorio, { autor, agora = new Date() } = {
   };
   const total = linhas.length;
   const formulaTotal = `COUNTA(${faixa(0)})`;
-  const formulaConta = (condicoes) =>
-    `COUNTIFS(${condicoes.map((c) => `${faixaDaChave(c.coluna)},${criterio(c.igual)}`).join(',')})`;
+  const criterios = (condicoes) =>
+    condicoes.map((c) => `${faixaDaChave(c.coluna)},${criterio(c.igual)}`).join(',');
+  const formulaConta = (condicoes) => `COUNTIFS(${criterios(condicoes)})`;
+  // soma de uma coluna de números nas linhas que atendem às condições
+  const formulaSoma = (chave, condicoes = []) =>
+    condicoes.length
+      ? `SUMIFS(${faixaDaChave(chave)},${criterios(condicoes)})`
+      : `SUM(${faixaDaChave(chave)})`;
 
   // ------------------------------------------------------------------ lista
   const titulos = titulosUnicos(colunas);
@@ -185,7 +222,7 @@ export function planilhaDoRelatorio(relatorio, { autor, agora = new Date() } = {
       let valor = item.valor;
       if (item.total) valor = { formula: formulaTotal, resultado: item.valor };
       else if (item.conta) valor = { formula: formulaConta([item.conta]), resultado: item.valor };
-      else if (item.soma) valor = { formula: `SUM(${faixaDaChave(item.soma)})`, resultado: item.valor };
+      else if (item.soma) valor = { formula: formulaSoma(item.soma), resultado: item.valor };
       const vermelho = item.alerta && item.valor > 0;
       resumo.escrever(linha, coluna, item.rotulo, { ...caixa, cor: CINZA, tamanho: 10, vertical: 'bottom' });
       resumo.escrever(linha + 1, coluna, valor, {
@@ -225,7 +262,7 @@ export function planilhaDoRelatorio(relatorio, { autor, agora = new Date() } = {
     const somaCategorias = categorias.reduce((s, c) => s + c.quantidade, 0);
     const somaExtra = categorias.reduce((s, c) => s + (c.extra ?? 0), 0);
 
-    resumo.escrever(linha, 2, agrupamento.titulo, { negrito: true, tamanho: 13, cor: TEXTO, vertical: 'center' });
+    resumo.escrever(linha, 2, agrupamento.titulo, TITULO_SECAO);
     resumo.altura(linha, 24);
     const cabecalho = linha + 1;
     const primeira = cabecalho + 1;
@@ -259,8 +296,12 @@ export function planilhaDoRelatorio(relatorio, { autor, agora = new Date() } = {
       const colunaExtra = QTD + numeros.length;
       numeros.push({
         titulo: extra.titulo,
-        valor: (c) => ({ formula: formulaConta([daCategoria(c), extra.conta]), resultado: c.extra }),
+        valor: (c) => ({
+          formula: extra.soma ? formulaSoma(extra.soma, [daCategoria(c)]) : formulaConta([daCategoria(c), extra.conta]),
+          resultado: c.extra,
+        }),
         total: (coluna) => ({ formula: soma(coluna), resultado: somaExtra }),
+        formato: extra.soma ? '#,##0' : undefined,
       });
       if (extra.percentual) {
         // ex.: "% receberam" = receberam ÷ alunos da categoria
@@ -283,29 +324,20 @@ export function planilhaDoRelatorio(relatorio, { autor, agora = new Date() } = {
     });
     resumo.altura(cabecalho, 22);
 
-    const corpo = { cor: TEXTO, vertical: 'center', borda: { baixo: LINHA_FINA }, recuo: 1 };
     categorias.forEach((categoria, k) => {
       const l = primeira + k;
-      resumo.altura(l, 20);
-      resumo.escrever(l, 2, categoria.rotulo, { ...corpo, alinhar: 'left' });
+      resumo.altura(l, alturaDoNome(categoria.rotulo));
+      resumo.escrever(l, 2, categoria.rotulo, { ...CORPO_TABELA, alinhar: 'left', quebrar: true });
       numeros.forEach((n, j) => {
-        resumo.escrever(l, QTD + j, n.valor(categoria, l), { ...corpo, alinhar: 'right', formato: n.formato });
+        resumo.escrever(l, QTD + j, n.valor(categoria, l), { ...CORPO_TABELA, alinhar: 'right', formato: n.formato });
       });
     });
 
-    const destaqueTotal = {
-      negrito: true,
-      cor: TEXTO,
-      fundo: FUNDO_CLARO,
-      vertical: 'center',
-      borda: { cima: { cor: CINZA }, baixo: { cor: BORDA } },
-      recuo: 1,
-    };
     resumo.altura(linhaTotal, 20);
-    resumo.escrever(linhaTotal, 2, 'Total', { ...destaqueTotal, alinhar: 'left' });
+    resumo.escrever(linhaTotal, 2, 'Total', { ...TOTAL_TABELA, alinhar: 'left' });
     numeros.forEach((n, j) => {
       resumo.escrever(linhaTotal, QTD + j, n.total(QTD + j), {
-        ...destaqueTotal,
+        ...TOTAL_TABELA,
         alinhar: 'right',
         formato: n.formato,
       });
@@ -334,6 +366,97 @@ export function planilhaDoRelatorio(relatorio, { autor, agora = new Date() } = {
       fim = linha + altura;
     }
     linha = fim + 2;
+  }
+
+  // Quadros: uma linha por item, cada uma com as suas contagens (ex.: uma
+  // linha por material, contando quem recebeu e quem falta).
+  for (const quadro of relatorio.quadros ?? []) {
+    const itensDoQuadro = linhasDoQuadro(relatorio, quadro);
+    const n = quadro.colunas.length;
+    const titulosDoQuadro = [...quadro.colunas, ...(quadro.percentual ? [quadro.percentual] : [])];
+    if (titulosDoQuadro.length > 3) {
+      throw new Error(`"${quadro.titulo}": a tabela do resumo cabe em 4 colunas (B a E).`);
+    }
+    resumo.escrever(linha, 2, quadro.titulo, TITULO_SECAO);
+    resumo.altura(linha, 24);
+    let cabecalho = linha + 1;
+    if (quadro.nota) {
+      resumo.escrever(cabecalho, 2, quadro.nota, { cor: CINZA, tamanho: 9 });
+      cabecalho += 1;
+    }
+    resumo.escrever(cabecalho, 2, quadro.rotulo, { ...CABECALHO, alinhar: 'left', recuo: 1 });
+    titulosDoQuadro.forEach((titulo, j) => {
+      resumo.escrever(cabecalho, 3 + j, titulo, { ...CABECALHO, alinhar: 'right', recuo: 1 });
+    });
+    resumo.altura(cabecalho, 22);
+
+    const primeira = cabecalho + 1;
+    const linhaTotal = primeira + itensDoQuadro.length;
+    // 1ª coluna ÷ soma das colunas da mesma linha
+    const percentualDaLinha = (l, resultado) => {
+      const todo = n === 1 ? celula(l, 3) : `SUM(${celula(l, 3)}:${celula(l, 2 + n)})`;
+      return { formula: `IF(${todo}=0,0,${celula(l, 3)}/${todo})`, resultado };
+    };
+    itensDoQuadro.forEach((item, k) => {
+      const l = primeira + k;
+      resumo.altura(l, alturaDoNome(item.rotulo));
+      resumo.escrever(l, 2, item.rotulo, { ...CORPO_TABELA, alinhar: 'left', quebrar: true });
+      item.valores.forEach((valor, j) => {
+        resumo.escrever(l, 3 + j, { formula: formulaConta([item.contas[j]]), resultado: valor }, {
+          ...CORPO_TABELA,
+          alinhar: 'right',
+        });
+      });
+      if (quadro.percentual) {
+        resumo.escrever(l, 3 + n, percentualDaLinha(l, item.percentual), {
+          ...CORPO_TABELA,
+          alinhar: 'right',
+          formato: '0%',
+        });
+      }
+    });
+
+    const totais = quadro.colunas.map((_, j) => itensDoQuadro.reduce((s, item) => s + item.valores[j], 0));
+    const somaDosTotais = totais.reduce((s, t) => s + t, 0);
+    resumo.altura(linhaTotal, 20);
+    resumo.escrever(linhaTotal, 2, 'Total', { ...TOTAL_TABELA, alinhar: 'left' });
+    totais.forEach((resultado, j) => {
+      const formula = itensDoQuadro.length
+        ? `SUM(${celula(primeira, 3 + j)}:${celula(linhaTotal - 1, 3 + j)})`
+        : '0';
+      resumo.escrever(linhaTotal, 3 + j, { formula, resultado }, { ...TOTAL_TABELA, alinhar: 'right' });
+    });
+    if (quadro.percentual) {
+      resumo.escrever(linhaTotal, 3 + n, percentualDaLinha(linhaTotal, porcentagem(totais[0], somaDosTotais)), {
+        ...TOTAL_TABELA,
+        alinhar: 'right',
+        formato: '0%',
+      });
+    }
+    linha = linhaTotal + 3;
+  }
+
+  // Gráficos direto da lista: uma barra por linha (ex.: disponíveis por
+  // material). As barras acompanham a lista: filtrar a tabela esconde a barra.
+  for (const grafico of relatorio.graficos ?? []) {
+    if (!linhas.length) continue;
+    const colunaCategoria = colunaPorChave(relatorio, grafico.categorias);
+    const colunaValor = colunaPorChave(relatorio, grafico.valores);
+    const nomes = linhas.map((l) => String(valorDaColuna(colunaCategoria, l) ?? SEM_INFORMACAO));
+    const numeros = linhas.map((l) => {
+      const valor = valorDaColuna(colunaValor, l);
+      return typeof valor === 'number' && Number.isFinite(valor) ? valor : 0;
+    });
+    const altura = Math.max(12, Math.ceil(linhas.length * 1.5) + 4);
+    resumo.grafico({ linha, coluna: 2 }, { linha: linha + altura, coluna: 10 }, {
+      titulo: grafico.titulo,
+      descricao: `${grafico.titulo}: ${nomes.map((nome, i) => `${nome} ${numeros[i]}`).join(', ')}`,
+      serie: colunaValor.titulo,
+      categorias: { ref: faixaDaChave(grafico.categorias), valores: nomes },
+      valores: { ref: faixaDaChave(grafico.valores), valores: numeros },
+      cor: grafico.cor ?? COR_GRAFICO,
+    });
+    linha += altura + 2;
   }
   resumo.configurarImpressao({ paisagem: true, umaPagina: true, rodape });
 

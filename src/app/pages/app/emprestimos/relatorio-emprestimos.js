@@ -188,6 +188,12 @@ export function relatorioListaEmprestimos(emprestimos, { filtros, ordem }) {
     resumo: [
       { rotulo: 'Empréstimos na lista', total: true },
       { rotulo: 'Em andamento', conta: contaSituacao('EM_ANDAMENTO'), percentual: true },
+      // item 18b: dos em andamento, os que vencem logo (como no Dashboard)
+      {
+        rotulo: 'Vencem em até 7 dias',
+        conta: { coluna: 'venceEmBreve', igual: 'Sim' },
+        percentual: true,
+      },
       { rotulo: 'Atrasados', conta: contaSituacao('ATRASADO'), percentual: true, alerta: true },
       { rotulo: 'Devolvidos', conta: contaSituacao('DEVOLVIDO'), percentual: true },
     ],
@@ -286,6 +292,14 @@ export function relatorioListaEmprestimos(emprestimos, { filtros, ordem }) {
         titulo: 'Dias de atraso',
         valor: (e) => (e.dias < 0 ? -e.dias : null),
         tipo: 'numero',
+        largura: 12,
+        pdf: false,
+      },
+      {
+        chave: 'venceEmBreve',
+        titulo: 'Vence em até 7 dias',
+        // devolvido: vazio; atrasado: "Não" (já venceu)
+        valor: (e) => (e.dias === null ? null : e.dias >= 0 && e.dias <= 7 ? 'Sim' : 'Não'),
         largura: 12,
         pdf: false,
       },

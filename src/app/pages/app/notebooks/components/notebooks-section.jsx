@@ -80,8 +80,14 @@ export default function NotebooksSection() {
   }, [notebooks]);
 
   // Item 18a: o que está na tela (busca, filtro e ordem), de todas as páginas.
+  // Item 18b: o resumo conta também os inativos escondidos que passariam pelo
+  // filtro de status e pela busca.
   function montarRelatorio() {
-    return relatorioListaNotebooks(tabelaRef.current?.linhasDaTela() ?? [], {
+    const tabela = tabelaRef.current;
+    const escondidos =
+      mostrarInativos || status !== TODOS ? [] : notebooks.filter((nb) => nb.status === 'INATIVO');
+    return relatorioListaNotebooks(tabela?.linhasDaTela() ?? [], {
+      inativosEscondidos: (tabela?.passamNaBusca(escondidos) ?? escondidos).length,
       filtros: filtrosDaTela({
         filtros: [{ rotulo: 'Status', valor: status, opcoes: FILTRO_STATUS, todos: TODOS }],
         busca,

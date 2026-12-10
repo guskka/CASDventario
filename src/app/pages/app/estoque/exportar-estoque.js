@@ -2,6 +2,7 @@ import { descricaoDaExportacao } from '@/lib/exportar';
 import { rotuloOrigem, rotuloVolume } from '../remessas/remessas-textos';
 
 // Item 18a: o estoque por material como está na tela, em PDF e Excel.
+// Item 18b: no Excel, um gráfico com os itens disponíveis de cada material.
 
 const ESGOTADO = 'Esgotado';
 const situacaoDoMaterial = (g) => (g.qtd_disponivel > 0 ? 'Disponível' : ESGOTADO);
@@ -27,6 +28,7 @@ export function relatorioEstoque(grupos, { filtros, ordem }) {
         alerta: true,
       },
     ],
+    graficos: [{ titulo: 'Itens disponíveis por material', categorias: 'nome', valores: 'disponiveis' }],
     destaque: {
       linha: (g) => g.qtd_disponivel === 0,
       legenda: 'Linhas em vermelho: materiais esgotados.',
@@ -94,6 +96,8 @@ export function relatorioEstoque(grupos, { filtros, ordem }) {
         largura: 16,
         pdf: 28,
       },
+      // o nome inteiro (ex.: "Kit Poliedro Vol. 1 (2026)"), para o gráfico e para filtrar
+      { chave: 'nome', titulo: 'Material, volume e ano', valor: (g) => g.nome, largura: 30, pdf: false },
     ],
   };
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 
@@ -9,7 +9,7 @@ import BotaoExportar from '@/components/botao-exportar';
 import BotaoMostrarInativos from '@/components/botao-mostrar-inativos';
 import FiltroSelect from '@/components/filtro-select';
 import AlunosDataTable from '../columns';
-import { listarAlunos } from '@/lib/api';
+import { listarAlunos, listarEmprestimos, listarEntregas, resumoEstoque } from '@/lib/api';
 import { ALUNOS_ALTERADOS } from '@/lib/eventos';
 import { filtrosDaTela, ordemDaTela } from '@/lib/exportar';
 import { CURSOS, SEM_TURMA, STATUS_ALUNO, TURMAS } from '../alunos-textos';
@@ -61,18 +61,21 @@ export default function AlunosSection() {
     return () => window.removeEventListener(ALUNOS_ALTERADOS, carregar);
   }, []);
 
-  // Aplica os filtros de curso, turma e status (a busca por texto é da tabela).
+  // Os filtros de curso, turma e status (a busca por texto é da tabela).
+  const passaNosFiltros = useCallback(
+    (aluno) =>
+      (curso === TODOS || aluno.curso === curso) &&
+      (turma === TODOS || (aluno.turma ?? SEM_TURMA) === turma) &&
+      (status === TODOS || aluno.status === status),
+    [curso, turma, status],
+  );
   // Os inativos ficam escondidos até "Mostrar inativos" ser ligado.
   const alunosFiltrados = useMemo(
     () =>
       alunos.filter(
-        (aluno) =>
-          (mostrarInativos || aluno.status !== 'INATIVO') &&
-          (curso === TODOS || aluno.curso === curso) &&
-          (turma === TODOS || (aluno.turma ?? SEM_TURMA) === turma) &&
-          (status === TODOS || aluno.status === status),
+        (aluno) => (mostrarInativos || aluno.status !== 'INATIVO') && passaNosFiltros(aluno),
       ),
-    [alunos, curso, turma, status, mostrarInativos],
+    [alunos, mostrarInativos, passaNosFiltros],
   );
   const quantidadeInativos = alunos.filter((aluno) => aluno.status === 'INATIVO').length;
 
@@ -83,8 +86,26 @@ export default function AlunosSection() {
   }
 
   // Item 18a: o que está na tela (busca, filtros e ordem), de todas as páginas.
-  function montarRelatorio() {
-    return relatorioListaAlunos(tabelaRef.current?.linhasDaTela() ?? [], {
+  // Item 18b: o resumo conta também os inativos escondidos que passariam pelos
+  // filtros e pela busca, e busca os empréstimos e as entregas na hora.
+  async function montarRelatorio() {
+    // a tela no momento do clique (antes de esperar a API)
+    const tabela = tabelaRef.current;
+    const linhas = tabela?.linhasDaTela() ?? [];
+    const escondidos = mostrarInativos
+      ? []
+      : alunos.filter((aluno) => aluno.status === 'INATIVO' && passaNosFiltros(aluno));
+    const inativosEscondidos = (tabela?.passamNaBusca(escondidos) ?? escondidos).length;
+    const [emprestimos, materiais, entregas] = await Promise.all([
+      listarEmprestimos(),
+      resumoEstoque(),
+      listarEntregas(),
+    ]);
+    return relatorioListaAlunos(linhas, {
+      inativosEscondidos,
+      emprestimos,
+      materiais,
+      entregas,
       filtros: filtrosDaTela({
         filtros: [
           { rotulo: 'Curso', valor: curso, opcoes: FILTRO_CURSO, todos: TODOS },
