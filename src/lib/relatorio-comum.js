@@ -118,8 +118,8 @@ export function itensDoResumo(relatorio) {
 }
 
 // As categorias de um agrupamento, na ordem de `categorias` (mesmo as que
-// ficaram com zero) e depois as que só aparecem nos dados, da maior para a
-// menor. Valor vazio vira "Sem informação".
+// ficaram com zero, a não ser com mostrarVazias: false) e depois as que só
+// aparecem nos dados, da maior para a menor. Valor vazio vira "Sem informação".
 export const SEM_INFORMACAO = 'Sem informação';
 export function categoriasDoAgrupamento(relatorio, agrupamento) {
   const coluna = colunaPorChave(relatorio, agrupamento.coluna);
@@ -137,7 +137,9 @@ export function categoriasDoAgrupamento(relatorio, agrupamento) {
       ? contar(relatorio, [{ coluna: agrupamento.coluna, igual: valor }, agrupamento.extra.conta])
       : null,
   }));
-  const fixas = resultado.filter((c) => !c.novo);
+  const fixas = resultado.filter(
+    (c) => !c.novo && (agrupamento.mostrarVazias !== false || c.quantidade > 0),
+  );
   const novas = resultado
     .filter((c) => c.novo)
     .sort((a, b) => b.quantidade - a.quantidade || a.rotulo.localeCompare(b.rotulo, 'pt-BR'));

@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { FileTextIcon } from '@phosphor-icons/react/dist/csr/FileText';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 import { WarningIcon } from '@phosphor-icons/react/dist/csr/Warning';
 
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toast';
+import BotaoExportar from '@/components/botao-exportar';
 import CampoSelect from '@/components/campo-select';
 import FiltroSelect from '@/components/filtro-select';
 import { desfazerEntrega, entregarMaterial, resumoEstoque, situacaoEntregas } from '@/lib/api';
 import { avisar, ENTREGAS_ALTERADAS } from '@/lib/eventos';
-import { CURSOS, TURMAS, rotulo } from '../../alunos/alunos-textos';
+import { filtrosDaTela } from '@/lib/exportar';
+import { CURSOS, SEM_TURMA, TURMAS, rotulo } from '../../alunos/alunos-textos';
 import EntregasDataTable from '../columns';
+import { relatorioEntregas } from '../exportar-entregas';
 import DesfazerEntregaDialog from './desfazer-entrega-dialog';
 import EntregarPendentesDialog from './entregar-pendentes-dialog';
 
@@ -22,6 +26,12 @@ const TODOS = 'TODOS';
 const FILTRO_TURMA = [{ label: 'Todas as turmas', value: TODOS }, ...TURMAS];
 const FILTRO_CURSO = [{ label: 'Todos os cursos', value: TODOS }, ...CURSOS];
 const MEMORIA_MATERIAL = 'entregas-material'; // último material escolhido (só neste navegador)
+// as abas, como aparecem em "Filtros usados" no relatório
+const FILTRO_ABA = [
+  { label: 'todos', value: 'todos' },
+  { label: 'só os pendentes', value: 'pendentes' },
+  { label: 'só quem recebeu', value: 'recebidos' },
+];
 
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const semAcento = (texto) =>
@@ -143,7 +153,7 @@ export default function EntregasSection() {
     const termo = semAcento(busca.trim());
     return alunos.filter(
       (a) =>
-        (turma === TODOS || a.turma === turma) &&
+        (turma === TODOS || (a.turma ?? SEM_TURMA) === turma) &&
         (curso === TODOS || a.curso === curso) &&
         (!termo || semAcento(`${a.nome_completo} ${a.rm_aluno} ${a.email}`).includes(termo)),
     );
@@ -227,6 +237,22 @@ export default function EntregasSection() {
 
   const rotuloCurso = curso === TODOS ? null : rotulo(CURSOS, curso);
 
+  // Relatório (item 19b): a lista como está embaixo (filtros, busca e aba).
+  function montarRelatorio() {
+    return relatorioEntregas(visiveis, {
+      material,
+      totalPendentes,
+      filtros: filtrosDaTela({
+        filtros: [
+          { rotulo: 'Curso', valor: curso, opcoes: FILTRO_CURSO, todos: TODOS },
+          { rotulo: 'Turma', valor: turma, opcoes: FILTRO_TURMA, todos: TODOS },
+          { rotulo: 'Mostrando', valor: aba, opcoes: FILTRO_ABA, todos: 'todos' },
+        ],
+        busca,
+      }),
+    });
+  }
+
   return (
     <div className="space-y-6">
       {/* Material escolhido + saldo */}
@@ -303,17 +329,26 @@ export default function EntregasSection() {
               </TabsTrigger>
             </TabsList>
           </Tabs>
-          <InputGroup className="w-full max-w-xs">
-            <InputGroupInput
-              placeholder="Buscar por nome, RM ou email..."
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              aria-label="Buscar aluno"
+          <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+            <InputGroup className="w-full sm:w-80">
+              <InputGroupInput
+                placeholder="Buscar por nome, RM ou email..."
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+                aria-label="Buscar aluno"
+              />
+              <InputGroupAddon>
+                <MagnifyingGlassIcon />
+              </InputGroupAddon>
+            </InputGroup>
+            <BotaoExportar
+              montarRelatorio={montarRelatorio}
+              rotulo="Relatório"
+              tituloMenu="Quem recebeu e quem falta, com os filtros e a aba da lista"
+              Icone={FileTextIcon}
+              desabilitado={!material}
             />
-            <InputGroupAddon>
-              <MagnifyingGlassIcon />
-            </InputGroupAddon>
-          </InputGroup>
+          </div>
         </div>
 
         <div className="w-full space-y-4 p-4">

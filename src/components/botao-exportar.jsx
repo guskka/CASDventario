@@ -18,7 +18,14 @@ import { baixarExcel, baixarPdf } from '@/lib/relatorio';
 // Botão "Exportar" das listas (item 18a): baixa em PDF ou Excel o que está na
 // tela, com a busca, os filtros e a ordem, de todas as páginas.
 // montarRelatorio(): devolve a descrição do relatório (ver lib/relatorio.js).
-export default function BotaoExportar({ montarRelatorio }) {
+// Também é o botão "Relatório" da tela Entregas (item 19b), com outro texto.
+export default function BotaoExportar({
+  montarRelatorio,
+  rotulo = 'Exportar',
+  tituloMenu = 'A lista como está na tela',
+  Icone = ExportIcon,
+  desabilitado = false,
+}) {
   const [gerando, setGerando] = useState(false);
 
   async function baixar(formato) {
@@ -39,13 +46,13 @@ export default function BotaoExportar({ montarRelatorio }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" disabled={gerando} />}>
-        <ExportIcon />
-        {gerando ? 'Gerando...' : 'Exportar'}
+      <DropdownMenuTrigger render={<Button variant="outline" disabled={gerando || desabilitado} />}>
+        <Icone />
+        {gerando ? 'Gerando...' : rotulo}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-60">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>A lista como está na tela</DropdownMenuLabel>
+          <DropdownMenuLabel>{tituloMenu}</DropdownMenuLabel>
           <DropdownMenuItem onClick={() => baixar('pdf')}>
             <FilePdfIcon />
             Baixar em PDF

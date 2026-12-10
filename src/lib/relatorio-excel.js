@@ -36,8 +36,12 @@ import {
 //   colunas[].excel=false coluna só do PDF
 //   colunasFixas: 2       quantas colunas ficam paradas ao rolar para o lado
 //   agrupamentos: [{ titulo, coluna, categorias?, rotuloQuantidade?,
-//                    extra?: { titulo, conta: { coluna, igual } },
+//                    mostrarVazias?: false,      esconde as categorias com zero
+//                    percentualDoTotal?: false,  sem a coluna "% do total"
+//                    extra?: { titulo, conta: { coluna, igual },
+//                              percentual?: true },  + coluna "% <extra>" = extra ÷ quantidade
 //                    grafico?: false | { cores: { categoria: '#hex' } } }]
+//   A tabela de cada agrupamento cabe em 4 colunas: a categoria e até 3 números.
 //
 // A primeira coluna da lista precisa estar preenchida em toda linha (ela conta
 // o total).
@@ -217,60 +221,78 @@ export function planilhaDoRelatorio(relatorio, { autor, agora = new Date() } = {
   for (const agrupamento of relatorio.agrupamentos ?? []) {
     const categorias = categoriasDoAgrupamento(relatorio, agrupamento);
     const colunaAgrupada = colunaPorChave(relatorio, agrupamento.coluna);
-    const temExtra = Boolean(agrupamento.extra);
+    const { extra } = agrupamento;
+    const somaCategorias = categorias.reduce((s, c) => s + c.quantidade, 0);
+    const somaExtra = categorias.reduce((s, c) => s + (c.extra ?? 0), 0);
 
     resumo.escrever(linha, 2, agrupamento.titulo, { negrito: true, tamanho: 13, cor: TEXTO, vertical: 'center' });
     resumo.altura(linha, 24);
     const cabecalho = linha + 1;
-    const titulosDaTabela = [
-      colunaAgrupada.titulo,
-      agrupamento.rotuloQuantidade ?? 'Quantidade',
-      '% do total',
-      ...(temExtra ? [agrupamento.extra.titulo] : []),
+    const primeira = cabecalho + 1;
+    const linhaTotal = primeira + categorias.length;
+    const soma = (coluna) =>
+      categorias.length ? `SUM(${celula(primeira, coluna)}:${celula(linhaTotal - 1, coluna)})` : '0';
+    // parte ÷ todo, sem dividir por zero
+    const razao = (parte, todo, resultado) => ({ formula: `IF(${todo}=0,0,${parte}/${todo})`, resultado });
+    const daCategoria = (c) => ({ coluna: agrupamento.coluna, igual: c.valor });
+
+    // As colunas de números, a partir da C (a da quantidade, que vai para o
+    // gráfico). valor(categoria, linha) = a célula de cada categoria;
+    // total(coluna) = a da linha Total.
+    const QTD = 3;
+    const numeros = [
+      {
+        titulo: agrupamento.rotuloQuantidade ?? 'Quantidade',
+        valor: (c) => ({ formula: formulaConta([daCategoria(c)]), resultado: c.quantidade }),
+        total: (coluna) => ({ formula: soma(coluna), resultado: somaCategorias }),
+      },
     ];
-    titulosDaTabela.forEach((titulo, j) => {
-      resumo.escrever(cabecalho, 2 + j, titulo, { ...CABECALHO, alinhar: j ? 'right' : 'left', recuo: 1 });
+    if (agrupamento.percentualDoTotal !== false) {
+      numeros.push({
+        titulo: '% do total',
+        formato: '0%',
+        valor: (c, l) => razao(celula(l, QTD), formulaTotal, porcentagem(c.quantidade, total)),
+        total: (coluna) => ({ formula: soma(coluna), resultado: porcentagem(somaCategorias, total) }),
+      });
+    }
+    if (extra) {
+      const colunaExtra = QTD + numeros.length;
+      numeros.push({
+        titulo: extra.titulo,
+        valor: (c) => ({ formula: formulaConta([daCategoria(c), extra.conta]), resultado: c.extra }),
+        total: (coluna) => ({ formula: soma(coluna), resultado: somaExtra }),
+      });
+      if (extra.percentual) {
+        // ex.: "% receberam" = receberam ÷ alunos da categoria
+        numeros.push({
+          titulo: `% ${extra.titulo.toLocaleLowerCase('pt-BR')}`,
+          formato: '0%',
+          valor: (c, l) => razao(celula(l, colunaExtra), celula(l, QTD), porcentagem(c.extra, c.quantidade)),
+          total: () =>
+            razao(celula(linhaTotal, colunaExtra), celula(linhaTotal, QTD), porcentagem(somaExtra, somaCategorias)),
+        });
+      }
+    }
+    if (numeros.length > 3) {
+      throw new Error(`"${agrupamento.titulo}": a tabela do resumo cabe em 4 colunas (B a E).`);
+    }
+
+    resumo.escrever(cabecalho, 2, colunaAgrupada.titulo, { ...CABECALHO, alinhar: 'left', recuo: 1 });
+    numeros.forEach((n, j) => {
+      resumo.escrever(cabecalho, QTD + j, n.titulo, { ...CABECALHO, alinhar: 'right', recuo: 1 });
     });
     resumo.altura(cabecalho, 22);
 
     const corpo = { cor: TEXTO, vertical: 'center', borda: { baixo: LINHA_FINA }, recuo: 1 };
     categorias.forEach((categoria, k) => {
-      const l = cabecalho + 1 + k;
+      const l = primeira + k;
       resumo.altura(l, 20);
       resumo.escrever(l, 2, categoria.rotulo, { ...corpo, alinhar: 'left' });
-      resumo.escrever(
-        l,
-        3,
-        { formula: formulaConta([{ coluna: agrupamento.coluna, igual: categoria.valor }]), resultado: categoria.quantidade },
-        { ...corpo, alinhar: 'right' },
-      );
-      resumo.escrever(
-        l,
-        4,
-        {
-          formula: `IF(${formulaTotal}=0,0,${celula(l, 3)}/${formulaTotal})`,
-          resultado: porcentagem(categoria.quantidade, total),
-        },
-        { ...corpo, alinhar: 'right', formato: '0%' },
-      );
-      if (temExtra) {
-        resumo.escrever(
-          l,
-          5,
-          {
-            formula: formulaConta([
-              { coluna: agrupamento.coluna, igual: categoria.valor },
-              agrupamento.extra.conta,
-            ]),
-            resultado: categoria.extra,
-          },
-          { ...corpo, alinhar: 'right' },
-        );
-      }
+      numeros.forEach((n, j) => {
+        resumo.escrever(l, QTD + j, n.valor(categoria, l), { ...corpo, alinhar: 'right', formato: n.formato });
+      });
     });
 
-    const linhaTotal = cabecalho + 1 + categorias.length;
-    const somaCategorias = categorias.reduce((s, c) => s + c.quantidade, 0);
     const destaqueTotal = {
       negrito: true,
       cor: TEXTO,
@@ -279,27 +301,15 @@ export function planilhaDoRelatorio(relatorio, { autor, agora = new Date() } = {
       borda: { cima: { cor: CINZA }, baixo: { cor: BORDA } },
       recuo: 1,
     };
-    const soma = (coluna) =>
-      categorias.length
-        ? `SUM(${celula(cabecalho + 1, coluna)}:${celula(linhaTotal - 1, coluna)})`
-        : '0';
     resumo.altura(linhaTotal, 20);
     resumo.escrever(linhaTotal, 2, 'Total', { ...destaqueTotal, alinhar: 'left' });
-    resumo.escrever(linhaTotal, 3, { formula: soma(3), resultado: somaCategorias }, { ...destaqueTotal, alinhar: 'right' });
-    resumo.escrever(
-      linhaTotal,
-      4,
-      { formula: soma(4), resultado: porcentagem(somaCategorias, total) },
-      { ...destaqueTotal, alinhar: 'right', formato: '0%' },
-    );
-    if (temExtra) {
-      resumo.escrever(
-        linhaTotal,
-        5,
-        { formula: soma(5), resultado: categorias.reduce((s, c) => s + c.extra, 0) },
-        { ...destaqueTotal, alinhar: 'right' },
-      );
-    }
+    numeros.forEach((n, j) => {
+      resumo.escrever(linhaTotal, QTD + j, n.total(QTD + j), {
+        ...destaqueTotal,
+        alinhar: 'right',
+        formato: n.formato,
+      });
+    });
 
     let fim = linhaTotal;
     if (agrupamento.grafico !== false && categorias.length) {
@@ -311,11 +321,11 @@ export function planilhaDoRelatorio(relatorio, { autor, agora = new Date() } = {
         descricao: `${agrupamento.titulo}: ${categorias.map((c) => `${c.rotulo} ${c.quantidade}`).join(', ')}`,
         serie: agrupamento.rotuloQuantidade ?? 'Quantidade',
         categorias: {
-          ref: `${aba}!$B$${cabecalho + 1}:$B$${linhaTotal - 1}`,
+          ref: `${aba}!$B$${primeira}:$B$${linhaTotal - 1}`,
           valores: categorias.map((c) => c.rotulo),
         },
         valores: {
-          ref: `${aba}!$C$${cabecalho + 1}:$C$${linhaTotal - 1}`,
+          ref: `${aba}!$C$${primeira}:$C$${linhaTotal - 1}`,
           valores: categorias.map((c) => c.quantidade),
         },
         cor: COR_GRAFICO,
