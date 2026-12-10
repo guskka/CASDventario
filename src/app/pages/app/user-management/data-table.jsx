@@ -24,30 +24,7 @@ import { features } from './data-table-features';
 import { CaretLeftIcon } from '@phosphor-icons/react/dist/csr/CaretLeft';
 import { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight';
 
-const OPCOES_LINHAS = [10, 20, 50, 100].map((n) => ({ label: String(n), value: n }));
-const PREFIXO_LINHAS = 'casd-linhas-por-pagina:';
-
-// A escolha de "Linhas por página" fica guardada neste navegador, uma por lista.
-// Se o navegador bloquear o armazenamento (ex.: janela anônima), a lista
-// continua funcionando, só não lembra a escolha.
-function lerLinhasSalvas(chave) {
-  if (!chave) return null;
-  try {
-    const n = Number(localStorage.getItem(PREFIXO_LINHAS + chave));
-    return OPCOES_LINHAS.some((opcao) => opcao.value === n) ? n : null;
-  } catch {
-    return null;
-  }
-}
-
-function salvarLinhas(chave, n) {
-  if (!chave) return;
-  try {
-    localStorage.setItem(PREFIXO_LINHAS + chave, String(n));
-  } catch {
-    // sem armazenamento: só não lembra a escolha
-  }
-}
+import { lerLinhasSalvas, OPCOES_LINHAS, salvarLinhas } from '@/lib/linhas-por-pagina';
 
 // filterColumn: id da coluna usada pela busca (padrão "name").
 // onRowClick (opcional): função chamada com os dados da linha clicada.
@@ -59,6 +36,9 @@ function salvarLinhas(chave, n) {
 // estão na tela (busca, filtros e ordem), de todas as páginas. É o que o botão
 // "Exportar" leva para o arquivo (item 18a). E passamNaBusca(linhas), para
 // contar no resumo os inativos escondidos que a busca acharia (item 18b).
+// paginacao (opcional): páginas feitas pela API (aba Logs, item 22b):
+// { pagina (a partir de 1), porPagina, total, aoMudar({ pagina, porPagina }) }.
+// Aí `data` já é só a página atual, e a tabela não ordena nem busca sozinha.
 // Item 38: a busca é aplicada com prioridade baixa (useDeferredValue). A letra
 // digitada aparece na hora; a tabela (memorizada) é refiltrada logo depois, e
 // quem digita rápido não espera a tabela a cada tecla.
@@ -79,8 +59,10 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
   onRowClick,
   manterPagina = false,
   tabelaRef,
+  paginacao,
 }) {
   const [linhasIniciais] = React.useState(() => lerLinhasSalvas(chaveLinhas) ?? pageSize);
+  const servidor = Boolean(paginacao);
 
   // A busca entra no estado da tabela: um desenho por mudança (antes, um
   // useEffect aplicava o filtro depois, e a tabela era desenhada duas vezes).
@@ -97,7 +79,7 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
     // maiúsculas). Fixar isso evita o aviso "filterFn ... is not registered"
     // que aparecia enquanto a tabela ainda estava vazia (carregando).
     defaultColumn: { filterFn: 'includesString' },
-    autoResetPageIndex: manterPagina ? false : undefined,
+    autoResetPageIndex: manterPagina || servidor ? false : undefined,
     initialState: {
       pagination: {
         pageSize: linhasIniciais,
@@ -106,8 +88,22 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
     state: {
       sorting,
       columnFilters,
+      ...(servidor && {
+        pagination: { pageIndex: paginacao.pagina - 1, pageSize: paginacao.porPagina },
+      }),
     },
     onSortingChange,
+    ...(servidor && {
+      manualPagination: true,
+      manualSorting: true,
+      manualFiltering: true,
+      rowCount: paginacao.total,
+      onPaginationChange: (mudanca) => {
+        const atual = { pageIndex: paginacao.pagina - 1, pageSize: paginacao.porPagina };
+        const nova = typeof mudanca === 'function' ? mudanca(atual) : mudanca;
+        paginacao.aoMudar({ pagina: nova.pageIndex + 1, porPagina: nova.pageSize });
+      },
+    }),
   });
 
   React.useImperativeHandle(

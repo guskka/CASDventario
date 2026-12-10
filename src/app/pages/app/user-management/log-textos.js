@@ -10,6 +10,90 @@ export const ACOES = {
   IMPORTOU: { label: 'Importou', variant: 'outline' },
 };
 
+// Abas e filtro "Tipo de ação" da aba Logs (itens 22a e 22b). As chaves
+// (value) são as mesmas do backend (AREAS_LOG em server.js): mudou lá, mude aqui.
+const INATIVOU = { value: 'inativou', label: 'Inativou' };
+const REATIVOU = { value: 'reativou', label: 'Reativou' };
+export const AREAS_LOG = [
+  {
+    value: 'todos',
+    label: 'Todos',
+    tipos: [
+      { value: 'criou', label: 'Criou' },
+      { value: 'editou', label: 'Editou' },
+      { value: 'excluiu', label: 'Excluiu' },
+      INATIVOU,
+      REATIVOU,
+      { value: 'importou', label: 'Importou' },
+      { value: 'reenviou_convite', label: 'Reenviou o convite' },
+    ],
+  },
+  {
+    value: 'alunos',
+    label: 'Alunos',
+    tipos: [
+      { value: 'cadastrou', label: 'Cadastrou' },
+      { value: 'editou', label: 'Editou' },
+      INATIVOU,
+      REATIVOU,
+      { value: 'importou', label: 'Importou pela planilha' },
+      { value: 'excluiu', label: 'Excluiu de vez' },
+    ],
+  },
+  {
+    value: 'notebooks',
+    label: 'Notebooks',
+    tipos: [
+      { value: 'cadastrou', label: 'Cadastrou' },
+      { value: 'editou', label: 'Editou' },
+      INATIVOU,
+      REATIVOU,
+      { value: 'excluiu', label: 'Excluiu de vez' },
+    ],
+  },
+  {
+    value: 'emprestimos',
+    label: 'Empréstimos e devoluções',
+    tipos: [
+      { value: 'emprestou', label: 'Emprestou' },
+      { value: 'mudou_prazo', label: 'Mudou o prazo' },
+      { value: 'desfez_emprestimo', label: 'Desfez o empréstimo' },
+      { value: 'devolveu', label: 'Recebeu a devolução' },
+      { value: 'desfez_devolucao', label: 'Desfez a devolução' },
+    ],
+  },
+  {
+    value: 'remessas',
+    label: 'Remessas e estoque',
+    tipos: [
+      { value: 'registrou_remessa', label: 'Registrou remessa' },
+      { value: 'editou_remessa', label: 'Editou remessa' },
+      { value: 'excluiu_remessa', label: 'Excluiu remessa' },
+      { value: 'cadastrou_material', label: 'Cadastrou tipo de material' },
+    ],
+  },
+  {
+    value: 'entregas',
+    label: 'Entregas',
+    tipos: [
+      { value: 'entregou', label: 'Entregou' },
+      { value: 'desfez_entrega', label: 'Desfez a entrega' },
+    ],
+  },
+  {
+    value: 'administradores',
+    label: 'Administradores',
+    tipos: [
+      { value: 'convidou', label: 'Convidou' },
+      { value: 'editou', label: 'Editou outro administrador' },
+      INATIVOU,
+      REATIVOU,
+      { value: 'reenviou_convite', label: 'Reenviou o convite' },
+      { value: 'proprio_perfil', label: 'Mudou o próprio perfil' },
+    ],
+  },
+];
+
 export const ENTIDADES = {
   usuario: 'Administrador',
   material: 'Tipo de material',

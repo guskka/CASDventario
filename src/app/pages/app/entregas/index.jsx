@@ -33,7 +33,10 @@ export default function EntregasPage() {
                 </div>
                 {/* Histórico de alterações: só o Administrador Mestre vê. */}
                 {usuarioEhMestre() && (
-                  <Button variant="outline" onClick={() => navigate('/usermanagement?aba=logs')}>
+                  <Button
+                    variant="outline"
+                    onClick={() => navigate('/usermanagement?aba=logs&area=entregas')}
+                  >
                     <ClipboardTextIcon />
                     Logs
                   </Button>

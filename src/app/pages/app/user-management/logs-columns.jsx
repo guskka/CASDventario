@@ -42,12 +42,10 @@ const logsColumns = columnHelper.columns([
     },
   }),
 
-  // Mensagem curta; os detalhes completos ficam na janela. A busca procura
-  // aqui (quem fez + descrição).
-  columnHelper.accessor((log) => `${log.nome_usuario} ${log.descricao}`, {
-    id: 'resumo',
+  // Mensagem curta; os detalhes completos ficam na janela. A busca (feita
+  // pela API) procura no nome de quem fez e nesta descrição.
+  columnHelper.accessor('descricao', {
     header: 'O que aconteceu',
-    cell: ({ row }) => row.original.descricao,
   }),
 
   columnHelper.display({
@@ -59,17 +57,20 @@ const logsColumns = columnHelper.columns([
   }),
 ]);
 
-export default function LogsDataTable({ logs, filterValue, sorting, onSortingChange, onRowClick }) {
+// logs: só a página atual; paginacao: { pagina, porPagina, total, aoMudar }
+// (as páginas, a busca e a ordem são feitas pela API: itens 22a e 22b).
+export default function LogsDataTable({ logs, sorting, onRowClick, paginacao }) {
   return (
     <DataTable
       columns={logsColumns}
       data={logs}
       chaveLinhas="logs"
-      filterValue={filterValue}
-      filterColumn="resumo"
       sorting={sorting}
-      onSortingChange={onSortingChange}
+      onSortingChange={nadaAFazer}
       onRowClick={onRowClick}
+      paginacao={paginacao}
     />
   );
 }
+
+const nadaAFazer = () => {};
