@@ -287,7 +287,7 @@ export default function ProfilePage() {
                         Remover foto
                       </Button>
                     )}
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground mt-2">
                       JPG, PNG ou WebP, até 20 MB. A foto é reduzida antes de enviar.
                     </p>
                   </div>
