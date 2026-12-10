@@ -31,7 +31,7 @@ export function relatorioQuemEstaComNotebook(emprestimos) {
     titulo: 'Quem está com cada notebook',
     descricao:
       'Todos os empréstimos em aberto, do mais atrasado para o que vence por último.',
-    arquivo: 'quem-esta-com-cada-notebook',
+    arquivo: 'relatorio_entrega_notebooks',
     aba: 'Empréstimos em aberto',
     paisagem: true,
     colunasFixas: 2, // Nº e Aluno

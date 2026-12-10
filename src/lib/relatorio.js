@@ -27,7 +27,7 @@ export { diaDeData, diaDeDataHora } from './relatorio-comum';
 // relatorio = {
 //   titulo: 'Quem está com cada notebook',
 //   descricao: 'Texto curto abaixo do título.',             (opcional)
-//   arquivo: 'quem-esta-com-cada-notebook',  nome do arquivo (a data entra sozinha)
+//   arquivo: 'relatorio_entrega_notebooks',  nome do arquivo, sem acento (a data entra sozinha)
 //   filtros: [{ rotulo: 'Situação', valor: 'Atrasados' }],  (opcional; [] = "nenhum")
 //   resumo: [                                               (opcional: os cartões)
 //     { rotulo: 'Notebooks emprestados', total: true },

@@ -40,9 +40,10 @@ export function dataHoraPorExtenso(data) {
   return `${dia} às ${hora}`;
 }
 
-// ex.: quem-esta-com-cada-notebook-2026-12-10.pdf
+// ex.: relatorio_entrega_notebooks_2026-12-10.pdf (nomes curtos, com "_" e
+// sem acento; a data no fim evita substituir o arquivo de outro dia)
 export function nomeDoArquivo(base, extensao, agora = new Date()) {
-  return `${base}-${agora.toLocaleDateString('sv-SE')}.${extensao}`;
+  return `${base}_${agora.toLocaleDateString('sv-SE')}.${extensao}`;
 }
 
 export function textoDosFiltros(filtros) {
