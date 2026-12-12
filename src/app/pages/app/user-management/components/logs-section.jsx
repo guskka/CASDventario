@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
+import { ClipboardTextIcon } from '@phosphor-icons/react/dist/csr/ClipboardText';
+import { XIcon } from '@phosphor-icons/react/dist/csr/X';
 
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import {
   Select,
@@ -19,7 +23,7 @@ import FiltroSelect from '@/components/filtro-select';
 import LogsDataTable from '../logs-columns';
 import LogDetalhesDialog from './log-detalhes-dialog';
 import { AREAS_LOG } from '../log-textos';
-import { listarLogs } from '@/lib/api';
+import { buscarAluno, buscarNotebook, listarLogs } from '@/lib/api';
 import { USUARIOS_ALTERADOS } from '@/lib/eventos';
 import { lerLinhasSalvas } from '@/lib/linhas-por-pagina';
 
@@ -27,6 +31,9 @@ import { lerLinhasSalvas } from '@/lib/linhas-por-pagina';
 // Itens 22a e 22b: uma aba por área (Todos, Alunos, Notebooks...), um filtro
 // por tipo de ação em cada uma, e a busca e as páginas feitas pela API (antes
 // só apareciam as 1000 ações mais recentes).
+// Item 22c ("Ver histórico" nas listas de Alunos e Notebooks): com ?aluno=<RM>
+// ou ?notebook=<id> na URL, mostra só o que envolve aquele aluno ou notebook
+// (o cadastro, os empréstimos, as devoluções, as entregas e os consertos).
 
 // desc = ordem inicial ao escolher a opção (Data começa pelos mais recentes).
 // O botão ao lado inverte a ordem.
@@ -37,6 +44,11 @@ const ORDER_BY = [
 ];
 const TODOS = 'TODOS';
 const ESPERA_DA_BUSCA_MS = 300; // busca só depois de parar de digitar
+
+// Nome mostrado no aviso enquanto o nome de verdade não chega (ou se ele não existe mais).
+function rotuloProvisorio(tipo, id) {
+  return tipo === 'aluno' ? `RM ${id}` : `Notebook nº ${id}`;
+}
 
 // "1 ação registrada", "35 ações encontradas"...
 function contagem(n, filtrando) {
@@ -62,6 +74,22 @@ export default function LogsSection({ areaInicial = 'todos' }) {
   const [logAberto, setLogAberto] = useState(null); // linha clicada (janela de detalhes)
   const faixaDasAbas = useRef(null);
 
+  const [params, setParams] = useSearchParams();
+  // O aluno ou notebook do "Ver histórico" (se vierem os dois, vale o aluno).
+  const alunoDaUrl = params.get('aluno') || null;
+  const notebookDaUrl = alunoDaUrl ? null : params.get('notebook') || null;
+  const tipoRegistro = alunoDaUrl ? 'aluno' : notebookDaUrl ? 'notebook' : null;
+  const idRegistro = alunoDaUrl ?? notebookDaUrl;
+  const chaveRegistro = tipoRegistro ? `${tipoRegistro}:${idRegistro}` : null;
+  // nome do aluno/notebook para o aviso; vale só para a chave em que foi buscado
+  const [nomeRegistro, setNomeRegistro] = useState({ chave: null, texto: '' });
+  // trocou de aluno/notebook (ou saiu do filtro, ou voltou pelo navegador): página 1
+  const [registroAnterior, setRegistroAnterior] = useState(chaveRegistro);
+  if (registroAnterior !== chaveRegistro) {
+    setRegistroAnterior(chaveRegistro);
+    setPagina(1);
+  }
+
   const areaAtual = AREAS_LOG.find((a) => a.value === area);
   const opcoesTipo = [{ label: 'Todas as ações', value: TODOS }, ...areaAtual.tipos];
 
@@ -84,8 +112,10 @@ export default function LogsSection({ areaInicial = 'todos' }) {
       porPagina,
       ordem: ordem.id,
       direcao: ordem.desc ? 'desc' : 'asc',
+      aluno: tipoRegistro === 'aluno' ? idRegistro : null,
+      notebook: tipoRegistro === 'notebook' ? idRegistro : null,
     }),
-    [area, tipo, buscaAplicada, pagina, porPagina, ordem],
+    [area, tipo, buscaAplicada, pagina, porPagina, ordem, tipoRegistro, idRegistro],
   );
   const chave = `${JSON.stringify(filtros)}#${versao}`;
   const carregando = resposta.chave !== chave;
@@ -103,6 +133,28 @@ export default function LogsSection({ areaInicial = 'todos' }) {
       atual = false;
     };
   }, [filtros, chave]);
+
+  // Busca o nome do aluno ou do notebook do "Ver histórico" para o aviso.
+  useEffect(() => {
+    if (!tipoRegistro) return undefined;
+    let atual = true;
+    const chave = `${tipoRegistro}:${idRegistro}`;
+    const buscar =
+      tipoRegistro === 'aluno'
+        ? buscarAluno(idRegistro).then((a) => `${a.nome_completo} (RM ${a.rm_aluno})`)
+        : buscarNotebook(idRegistro).then((n) => `Notebook nº ${n.id_notebook} (${n.modelo})`);
+    buscar
+      .then((texto) => {
+        if (atual) setNomeRegistro({ chave, texto });
+      })
+      // Excluído de vez ou endereço errado: fica o RM / número.
+      .catch(() => {
+        if (atual) setNomeRegistro({ chave, texto: '' });
+      });
+    return () => {
+      atual = false;
+    };
+  }, [tipoRegistro, idRegistro]);
 
   // Uma edição feita nesta tela gera um log novo: recarrega o histórico.
   useEffect(() => {
@@ -162,7 +214,21 @@ export default function LogsSection({ areaInicial = 'todos' }) {
     setPorPagina(linhas);
   }, []);
 
-  const filtrando = tipo !== TODOS || buscaAplicada;
+  // Sai do "Ver histórico" e mostra o histórico inteiro (continua na aba Logs).
+  function verTodoHistorico() {
+    setParams((atuais) => {
+      const novos = new URLSearchParams(atuais);
+      novos.delete('aluno');
+      novos.delete('notebook');
+      return novos;
+    });
+  }
+
+  const filtrando = tipo !== TODOS || buscaAplicada || tipoRegistro;
+  const nomeDoAviso =
+    nomeRegistro.chave === chaveRegistro && nomeRegistro.texto
+      ? nomeRegistro.texto
+      : rotuloProvisorio(tipoRegistro, idRegistro);
 
   return (
     <div className="rounded-md border-2">
@@ -203,6 +269,22 @@ export default function LogsSection({ areaInicial = 'todos' }) {
       </div>
 
       <div className="p-4 w-full space-y-4">
+        {tipoRegistro && (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border bg-muted/50 px-3 py-2">
+            <ClipboardTextIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+            <p className="flex-1 text-sm">
+              Histórico de <span className="font-semibold">{nomeDoAviso}</span>:{' '}
+              {tipoRegistro === 'aluno'
+                ? 'o cadastro, os empréstimos de notebook, as devoluções e as entregas de kit.'
+                : 'o cadastro, os empréstimos, as devoluções e os consertos.'}
+            </p>
+            <Button variant="outline" size="sm" onClick={verTodoHistorico}>
+              <XIcon />
+              Ver todo o histórico
+            </Button>
+          </div>
+        )}
+
         {/* Uma aba por área; rola para o lado quando a tela é estreita. */}
         <Tabs value={area} onValueChange={trocarArea}>
           <div ref={faixaDasAbas} className="overflow-x-auto pb-1">

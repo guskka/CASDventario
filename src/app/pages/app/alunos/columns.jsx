@@ -7,6 +7,7 @@ import AlunoDialog from './components/aluno-dialog';
 import InativarAlunoDialog from './components/inativar-aluno-dialog';
 import ReativarAlunoDialog from './components/reativar-aluno-dialog';
 import ExcluirAlunoDialog from './components/excluir-aluno-dialog';
+import BotaoVerHistorico from '@/components/botao-ver-historico';
 import { usuarioEhMestre } from '@/lib/api';
 import { CURSOS, STATUS_ALUNO, VARIANTE_STATUS, rotulo } from './alunos-textos';
 
@@ -69,10 +70,11 @@ const alunosColumns = columnHelper.columns([
 function colunaAcoes(mestre) {
   return columnHelper.display({
     id: 'acoes',
-    meta: { className: mestre ? 'w-32' : 'w-24' },
+    meta: { className: mestre ? 'w-40' : 'w-24' },
     cell: ({ row }) => (
       <div className="flex">
         <AlunoDialog aluno={row.original} />
+        {mestre && <BotaoVerHistorico aluno={row.original.rm_aluno} nome={row.original.nome_completo} />}
         {row.original.status === 'INATIVO' ? (
           <>
             <ReativarAlunoDialog aluno={row.original} />

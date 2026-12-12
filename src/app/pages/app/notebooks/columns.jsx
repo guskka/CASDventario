@@ -8,6 +8,7 @@ import NotebookDialog from './components/notebook-dialog';
 import InativarNotebookDialog from './components/inativar-notebook-dialog';
 import ReativarNotebookDialog from './components/reativar-notebook-dialog';
 import ExcluirNotebookDialog from './components/excluir-notebook-dialog';
+import BotaoVerHistorico from '@/components/botao-ver-historico';
 import { usuarioEhMestre } from '@/lib/api';
 import { VARIANTE_STATUS, descreverVideo, rotuloMotivo, rotuloStatus } from './notebooks-textos';
 
@@ -97,10 +98,11 @@ const notebooksColumns = columnHelper.columns([
 function colunaAcoes(mestre) {
   return columnHelper.display({
     id: 'acoes',
-    meta: { className: mestre ? 'w-28' : 'w-20' },
+    meta: { className: mestre ? 'w-36' : 'w-20' },
     cell: ({ row }) => (
       <div className="flex">
         <NotebookDialog notebook={row.original} />
+        {mestre && <BotaoVerHistorico notebook={row.original.id_notebook} />}
         {row.original.status === 'INATIVO' ? (
           <>
             <ReativarNotebookDialog notebook={row.original} />
