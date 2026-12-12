@@ -345,11 +345,6 @@ export function resumoEstoque() {
   return request("/estoques/resumo");
 }
 
-// Cada material de cada remessa. somenteDisponivel = só o que ainda tem saldo.
-export function listarEstoque(somenteDisponivel = false) {
-  return request(somenteDisponivel ? "/estoques?disponivel=1" : "/estoques");
-}
-
 // ============================================================
 //  ENTREGAS DE KITS
 // ============================================================
@@ -357,15 +352,6 @@ export function listarEstoque(somenteDisponivel = false) {
 // Mais recentes primeiro, com aluno, material e quem registrou.
 export function listarEntregas() {
   return request("/entregas-kit");
-}
-
-// dados: { estoqueId, alunoRm, qtdEntregue, dataEntrega? }
-// Desconta do estoque; a API recusa se não houver saldo suficiente.
-export function registrarEntrega(dados) {
-  return request("/entregas-kit", {
-    method: "POST",
-    body: JSON.stringify(dados),
-  });
 }
 
 // Desfaz uma entrega: a quantidade volta para o estoque.

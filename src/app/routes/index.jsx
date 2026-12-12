@@ -24,7 +24,7 @@ export function AppRoutes() {
       <Routes>
         <Route path="/signin" element={<SignIn />} />
         {/* Cadastro público desativado: só um Mestre cadastra administradores,
-            pela tela Administradores. O arquivo pages/auth/sign-up continua no projeto. */}
+            pela tela Administradores. O endereço antigo leva ao login. */}
         <Route path="/signup" element={<Navigate to="/signin" replace />} />
         <Route path="/forgotpassword" element={<ForgotPassword />} />
         {/* Link do email (convite ou "esqueci minha senha"): /definir-senha?token=... */}

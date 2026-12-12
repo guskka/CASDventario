@@ -56,9 +56,8 @@ export function letraDaColuna(numero) {
   return letras;
 }
 
-// "C12" e "$C$12"
+// "C12"
 export const celula = (linha, coluna) => `${letraDaColuna(coluna)}${linha}`;
-export const celulaFixa = (linha, coluna) => `$${letraDaColuna(coluna)}$${linha}`;
 
 // Nome da aba dentro de uma fórmula: 'Empréstimos em aberto'!$A$2:$A$9
 export const abaEmFormula = (nome) => `'${nome.replace(/'/g, "''")}'`;
