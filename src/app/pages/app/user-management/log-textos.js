@@ -90,6 +90,7 @@ export const AREAS_LOG = [
       REATIVOU,
       { value: 'reenviou_convite', label: 'Reenviou o convite' },
       { value: 'proprio_perfil', label: 'Mudou o próprio perfil' },
+      { value: 'excluiu', label: 'Excluiu de vez' },
     ],
   },
 ];

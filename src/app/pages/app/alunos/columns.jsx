@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 
 import { DataTable } from '../user-management/data-table';
@@ -5,6 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import AlunoDialog from './components/aluno-dialog';
 import InativarAlunoDialog from './components/inativar-aluno-dialog';
 import ReativarAlunoDialog from './components/reativar-aluno-dialog';
+import ExcluirAlunoDialog from './components/excluir-aluno-dialog';
+import { usuarioEhMestre } from '@/lib/api';
 import { CURSOS, STATUS_ALUNO, VARIANTE_STATUS, rotulo } from './alunos-textos';
 
 // Colunas da lista de alunos, no mesmo modelo de user-management/columns.jsx.
@@ -58,24 +61,30 @@ const alunosColumns = columnHelper.columns([
       <Badge variant={VARIANTE_STATUS[getValue()]}>{rotulo(STATUS_ALUNO, getValue())}</Badge>
     ),
   }),
+]);
 
-  columnHelper.display({
+// Ações da linha. Um botão só para o status (item 30): Reativar se inativo,
+// senão Inativar. O Mestre vê também "Excluir de vez" nos inativos (item 16c),
+// por isso a coluna é mais larga para ele.
+function colunaAcoes(mestre) {
+  return columnHelper.display({
     id: 'acoes',
-    meta: { className: 'w-24' },
+    meta: { className: mestre ? 'w-32' : 'w-24' },
     cell: ({ row }) => (
       <div className="flex">
         <AlunoDialog aluno={row.original} />
-        {/* Um botão só, conforme a situação (item 30): Reativar se inativo, senão Inativar.
-            "Inativar" ficou no lugar de "Excluir" (a janela de excluir fica para a 16c). */}
         {row.original.status === 'INATIVO' ? (
-          <ReativarAlunoDialog aluno={row.original} />
+          <>
+            <ReativarAlunoDialog aluno={row.original} />
+            {mestre && <ExcluirAlunoDialog aluno={row.original} />}
+          </>
         ) : (
           <InativarAlunoDialog aluno={row.original} />
         )}
       </div>
     ),
-  }),
-]);
+  });
+}
 
 export default function AlunosDataTable({
   alunos,
@@ -84,9 +93,11 @@ export default function AlunosDataTable({
   onSortingChange,
   tabelaRef,
 }) {
+  const mestre = usuarioEhMestre();
+  const colunas = useMemo(() => [...alunosColumns, colunaAcoes(mestre)], [mestre]);
   return (
     <DataTable
-      columns={alunosColumns}
+      columns={colunas}
       data={alunos}
       chaveLinhas="alunos"
       filterValue={filterValue}

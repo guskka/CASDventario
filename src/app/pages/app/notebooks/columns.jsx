@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { CameraSlashIcon } from '@phosphor-icons/react/dist/csr/CameraSlash';
 
@@ -6,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import NotebookDialog from './components/notebook-dialog';
 import InativarNotebookDialog from './components/inativar-notebook-dialog';
 import ReativarNotebookDialog from './components/reativar-notebook-dialog';
+import ExcluirNotebookDialog from './components/excluir-notebook-dialog';
+import { usuarioEhMestre } from '@/lib/api';
 import { VARIANTE_STATUS, descreverVideo, rotuloMotivo, rotuloStatus } from './notebooks-textos';
 
 // Colunas da lista de notebooks, no mesmo modelo de alunos/columns.jsx.
@@ -87,23 +90,29 @@ const notebooksColumns = columnHelper.columns([
         <Badge variant={VARIANTE_STATUS[getValue()]}>{rotuloStatus(getValue())}</Badge>
       ),
   }),
+]);
 
-  columnHelper.display({
+// Ações da linha: Reativar se inativo, senão Inativar. O Mestre vê também
+// "Excluir de vez" nos inativos (item 16c), por isso a coluna é mais larga para ele.
+function colunaAcoes(mestre) {
+  return columnHelper.display({
     id: 'acoes',
-    meta: { className: 'w-20' },
+    meta: { className: mestre ? 'w-28' : 'w-20' },
     cell: ({ row }) => (
       <div className="flex">
         <NotebookDialog notebook={row.original} />
-        {/* "Inativar" no lugar de "Excluir" (a janela de excluir fica para a 16c). */}
         {row.original.status === 'INATIVO' ? (
-          <ReativarNotebookDialog notebook={row.original} />
+          <>
+            <ReativarNotebookDialog notebook={row.original} />
+            {mestre && <ExcluirNotebookDialog notebook={row.original} />}
+          </>
         ) : (
           <InativarNotebookDialog notebook={row.original} />
         )}
       </div>
     ),
-  }),
-]);
+  });
+}
 
 export default function NotebooksDataTable({
   notebooks,
@@ -112,9 +121,11 @@ export default function NotebooksDataTable({
   onSortingChange,
   tabelaRef,
 }) {
+  const mestre = usuarioEhMestre();
+  const colunas = useMemo(() => [...notebooksColumns, colunaAcoes(mestre)], [mestre]);
   return (
     <DataTable
-      columns={notebooksColumns}
+      columns={colunas}
       data={notebooks}
       chaveLinhas="notebooks"
       filterValue={filterValue}

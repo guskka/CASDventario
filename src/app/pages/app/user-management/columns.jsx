@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 
 import EditAdminDialog from './components/edit-admin-dialog';
 import InativarAdminDialog from './components/inativar-admin-dialog';
+import ExcluirAdminDialog from './components/excluir-admin-dialog';
 import { usuarioLogado } from '@/lib/api';
 import { urlAvatar } from '@/lib/avatar';
 
@@ -79,14 +80,18 @@ const columns = columnHelper.columns([
     },
 
     // "Inativar" não aparece na própria linha nem em quem já está inativo.
+    // Em quem está inativo aparece "Excluir de vez" (item 16c; esta tela é só do Mestre).
     cell: ({ row }) => {
       const ehVoceMesmo = usuarioLogado()?.id_usuario === row.original.id;
       return (
         <div className="flex">
           <EditAdminDialog user={row.original} />
-          {!ehVoceMesmo && row.original.status !== 'INATIVO' && (
-            <InativarAdminDialog user={row.original} />
-          )}
+          {!ehVoceMesmo &&
+            (row.original.status === 'INATIVO' ? (
+              <ExcluirAdminDialog user={row.original} />
+            ) : (
+              <InativarAdminDialog user={row.original} />
+            ))}
         </div>
       );
     },

@@ -102,6 +102,15 @@ export function atualizarUsuario(id, dados) {
   });
 }
 
+// "Excluir de vez" (item 16c, só Mestre), como em alunos.
+export function conferirExclusaoUsuario(id) {
+  return request(`/usuarios/${id}/exclusao`);
+}
+
+export function deletarUsuario(id) {
+  return request(`/usuarios/${id}`, { method: "DELETE" });
+}
+
 // Cadastra um administrador (só Mestre). A conta nasce PENDENTE e a pessoa
 // recebe um email para criar a própria senha. A resposta traz
 // convite: { enviado, modoDesenvolvimento, erroEmail }.
@@ -244,6 +253,12 @@ export function atualizarAluno(rm, dados) {
     method: "PUT",
     body: JSON.stringify(dados),
   });
+}
+
+// "Excluir de vez" (item 16c, só Mestre). A conferência responde
+// { podeExcluir, impedimentos: [frases] }; o DELETE confere tudo de novo.
+export function conferirExclusaoAluno(rm) {
+  return request(`/alunos/${rm}/exclusao`);
 }
 
 export function deletarAluno(rm) {
@@ -493,6 +508,11 @@ export function atualizarNotebook(id, dados) {
     method: "PUT",
     body: JSON.stringify(dados),
   });
+}
+
+// "Excluir de vez" (item 16c, só Mestre), como em alunos.
+export function conferirExclusaoNotebook(id) {
+  return request(`/notebooks/${id}/exclusao`);
 }
 
 export function deletarNotebook(id) {
