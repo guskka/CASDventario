@@ -1,6 +1,10 @@
-dist 
+dist
 node_modules
 package-lock.json
 build
 coverage
 .next
+# gerados pelo shadcn: ficam como a ferramenta cria, para as atualizações dela
+src/components/ui/
+# o lint já confere os .md, e o Prettier desalinharia as tabelas
+*.md
