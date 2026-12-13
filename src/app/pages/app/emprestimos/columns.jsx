@@ -1,12 +1,12 @@
 import { createColumnHelper } from '@tanstack/react-table';
 
-import { DataTable } from '../user-management/data-table';
+import { DataTable } from '@/components/data-table';
 import { Badge } from '@/components/ui/badge';
 import PrazoDialog from './components/prazo-dialog';
 import DesfazerEmprestimoDialog from './components/desfazer-emprestimo-dialog';
 import DevolucaoDialog from './components/devolucao-dialog';
 import DesfazerDevolucaoDialog from './components/desfazer-devolucao-dialog';
-import { formatarDataSemHora } from '../remessas/remessas-textos';
+import { formatarDataSemHora } from '@/lib/datas';
 import { situacao } from './emprestimos-textos';
 
 // Colunas da lista de empréstimos. Clicar na linha abre os detalhes (checklist).

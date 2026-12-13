@@ -17,7 +17,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { toast } from '@/components/ui/toast';
 import { atualizarAluno, emprestimosDoAluno } from '@/lib/api';
 import { avisar, ALUNOS_ALTERADOS } from '@/lib/eventos';
-import { formatarDataSemHora } from '../../remessas/remessas-textos';
+import { formatarDataSemHora } from '@/lib/datas';
 
 // "Inativar" no lugar de "Excluir": o aluno some da lista, mas continua
 // guardado com todo o histórico. Com o aluno inativo, a lista mostra no mesmo

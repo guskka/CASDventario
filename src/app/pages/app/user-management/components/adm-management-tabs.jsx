@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import TableSection from '@/components/table-section';
+import AdminsSection from './admins-section';
 import LogsSection from './logs-section';
 
 // /usermanagement?aba=logs abre direto na aba Logs, e &area=<área> escolhe a
@@ -17,7 +17,7 @@ export default function AdmManagementTabs() {
         <TabsTrigger value="administratorsLog">Logs</TabsTrigger>
       </TabsList>
       <TabsContent value="administrators">
-        <TableSection title="Administradores" />
+        <AdminsSection title="Administradores" />
       </TabsContent>
       <TabsContent value="administratorsLog">
         <LogsSection areaInicial={params.get('area') ?? undefined} />

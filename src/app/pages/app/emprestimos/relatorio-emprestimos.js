@@ -1,7 +1,8 @@
 import { descricaoDaExportacao } from '@/lib/exportar';
 import { diaDeData, diaDeDataHora } from '@/lib/relatorio';
-import { CURSOS, TURMAS, rotulo } from '../alunos/alunos-textos';
-import { diasParaDevolver, situacao, SITUACOES, textoPrazo } from './emprestimos-textos';
+import { CURSOS, TURMAS, rotulo } from '@/lib/alunos-textos';
+import { diasParaDevolver, textoPrazo } from '@/lib/datas';
+import { situacao, SITUACOES } from './emprestimos-textos';
 
 // Item 19a: "Quem está com cada notebook". Todos os empréstimos em aberto
 // (em andamento e atrasados), sem depender dos filtros da tela, com os

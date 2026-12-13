@@ -22,9 +22,9 @@ import PainelFotos from '@/components/painel-fotos';
 import { registrarDevolucao } from '@/lib/api';
 import { MIN_FOTOS, urlFoto, useFotosNovas } from '@/lib/fotos';
 import { avisar, EMPRESTIMOS_ALTERADOS, NOTEBOOKS_ALTERADOS } from '@/lib/eventos';
-import ChecklistCampos from './checklist-campos';
-import { formatarDataSemHora } from '../../remessas/remessas-textos';
-import { checklistParaFormulario, hojeMaisDias, partesComDano } from '../emprestimos-textos';
+import ChecklistCampos from '@/components/checklist-campos';
+import { formatarDataSemHora, hojeMaisDias } from '@/lib/datas';
+import { checklistParaFormulario, partesComDano } from '@/lib/checklist';
 
 // Janela "Registrar devolução": checklist de volta (começa igual ao da saída,
 // é só mudar o que estiver diferente), de 1 a 8 fotos de como o notebook

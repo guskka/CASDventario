@@ -2,7 +2,7 @@ import { Field } from '@/components/ui/field';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import CampoSelect from '@/components/campo-select';
-import { PARTES_CHECKLIST, rotuloEstado, temProblema } from '../emprestimos-textos';
+import { PARTES_CHECKLIST, rotuloEstado, temProblema } from '@/lib/checklist';
 
 // Campos do checklist do notebook (as 10 partes + observações).
 // Usado na devolução (checklist de volta), no cadastro do notebook e ao tirar

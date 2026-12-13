@@ -1,7 +1,7 @@
 import { descricaoDaExportacao } from '@/lib/exportar';
 import { diaDeDataHora } from '@/lib/relatorio';
-import { PENDENTE, RECEBIDO } from '../entregas/exportar-entregas';
-import { CURSOS, STATUS_ALUNO, TURMAS, rotulo } from './alunos-textos';
+import { PENDENTE, RECEBIDO } from '@/lib/exportar';
+import { CURSOS, STATUS_ALUNO, TURMAS, rotulo } from '@/lib/alunos-textos';
 
 // Item 18a: a lista de alunos como está na tela, em PDF e Excel.
 // Item 18b: o resumo também mostra quem está com notebook, os inativos

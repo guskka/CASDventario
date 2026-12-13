@@ -28,13 +28,13 @@ import {
 } from '@/lib/api';
 import { avisar, NOTEBOOKS_ALTERADOS } from '@/lib/eventos';
 import { MIN_FOTOS, urlFoto, useFotosNovas } from '@/lib/fotos';
-import ChecklistCampos from '../../emprestimos/components/checklist-campos';
+import ChecklistCampos from '@/components/checklist-campos';
 import {
   checklistParaFormulario,
   checklistPadrao,
   origemDoEstado,
   partesComDano,
-} from '../../emprestimos/emprestimos-textos';
+} from '@/lib/checklist';
 import { GB_MAXIMO, STATUS_EDITAVEIS, rotuloMotivo } from '../notebooks-textos';
 
 function CampoTexto({ id, label, valor, onChange, maxLength, tipo = 'text', min, dica }) {

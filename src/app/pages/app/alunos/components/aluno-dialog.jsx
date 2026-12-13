@@ -29,7 +29,7 @@ import {
   temSobrenome,
 } from '@/lib/aluno';
 import { avisar, ALUNOS_ALTERADOS } from '@/lib/eventos';
-import { CURSOS, SEM_TURMA, TURMAS } from '../alunos-textos';
+import { CURSOS, SEM_TURMA, TURMAS } from '@/lib/alunos-textos';
 
 const AVISO_AMARELO =
   'rounded-md bg-yellow-500/15 px-2.5 py-1.5 text-sm text-yellow-700 dark:text-yellow-400';

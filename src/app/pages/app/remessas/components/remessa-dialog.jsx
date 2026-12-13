@@ -34,7 +34,8 @@ import {
   listarMateriais,
 } from '@/lib/api';
 import { avisar, REMESSAS_ALTERADAS } from '@/lib/eventos';
-import { ORIGENS, SEM_VOLUME, VOLUMES, hojeCampoData, paraCampoData } from '../remessas-textos';
+import { ORIGENS, SEM_VOLUME, VOLUMES } from '@/lib/remessas-textos';
+import { hojeCampoData, paraCampoData } from '@/lib/datas';
 
 const NOME_ORIGEM = { POLIEDRO: 'do Poliedro', CASD: 'do CASD' };
 

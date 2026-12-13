@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { CameraSlashIcon } from '@phosphor-icons/react/dist/csr/CameraSlash';
 
-import { DataTable } from '../user-management/data-table';
+import { DataTable } from '@/components/data-table';
 import { Badge } from '@/components/ui/badge';
 import NotebookDialog from './components/notebook-dialog';
 import InativarNotebookDialog from './components/inativar-notebook-dialog';

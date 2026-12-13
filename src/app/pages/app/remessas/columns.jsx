@@ -1,10 +1,11 @@
 import { createColumnHelper } from '@tanstack/react-table';
 
-import { DataTable } from '../user-management/data-table';
+import { DataTable } from '@/components/data-table';
 import { Badge } from '@/components/ui/badge';
 import RemessaDialog from './components/remessa-dialog';
 import ExcluirRemessaDialog from './components/excluir-remessa-dialog';
-import { formatarDataSemHora, rotuloOrigem } from './remessas-textos';
+import { formatarDataSemHora } from '@/lib/datas';
+import { rotuloOrigem } from '@/lib/remessas-textos';
 
 // Colunas da lista de remessas, no mesmo modelo de alunos/columns.jsx.
 

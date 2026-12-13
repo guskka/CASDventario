@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { deletarRemessa } from '@/lib/api';
 import { avisar, REMESSAS_ALTERADAS } from '@/lib/eventos';
-import { formatarDataSemHora } from '../remessas-textos';
+import { formatarDataSemHora } from '@/lib/datas';
 
 // Confirmação antes de excluir uma remessa (e o estoque dela). A API recusa
 // se algum material da remessa já foi entregue.

@@ -1,5 +1,5 @@
 import { descricaoDaExportacao } from '@/lib/exportar';
-import { rotuloOrigem, rotuloVolume } from '../remessas/remessas-textos';
+import { rotuloOrigem, rotuloVolume } from '@/lib/remessas-textos';
 
 // Item 18a: o estoque por material como está na tela, em PDF e Excel.
 // Item 18b: no Excel, um gráfico com os itens disponíveis de cada material.

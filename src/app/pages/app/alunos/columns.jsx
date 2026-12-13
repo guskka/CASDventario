@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 
-import { DataTable } from '../user-management/data-table';
+import { DataTable } from '@/components/data-table';
 import { Badge } from '@/components/ui/badge';
 import AlunoDialog from './components/aluno-dialog';
 import InativarAlunoDialog from './components/inativar-aluno-dialog';
@@ -9,7 +9,7 @@ import ReativarAlunoDialog from './components/reativar-aluno-dialog';
 import ExcluirAlunoDialog from './components/excluir-aluno-dialog';
 import BotaoVerHistorico from '@/components/botao-ver-historico';
 import { usuarioEhMestre } from '@/lib/api';
-import { CURSOS, STATUS_ALUNO, VARIANTE_STATUS, rotulo } from './alunos-textos';
+import { CURSOS, STATUS_ALUNO, VARIANTE_STATUS, rotulo } from '@/lib/alunos-textos';
 
 // Colunas da lista de alunos, no mesmo modelo de user-management/columns.jsx.
 

@@ -11,7 +11,7 @@ import { listarRemessas } from '@/lib/api';
 import { REMESSAS_ALTERADAS } from '@/lib/eventos';
 import { filtrosDaTela, ordemDaTela } from '@/lib/exportar';
 import { relatorioListaRemessas } from '../exportar-remessas';
-import { ORIGENS } from '../remessas-textos';
+import { ORIGENS } from '@/lib/remessas-textos';
 
 // Lista de remessas: mesmo modelo das listas de Alunos e Notebooks.
 

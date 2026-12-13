@@ -13,7 +13,7 @@ import FiltroSelect from '@/components/filtro-select';
 import { desfazerEntrega, entregarMaterial, resumoEstoque, situacaoEntregas } from '@/lib/api';
 import { avisar, ENTREGAS_ALTERADAS } from '@/lib/eventos';
 import { filtrosDaTela } from '@/lib/exportar';
-import { CURSOS, SEM_TURMA, TURMAS, rotulo } from '../../alunos/alunos-textos';
+import { CURSOS, SEM_TURMA, TURMAS, rotulo } from '@/lib/alunos-textos';
 import EntregasDataTable from '../columns';
 import { relatorioEntregas } from '../exportar-entregas';
 import DesfazerEntregaDialog from './desfazer-entrega-dialog';

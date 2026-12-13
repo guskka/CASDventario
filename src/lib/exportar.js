@@ -30,3 +30,8 @@ export function ordemDaTela(opcoes, ordenacao) {
 export function descricaoDaExportacao(tela, ordem) {
   return `Lista exportada da tela ${tela}, como estava na tela${ordem ? ` (ordem: ${ordem})` : ''}.`;
 }
+
+// Situação de um aluno num material: as mesmas palavras nos relatórios de
+// Entregas e de Alunos (e nas contas do Excel, que comparam o texto).
+export const RECEBIDO = 'Recebido';
+export const PENDENTE = 'Pendente';

@@ -15,7 +15,7 @@ import {
 
 import BotaoDirecaoOrdem from "@/components/botao-direcao-ordem";
 import BotaoMostrarInativos from "@/components/botao-mostrar-inativos";
-import UsersDataTable from "../app/pages/app/user-management/columns";
+import UsersDataTable from "../columns";
 import { listarUsuarios } from "@/lib/api";
 import { USUARIOS_ALTERADOS } from "@/lib/eventos";
 
@@ -35,7 +35,7 @@ async function fetchUsers() {
   }));
 }
 
-export default function TableSection({ title }) {
+export default function AdminsSection({ title }) {
   const [globalFilter, setGlobalFilter] = useState("");
   const [users, setUsers] = useState([]);
   const [sorted, getSorted] = useState([{ id: "status", desc: false }]);

@@ -1,8 +1,8 @@
 import { createColumnHelper } from '@tanstack/react-table';
 
-import { DataTable } from '../user-management/data-table';
+import { DataTable } from '@/components/data-table';
 import { Badge } from '@/components/ui/badge';
-import { rotuloOrigem, rotuloVolume } from '../remessas/remessas-textos';
+import { rotuloOrigem, rotuloVolume } from '@/lib/remessas-textos';
 
 // Colunas da tela Estoque: um total por material (tipo + volume + ano).
 // Só leitura: o estoque muda pelas remessas e pelas entregas de kits.

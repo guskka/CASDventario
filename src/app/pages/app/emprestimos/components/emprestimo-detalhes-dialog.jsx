@@ -16,8 +16,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatarDataSemHora } from '../../remessas/remessas-textos';
-import { PARTES_CHECKLIST, rotuloEstado, situacao, temProblema } from '../emprestimos-textos';
+import { formatarDataSemHora } from '@/lib/datas';
+import { PARTES_CHECKLIST, rotuloEstado, temProblema } from '@/lib/checklist';
+import { situacao } from '../emprestimos-textos';
 
 function Estado({ valor, mudou }) {
   if (valor === undefined) {

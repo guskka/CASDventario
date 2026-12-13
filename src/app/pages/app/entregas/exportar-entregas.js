@@ -1,12 +1,11 @@
 import { diaDeDataHora } from '@/lib/relatorio';
-import { CURSOS, TURMAS, rotulo } from '../alunos/alunos-textos';
+import { CURSOS, TURMAS, rotulo } from '@/lib/alunos-textos';
+import { PENDENTE, RECEBIDO } from '@/lib/exportar';
 
 // Item 19b: relatório de entregas de UM material (botão "Relatório" da tela
 // Entregas), em PDF e Excel. Quem já recebeu e quem ainda não recebeu, com os
 // filtros, a busca e a aba (Todos / Pendentes / Recebidos) da lista.
 
-export const RECEBIDO = 'Recebido';
-export const PENDENTE = 'Pendente';
 // as cores do Dashboard (--grafico-azul e --grafico-laranja do main.css)
 const CORES_SITUACAO = { [RECEBIDO]: '#3193B4', [PENDENTE]: '#E7A22C' };
 

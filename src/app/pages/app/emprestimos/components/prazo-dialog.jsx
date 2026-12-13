@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { alterarPrevisaoEmprestimo } from '@/lib/api';
 import { avisar, EMPRESTIMOS_ALTERADOS } from '@/lib/eventos';
-import { paraCampoData } from '../../remessas/remessas-textos';
+import { paraCampoData } from '@/lib/datas';
 
 // "Mais prazo": muda a data prevista de devolução de um empréstimo em aberto.
 export default function PrazoDialog({ emprestimo }) {

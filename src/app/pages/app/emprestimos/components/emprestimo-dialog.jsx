@@ -29,13 +29,10 @@ import {
   registrarEmprestimo,
 } from '@/lib/api';
 import { avisar, EMPRESTIMOS_ALTERADOS, NOTEBOOKS_ALTERADOS } from '@/lib/eventos';
-import { ChecklistLeitura } from './checklist-campos';
-import {
-  PRAZO_PADRAO_DIAS,
-  checklistParaFormulario,
-  hojeMaisDias,
-  origemDoEstado,
-} from '../emprestimos-textos';
+import { ChecklistLeitura } from '@/components/checklist-campos';
+import { PRAZO_PADRAO_DIAS } from '../emprestimos-textos';
+import { checklistParaFormulario, origemDoEstado } from '@/lib/checklist';
+import { hojeMaisDias } from '@/lib/datas';
 
 // Janela "Novo Empréstimo": aluno + notebook disponível + previsão de
 // devolução + checklist de saída + de 1 a 8 fotos de como ele está saindo

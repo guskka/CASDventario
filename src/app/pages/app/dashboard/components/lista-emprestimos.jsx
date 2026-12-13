@@ -2,8 +2,7 @@ import { Link } from 'react-router-dom';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import DicaTextoCortado from '@/components/dica-texto-cortado';
-import { formatarDataSemHora } from '../../remessas/remessas-textos';
-import { textoPrazo } from '../../emprestimos/emprestimos-textos';
+import { formatarDataSemHora, textoPrazo } from '@/lib/datas';
 
 // Lista curta de empréstimos no Dashboard (atrasados ou que vencem em breve).
 // destaque = true pinta o prazo com a cor de alerta (sempre junto do texto).

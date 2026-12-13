@@ -33,7 +33,7 @@ import {
   baixarPlanilhaParaCorrigir,
   lerPlanilhaAlunos,
 } from '@/lib/planilha-alunos';
-import { CURSOS, STATUS_ALUNO, VARIANTE_STATUS, rotulo } from '../alunos-textos';
+import { CURSOS, STATUS_ALUNO, VARIANTE_STATUS, rotulo } from '@/lib/alunos-textos';
 
 function plural(n, um, varios) {
   return `${n} ${n === 1 ? um : varios}`;

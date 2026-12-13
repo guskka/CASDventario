@@ -1,7 +1,7 @@
 import { createColumnHelper } from '@tanstack/react-table';
 import { EyeIcon } from '@phosphor-icons/react/dist/csr/Eye';
 
-import { DataTable } from './data-table';
+import { DataTable } from '@/components/data-table';
 import { Badge } from '@/components/ui/badge';
 import { ACOES } from './log-textos';
 

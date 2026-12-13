@@ -1,6 +1,6 @@
 import { descricaoDaExportacao } from '@/lib/exportar';
 import { diaDeData } from '@/lib/relatorio';
-import { ORIGENS, rotuloOrigem } from './remessas-textos';
+import { ORIGENS, rotuloOrigem } from '@/lib/remessas-textos';
 
 // Item 18a: a lista de remessas como está na tela, em PDF e Excel.
 

@@ -12,7 +12,7 @@ import AlunosDataTable from '../columns';
 import { listarAlunos, listarEmprestimos, listarEntregas, resumoEstoque } from '@/lib/api';
 import { ALUNOS_ALTERADOS } from '@/lib/eventos';
 import { filtrosDaTela, ordemDaTela } from '@/lib/exportar';
-import { CURSOS, SEM_TURMA, STATUS_ALUNO, TURMAS } from '../alunos-textos';
+import { CURSOS, SEM_TURMA, STATUS_ALUNO, TURMAS } from '@/lib/alunos-textos';
 import { relatorioListaAlunos } from '../exportar-alunos';
 
 // Lista de alunos: mesmo modelo da lista de administradores
