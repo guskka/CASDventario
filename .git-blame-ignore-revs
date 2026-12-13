@@ -1,0 +1,5 @@
+# Commits que só mudaram a formatação (Prettier). O "blame" deve pulá-los.
+# GitHub: automático. Terminal: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# 🎨 style: formata o código com o Prettier (item 47)
+85f43f33ea730b0466c16e2943bda04a5d46e3a2
