@@ -20,12 +20,18 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import DicaTextoCortado from '@/components/dica-texto-cortado';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { features } from './data-table-features';
 import { CaretLeftIcon } from '@phosphor-icons/react/dist/csr/CaretLeft';
 import { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight';
 
 import { lerLinhasSalvas, OPCOES_LINHAS, salvarLinhas } from '@/lib/linhas-por-pagina';
 
+// cartao (opcional, item 40): no celular (tela com menos de 768 px), cada linha
+// vira um cartão em vez de uma linha da tabela. Diz quais colunas vão onde:
+// { titulo, selo?, marcar?, detalhes: [ids], acoes? }. Cada pedaço é desenhado
+// pela própria coluna (o mesmo que aparece na tabela); nos detalhes, o título
+// da coluna aparece ao lado do valor.
 // filterColumn: id da coluna usada pela busca (padrão "name").
 // onRowClick (opcional): função chamada com os dados da linha clicada.
 // manterPagina (opcional): não volta para a página 1 quando os dados recarregam
@@ -62,7 +68,9 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
   manterPagina = false,
   tabelaRef,
   paginacao,
+  cartao,
 }) {
+  const celular = useIsMobile();
   const [linhasIniciais] = React.useState(() => lerLinhasSalvas(chaveLinhas) ?? pageSize);
   const servidor = Boolean(paginacao);
 
@@ -150,66 +158,70 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
 
   return (
     <div className='flex flex-col gap-4'>
-      <DicaTextoCortado className="overflow-hidden rounded-md border">
-        <Table className="table-fixed w-full">
-          <TableHeader className="bg-card">
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  const customClass =
-                    header.column.columnDef.meta?.className || '';
-                  // truncate: título que não cabe é cortado com "..." (e a
-                  // dica mostra o nome inteiro), em vez de invadir a coluna vizinha.
-                  return (
-                    <TableHead
-                      className={`font-bold select-none truncate ${customClass}`}
-                      key={header.id}
-                    >
-                      {header.isPlaceholder ? null : (
-                        <table.FlexRender header={header} />
-                      )}
-                    </TableHead>
-                  );
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
-                  className={onRowClick ? 'cursor-pointer' : undefined}
-                  onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-                >
-                  {row.getVisibleCells().map((cell) => {
+      {cartao && celular ? (
+        <Cartoes table={table} cartao={cartao} onRowClick={onRowClick} />
+      ) : (
+        <DicaTextoCortado className="overflow-hidden rounded-md border">
+          <Table className="table-fixed w-full">
+            <TableHeader className="bg-card">
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => {
                     const customClass =
-                      cell.column.columnDef.meta?.className || '';
+                      header.column.columnDef.meta?.className || '';
+                    // truncate: título que não cabe é cortado com "..." (e a
+                    // dica mostra o nome inteiro), em vez de invadir a coluna vizinha.
                     return (
-                      <TableCell
-                        className={`truncate min-w-0 ${customClass}`}
-                        key={cell.id}
+                      <TableHead
+                        className={`font-bold select-none truncate ${customClass}`}
+                        key={header.id}
                       >
-                        <table.FlexRender cell={cell} />
-                      </TableCell>
+                        {header.isPlaceholder ? null : (
+                          <table.FlexRender header={header} />
+                        )}
+                      </TableHead>
                     );
                   })}
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center"
-                >
-                  Sem resultados.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </DicaTextoCortado>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {table.getRowModel().rows?.length ? (
+                table.getRowModel().rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && 'selected'}
+                    className={onRowClick ? 'cursor-pointer' : undefined}
+                    onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+                  >
+                    {row.getVisibleCells().map((cell) => {
+                      const customClass =
+                        cell.column.columnDef.meta?.className || '';
+                      return (
+                        <TableCell
+                          className={`truncate min-w-0 ${customClass}`}
+                          key={cell.id}
+                        >
+                          <table.FlexRender cell={cell} />
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className="h-24 text-center"
+                  >
+                    Sem resultados.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </DicaTextoCortado>
+      )}
       <div className="flex flex-wrap items-center justify-end gap-x-6 gap-y-2">
         <div className="flex items-center gap-2 text-sm">
           <span className="text-muted-foreground">Linhas por página</span>
@@ -256,3 +268,52 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
     </div>
   );
 });
+
+// Item 40: as linhas como cartões, para o celular (veja "cartao" lá em cima).
+function Cartoes({ table, cartao, onRowClick }) {
+  const linhas = table.getRowModel().rows;
+  if (!linhas.length) {
+    return <p className="rounded-md border py-8 text-center text-sm">Sem resultados.</p>;
+  }
+  return (
+    <ul className="flex flex-col gap-3">
+      {linhas.map((row) => {
+        const celulas = Object.fromEntries(row.getVisibleCells().map((c) => [c.column.id, c]));
+        const desenhar = (id) => (celulas[id] ? <table.FlexRender cell={celulas[id]} /> : null);
+        const rotulo = (id) => {
+          const titulo = celulas[id]?.column.columnDef.header;
+          return typeof titulo === 'string' ? titulo : id;
+        };
+        return (
+          <li
+            key={row.id}
+            className={`space-y-2 rounded-md border bg-card p-3 ${onRowClick ? 'cursor-pointer' : ''}`}
+            onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+          >
+            <div className="flex items-start gap-3">
+              {cartao.marcar && <div className="pt-0.5">{desenhar(cartao.marcar)}</div>}
+              {/* no título, o texto que a tabela corta ("...") quebra em mais linhas */}
+              <div className="min-w-0 flex-1 font-medium [&_.truncate]:whitespace-normal">
+                {desenhar(cartao.titulo)}
+              </div>
+              {cartao.selo && <div className="shrink-0">{desenhar(cartao.selo)}</div>}
+            </div>
+            {cartao.detalhes?.length > 0 && (
+              <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+                {cartao.detalhes.map((id) => (
+                  <React.Fragment key={id}>
+                    <dt className="text-muted-foreground">{rotulo(id)}</dt>
+                    <dd className="min-w-0 truncate">{desenhar(id)}</dd>
+                  </React.Fragment>
+                ))}
+              </dl>
+            )}
+            {cartao.acoes && (
+              <div className="flex justify-end border-t pt-2">{desenhar(cartao.acoes)}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

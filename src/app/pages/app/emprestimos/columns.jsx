@@ -99,6 +99,15 @@ export default function EmprestimosDataTable({
       onSortingChange={onSortingChange}
       tabelaRef={tabelaRef}
       onRowClick={onRowClick}
+      cartao={CARTAO_EMPRESTIMO}
     />
   );
 }
+
+// No celular (item 40): aluno e situação no topo, notebook e datas no meio.
+const CARTAO_EMPRESTIMO = {
+  titulo: 'aluno',
+  selo: 'situacao',
+  detalhes: ['id_emprestimo_notebook', 'notebook', 'data_entrega', 'previsao_devolucao'],
+  acoes: 'acoes',
+};

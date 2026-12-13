@@ -80,6 +80,15 @@ export default function TiposMaterialDataTable({
       sorting={sorting}
       onSortingChange={onSortingChange}
       tabelaRef={tabelaRef}
+      cartao={CARTAO_TIPO}
     />
   );
 }
+
+// No celular (item 40): o tipo e o status no topo.
+const CARTAO_TIPO = {
+  titulo: 'nome',
+  selo: 'situacao',
+  detalhes: ['origem', 'qtd_remessas'],
+  acoes: 'acoes',
+};

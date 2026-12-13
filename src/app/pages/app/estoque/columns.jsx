@@ -74,6 +74,13 @@ export default function EstoqueDataTable({
       sorting={sorting}
       onSortingChange={onSortingChange}
       tabelaRef={tabelaRef}
+      cartao={CARTAO_ESTOQUE}
     />
   );
 }
+
+// No celular (item 40): o material no topo e as quantidades embaixo.
+const CARTAO_ESTOQUE = {
+  titulo: 'nome',
+  detalhes: ['volume', 'ano_letivo_material', 'qtd_recebida', 'qtd_entregue', 'qtd_disponivel', 'remessas'],
+};

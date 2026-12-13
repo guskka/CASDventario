@@ -135,6 +135,15 @@ export default function NotebooksDataTable({
       sorting={sorting}
       onSortingChange={onSortingChange}
       tabelaRef={tabelaRef}
+      cartao={CARTAO_NOTEBOOK}
     />
   );
 }
+
+// No celular (item 40): modelo e status no topo, a configuração no meio, os botões embaixo.
+const CARTAO_NOTEBOOK = {
+  titulo: 'modelo',
+  selo: 'status',
+  detalhes: ['id_notebook', 'processador', 'memoria_ram_gb', 'armazenamento_gb', 'video', 'sistema_operacional'],
+  acoes: 'acoes',
+};

@@ -106,6 +106,15 @@ export default function EntregasDataTable({ alunos, salvando, esgotado, aoMarcar
       sorting={SEM_ORDEM}
       onSortingChange={nadaAFazer}
       manterPagina
+      cartao={CARTAO_CHAMADA}
     />
   );
 }
+
+// No celular (item 40): a caixinha e o nome no topo, a situação ao lado.
+const CARTAO_CHAMADA = {
+  marcar: 'recebeu',
+  titulo: 'aluno',
+  selo: 'situacao',
+  detalhes: ['rm_aluno', 'turma', 'entregue_em'],
+};

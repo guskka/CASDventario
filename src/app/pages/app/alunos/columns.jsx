@@ -107,6 +107,15 @@ export default function AlunosDataTable({
       sorting={sorting}
       onSortingChange={onSortingChange}
       tabelaRef={tabelaRef}
+      cartao={CARTAO_ALUNO}
     />
   );
 }
+
+// No celular (item 40): nome e status no topo, os dados no meio, os botões embaixo.
+const CARTAO_ALUNO = {
+  titulo: 'nome',
+  selo: 'status',
+  detalhes: ['rm_aluno', 'turma', 'curso', 'email'],
+  acoes: 'acoes',
+};

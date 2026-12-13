@@ -69,8 +69,17 @@ export default function LogsDataTable({ logs, sorting, onRowClick, paginacao }) 
       onSortingChange={nadaAFazer}
       onRowClick={onRowClick}
       paginacao={paginacao}
+      cartao={CARTAO_LOG}
     />
   );
 }
 
 const nadaAFazer = () => {};
+
+// No celular (item 40): o que aconteceu no topo, com a ação ao lado; quando e quem embaixo.
+const CARTAO_LOG = {
+  titulo: 'descricao',
+  selo: 'acao',
+  detalhes: ['criado_em', 'nome_usuario'],
+  acoes: 'ver',
+};

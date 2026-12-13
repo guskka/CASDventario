@@ -107,6 +107,15 @@ export default function UsersDataTable({ users, filterValue, sorting, onSortingC
       filterValue={filterValue}
       sorting={sorting}
       onSortingChange={onSortingChange}
+      cartao={CARTAO_ADMIN}
     />
   );
 }
+
+// No celular (item 40): nome e status no topo, email e cargo no meio.
+const CARTAO_ADMIN = {
+  titulo: 'name',
+  selo: 'status',
+  detalhes: ['id', 'email', 'role'],
+  acoes: 'actions',
+};

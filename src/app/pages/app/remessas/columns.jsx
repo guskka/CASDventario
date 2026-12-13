@@ -87,6 +87,15 @@ export default function RemessasDataTable({
       sorting={sorting}
       onSortingChange={onSortingChange}
       tabelaRef={tabelaRef}
+      cartao={CARTAO_REMESSA}
     />
   );
 }
+
+// No celular (item 40): descrição e materiais no topo, com a origem ao lado.
+const CARTAO_REMESSA = {
+  titulo: 'materiais',
+  selo: 'origem',
+  detalhes: ['id_remessa', 'data_recebimento', 'total_recebido', 'total_disponivel'],
+  acoes: 'acoes',
+};
