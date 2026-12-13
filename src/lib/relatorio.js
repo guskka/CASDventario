@@ -165,7 +165,9 @@ export async function baixarPdf(relatorio) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
   doc.setTextColor(CINZA);
-  doc.text(textoPdf(`Gerado em ${dataHoraPorExtenso(agora)}`), largura - MARGEM, y + 4.5, { align: 'right' });
+  doc.text(textoPdf(`Gerado em ${dataHoraPorExtenso(agora)}`), largura - MARGEM, y + 4.5, {
+    align: 'right',
+  });
   doc.text(textoPdf(`por ${autor}`), largura - MARGEM, y + 9, { align: 'right' });
   y += 15;
   doc.setDrawColor(AZUL);
@@ -212,7 +214,8 @@ export async function baixarPdf(relatorio) {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(14);
       doc.setTextColor(TEXTO);
-      const valor = typeof item.valor === 'number' ? item.valor.toLocaleString('pt-BR') : item.valor;
+      const valor =
+        typeof item.valor === 'number' ? item.valor.toLocaleString('pt-BR') : item.valor;
       doc.text(textoPdf(valor), x + 4, y + 7.5);
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
@@ -276,7 +279,8 @@ export async function baixarPdf(relatorio) {
     didParseCell: (dados) => {
       // o título de cada coluna fica alinhado com os valores dela
       if (dados.section === 'head') {
-        dados.cell.styles.halign = alinhamento(colunas[dados.column.index]) === 'direita' ? 'right' : 'left';
+        dados.cell.styles.halign =
+          alinhamento(colunas[dados.column.index]) === 'direita' ? 'right' : 'left';
       }
       if (dados.section === 'body' && corpo.length && destacada[dados.row.index]) {
         dados.cell.styles.fillColor = FUNDO_DESTAQUE;
@@ -310,7 +314,9 @@ export async function baixarExcel(relatorio) {
   const { planilhaDoRelatorio } = await import('./relatorio-excel');
   const bytes = planilhaDoRelatorio(relatorio, { autor: quemGerou() });
   baixarArquivo(
-    new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+    new Blob([bytes], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }),
     nomeDoArquivo(relatorio.arquivo, 'xlsx'),
   );
 }

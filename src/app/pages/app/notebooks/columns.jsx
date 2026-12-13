@@ -144,6 +144,13 @@ export default function NotebooksDataTable({
 const CARTAO_NOTEBOOK = {
   titulo: 'modelo',
   selo: 'status',
-  detalhes: ['id_notebook', 'processador', 'memoria_ram_gb', 'armazenamento_gb', 'video', 'sistema_operacional'],
+  detalhes: [
+    'id_notebook',
+    'processador',
+    'memoria_ram_gb',
+    'armazenamento_gb',
+    'video',
+    'sistema_operacional',
+  ],
   acoes: 'acoes',
 };

@@ -354,8 +354,18 @@ export default function EntregasSection() {
         <div className="w-full space-y-4 p-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-muted-foreground">Filtrar:</span>
-            <FiltroSelect items={FILTRO_CURSO} value={curso} onValueChange={setCurso} dica="Curso" />
-            <FiltroSelect items={FILTRO_TURMA} value={turma} onValueChange={setTurma} dica="Turma" />
+            <FiltroSelect
+              items={FILTRO_CURSO}
+              value={curso}
+              onValueChange={setCurso}
+              dica="Curso"
+            />
+            <FiltroSelect
+              items={FILTRO_TURMA}
+              value={turma}
+              onValueChange={setTurma}
+              dica="Turma"
+            />
             <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
               {!rotuloCurso && (
                 <span className="text-sm text-muted-foreground">
@@ -382,7 +392,9 @@ export default function EntregasSection() {
             </p>
           )}
           {erro && (
-            <p className="text-sm text-destructive">Não foi possível carregar as entregas: {erro}</p>
+            <p className="text-sm text-destructive">
+              Não foi possível carregar as entregas: {erro}
+            </p>
           )}
 
           <EntregasDataTable

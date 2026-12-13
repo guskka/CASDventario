@@ -77,7 +77,9 @@ export async function lerPlanilhaAlunos(arquivo) {
       };
     }
   } catch {
-    return { erro: 'Não foi possível ler o arquivo. Confira se ele não está corrompido ou protegido por senha.' };
+    return {
+      erro: 'Não foi possível ler o arquivo. Confira se ele não está corrompido ou protegido por senha.',
+    };
   }
 
   // Primeira linha com algo escrito = títulos das colunas.
@@ -102,7 +104,8 @@ export async function lerPlanilhaAlunos(arquivo) {
   const linhas = [];
   tabela.slice(indiceTitulos + 1).forEach((celulas, i) => {
     if (celulas.every(celulaVazia)) return; // linha em branco: ignora
-    const valor = (campo) => (coluna[campo] === undefined ? '' : textoDaCelula(celulas[coluna[campo]]));
+    const valor = (campo) =>
+      coluna[campo] === undefined ? '' : textoDaCelula(celulas[coluna[campo]]);
     linhas.push({
       linha: indiceTitulos + i + 2, // nº da linha como aparece no Excel (começa em 1)
       rm: valor('rm'),
@@ -136,17 +139,31 @@ function abaComoPreencher() {
     ['Coluna', 'Como preencher'],
     ['RM', 'Obrigatório. Exatamente 7 números, sem zero na frente. Ex.: 1234567'],
     ['Nome completo', 'Obrigatório, com sobrenome. Ex.: João Pedro Conceição Lima'],
-    ['Email', 'Pode deixar vazio: o sistema monta sozinho, com primeiro nome + "." + último nome + "." + RM + @alunos.cursoalbertosantosdumont.org.br, sem acento. Ex.: joao.lima.1234567@alunos.cursoalbertosantosdumont.org.br. Se preencher, precisa ser exatamente esse.'],
+    [
+      'Email',
+      'Pode deixar vazio: o sistema monta sozinho, com primeiro nome + "." + último nome + "." + RM + @alunos.cursoalbertosantosdumont.org.br, sem acento. Ex.: joao.lima.1234567@alunos.cursoalbertosantosdumont.org.br. Se preencher, precisa ser exatamente esse.',
+    ],
     ['Curso', 'Obrigatório: Extensivo ou Semi-extensivo'],
     ['Turma', 'Opcional: T1, T2, T3 ou T4 (vazio = sem turma)'],
     ['', ''],
-    ['Alunos já cadastrados', 'Se o RM já existe no sistema, a prévia mostra o que mudaria e você escolhe quem atualizar. Para esses alunos, célula vazia = não muda; para tirar a turma, escreva "Sem turma". O email muda junto com o nome. O status (ativo ou inativo) nunca muda pela planilha.'],
-    ['Dica', 'Preencha a aba "Alunos" a partir da linha 2. Se alguma linha tiver problema, nada é salvo: corrija e envie o arquivo inteiro de novo.'],
+    [
+      'Alunos já cadastrados',
+      'Se o RM já existe no sistema, a prévia mostra o que mudaria e você escolhe quem atualizar. Para esses alunos, célula vazia = não muda; para tirar a turma, escreva "Sem turma". O email muda junto com o nome. O status (ativo ou inativo) nunca muda pela planilha.',
+    ],
+    [
+      'Dica',
+      'Preencha a aba "Alunos" a partir da linha 2. Se alguma linha tiver problema, nada é salvo: corrija e envie o arquivo inteiro de novo.',
+    ],
   ];
   return {
     sheet: 'Como preencher',
     data: instrucoes.map((linha, i) =>
-      i === 0 ? linha.map(titulo) : [{ value: linha[0], fontWeight: 'bold' }, { value: linha[1], wrap: true }],
+      i === 0
+        ? linha.map(titulo)
+        : [
+            { value: linha[0], fontWeight: 'bold' },
+            { value: linha[1], wrap: true },
+          ],
     ),
     columns: [{ width: 22 }, { width: 90 }],
   };
@@ -203,9 +220,7 @@ export async function baixarPlanilhaParaCorrigir(linhas, problemas, nomeArquivo)
         celula(l.email),
         celula(l.curso),
         celula(l.turma),
-        erros
-          ? { value: textoDosErros(erros), textColor: '#B42318', wrap: true, ...estilo }
-          : null,
+        erros ? { value: textoDosErros(erros), textColor: '#B42318', wrap: true, ...estilo } : null,
         { value: l.linha, ...estilo },
       ];
     }),

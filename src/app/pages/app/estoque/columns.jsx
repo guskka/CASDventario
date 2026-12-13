@@ -42,11 +42,7 @@ const estoqueColumns = columnHelper.columns([
     header: 'Disponíveis',
     meta: { className: 'w-32' },
     cell: ({ getValue }) =>
-      getValue() > 0 ? (
-        <Badge>{getValue()}</Badge>
-      ) : (
-        <Badge variant="destructive">Esgotado</Badge>
-      ),
+      getValue() > 0 ? <Badge>{getValue()}</Badge> : <Badge variant="destructive">Esgotado</Badge>,
   }),
 
   columnHelper.accessor('remessas', {
@@ -82,5 +78,12 @@ export default function EstoqueDataTable({
 // No celular (item 40): o material no topo e as quantidades embaixo.
 const CARTAO_ESTOQUE = {
   titulo: 'nome',
-  detalhes: ['volume', 'ano_letivo_material', 'qtd_recebida', 'qtd_entregue', 'qtd_disponivel', 'remessas'],
+  detalhes: [
+    'volume',
+    'ano_letivo_material',
+    'qtd_recebida',
+    'qtd_entregue',
+    'qtd_disponivel',
+    'remessas',
+  ],
 };

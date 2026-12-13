@@ -88,9 +88,9 @@ export default function InativarNotebookDialog({ notebook }) {
         <DialogHeader>
           <DialogTitle>Inativar notebook nº {notebook.id_notebook}?</DialogTitle>
           <DialogDescription>
-            {notebook.modelo} sai de uso: some da lista e não pode mais ser emprestado, mas
-            continua guardado com todo o histórico. Para voltar a usar, ligue “Mostrar inativos” e
-            clique em Reativar.
+            {notebook.modelo} sai de uso: some da lista e não pode mais ser emprestado, mas continua
+            guardado com todo o histórico. Para voltar a usar, ligue “Mostrar inativos” e clique em
+            Reativar.
           </DialogDescription>
         </DialogHeader>
         {emprestado ? (

@@ -139,20 +139,11 @@ export default function EditAdminDialog({ user }) {
             {erro && <p className="text-sm text-destructive">{erro}</p>}
             <Field>
               <Label htmlFor="name">Nome</Label>
-              <Input
-                required
-                id="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
+              <Input required id="name" value={name} onChange={(e) => setName(e.target.value)} />
             </Field>
             <Field>
               <Label htmlFor="username">Apelido</Label>
-              <Input
-                id="username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-              />
+              <Input id="username" value={username} onChange={(e) => setUsername(e.target.value)} />
             </Field>
             <Field>
               <Label htmlFor="status">Status</Label>

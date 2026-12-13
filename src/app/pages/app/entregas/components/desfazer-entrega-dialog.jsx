@@ -49,9 +49,9 @@ export default function DesfazerEntregaDialog({ aluno, nomeMaterial, onFechar })
         <DialogHeader>
           <DialogTitle>Desfazer a entrega?</DialogTitle>
           <DialogDescription>
-            <strong className="text-foreground">{aluno?.nome_completo}</strong> volta para
-            Pendentes e 1 unidade de <strong className="text-foreground">{nomeMaterial}</strong>{' '}
-            volta para o estoque.
+            <strong className="text-foreground">{aluno?.nome_completo}</strong> volta para Pendentes
+            e 1 unidade de <strong className="text-foreground">{nomeMaterial}</strong> volta para o
+            estoque.
           </DialogDescription>
         </DialogHeader>
         {erro && <p className="text-sm text-destructive">{erro}</p>}

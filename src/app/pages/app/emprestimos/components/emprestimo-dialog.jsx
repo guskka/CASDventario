@@ -215,7 +215,9 @@ export default function EmprestimoDialog() {
                     Escolha o notebook para ver o estado das peças.
                   </p>
                 ) : estado === undefined ? (
-                  <p className="text-sm text-muted-foreground">Carregando o estado do notebook...</p>
+                  <p className="text-sm text-muted-foreground">
+                    Carregando o estado do notebook...
+                  </p>
                 ) : estado === null ? (
                   <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
                     Este notebook não tem o estado das peças registrado. Em Notebooks, edite-o e
@@ -224,14 +226,16 @@ export default function EmprestimoDialog() {
                 ) : (
                   <>
                     <p className="text-sm text-muted-foreground">
-                      Estado {origemDoEstado(estado)}. As peças não mudam aqui: se notar algum dano, não
-                      empreste e mude o notebook para Manutenção, em Notebooks. Na devolução, o
+                      Estado {origemDoEstado(estado)}. As peças não mudam aqui: se notar algum dano,
+                      não empreste e mude o notebook para Manutenção, em Notebooks. Na devolução, o
                       estado será comparado com este.
                     </p>
                     <ChecklistLeitura valores={checklistParaFormulario(estado)} />
                     {estado.observacoes && (
                       <p className="text-sm break-words">
-                        <span className="text-muted-foreground">Observações do último registro: </span>
+                        <span className="text-muted-foreground">
+                          Observações do último registro:{' '}
+                        </span>
                         {estado.observacoes}
                       </p>
                     )}
@@ -263,7 +267,10 @@ export default function EmprestimoDialog() {
             </aside>
           </div>
           <DialogFooter className="mt-4">
-            <Button type="submit" disabled={salvando || notebooks.length === 0 || (notebookId && !estado)}>
+            <Button
+              type="submit"
+              disabled={salvando || notebooks.length === 0 || (notebookId && !estado)}
+            >
               {salvando ? 'Registrando...' : 'Registrar empréstimo'}
             </Button>
             <DialogClose render={<Button variant="outline">Cancelar</Button>} />

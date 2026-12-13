@@ -95,7 +95,11 @@ export function useFotosNovas() {
   useEffect(() => () => atuais.current.forEach((f) => URL.revokeObjectURL(f.src)), []);
 
   function adicionar(blobs) {
-    const novas = blobs.map((blob) => ({ chave: `nova-${(proximaChave += 1)}`, blob, src: URL.createObjectURL(blob) }));
+    const novas = blobs.map((blob) => ({
+      chave: `nova-${(proximaChave += 1)}`,
+      blob,
+      src: URL.createObjectURL(blob),
+    }));
     setFotos((lista) => [...lista, ...novas]);
   }
 

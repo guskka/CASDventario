@@ -53,7 +53,11 @@ export default function ReativarAlunoDialog({ aluno }) {
           render={
             <DialogTrigger
               render={
-                <Button variant="ghost" size="icon" aria-label={`Reativar ${aluno.nome_completo}`} />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Reativar ${aluno.nome_completo}`}
+                />
               }
             />
           }

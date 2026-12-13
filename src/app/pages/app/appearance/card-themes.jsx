@@ -1,6 +1,6 @@
-import { MoonIcon } from "@phosphor-icons/react/dist/csr/Moon";
-import { SunIcon } from "@phosphor-icons/react/dist/csr/Sun";
-import { Separator } from "@/components/ui/separator";
+import { MoonIcon } from '@phosphor-icons/react/dist/csr/Moon';
+import { SunIcon } from '@phosphor-icons/react/dist/csr/Sun';
+import { Separator } from '@/components/ui/separator';
 
 import {
   Card,
@@ -9,34 +9,34 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+} from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 
-import { useTheme } from "@/components/theme-provider";
+import { useTheme } from '@/components/theme-provider';
 
 export default function CardThemes() {
   const { theme, setTheme } = useTheme();
 
   return (
     <div className="flex gap-8 w-full max-md:flex-col max-md:gap-4">
-      <button className="w-full" onClick={() => setTheme("light")}>
+      <button className="w-full" onClick={() => setTheme('light')}>
         <Card
-          className={`border-2 hover:border-primary transition-all ${theme === "light" ? "border-primary" : "border-transparent"}`}
+          className={`border-2 hover:border-primary transition-all ${theme === 'light' ? 'border-primary' : 'border-transparent'}`}
         >
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              {theme === "light" ? <SunIcon weight="fill" /> : <SunIcon weight="regular" />}
+              {theme === 'light' ? <SunIcon weight="fill" /> : <SunIcon weight="regular" />}
               Tema Claro
             </CardTitle>
             <CardDescription className="flex">
               Tema claro do CASDventário, possui contraste com fundo branco.
             </CardDescription>
-            {theme === "light" ? (
+            {theme === 'light' ? (
               <CardAction>
                 <Badge>Ativo</Badge>
               </CardAction>
             ) : (
-              ""
+              ''
             )}
           </CardHeader>
           <Separator />
@@ -64,24 +64,24 @@ export default function CardThemes() {
           </CardContent>
         </Card>
       </button>
-      <button className="w-full" onClick={() => setTheme("dark")}>
+      <button className="w-full" onClick={() => setTheme('dark')}>
         <Card
-          className={`border-2 hover:border-primary transition-all ${theme === "dark" ? "border-primary" : "border-transparent"}`}
+          className={`border-2 hover:border-primary transition-all ${theme === 'dark' ? 'border-primary' : 'border-transparent'}`}
         >
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              {theme === "dark" ? <MoonIcon weight="fill" /> : <MoonIcon weight="regular" />}
+              {theme === 'dark' ? <MoonIcon weight="fill" /> : <MoonIcon weight="regular" />}
               Tema Escuro
             </CardTitle>
             <CardDescription className="flex">
               Tema padrão do CASDventário, possui contraste com fundo preto.
             </CardDescription>
-            {theme === "dark" ? (
+            {theme === 'dark' ? (
               <CardAction>
                 <Badge>Ativo</Badge>
               </CardAction>
             ) : (
-              ""
+              ''
             )}
           </CardHeader>
           <Separator />

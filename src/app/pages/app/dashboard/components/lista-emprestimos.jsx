@@ -6,7 +6,14 @@ import { formatarDataSemHora, textoPrazo } from '@/lib/datas';
 
 // Lista curta de empréstimos no Dashboard (atrasados ou que vencem em breve).
 // destaque = true pinta o prazo com a cor de alerta (sempre junto do texto).
-export default function ListaEmprestimos({ titulo, descricao, icone: Icone, emprestimos, vazio, destaque }) {
+export default function ListaEmprestimos({
+  titulo,
+  descricao,
+  icone: Icone,
+  emprestimos,
+  vazio,
+  destaque,
+}) {
   return (
     <Card>
       <CardHeader>
@@ -24,7 +31,10 @@ export default function ListaEmprestimos({ titulo, descricao, icone: Icone, empr
           <DicaTextoCortado>
             <ul className="divide-y">
               {emprestimos.slice(0, 6).map((e) => (
-                <li key={e.id_emprestimo_notebook} className="flex items-center justify-between gap-4 py-2">
+                <li
+                  key={e.id_emprestimo_notebook}
+                  className="flex items-center justify-between gap-4 py-2"
+                >
                   <div className="min-w-0">
                     <p className="truncate font-medium">{e.aluno}</p>
                     <p className="truncate text-xs text-muted-foreground">

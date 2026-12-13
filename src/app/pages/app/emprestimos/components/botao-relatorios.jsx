@@ -32,7 +32,10 @@ export default function BotaoRelatorios() {
         description: `Relatório "${relatorio.titulo}" baixado em ${formato === 'pdf' ? 'PDF' : 'Excel'}.`,
       });
     } catch (err) {
-      toast.add({ type: 'error', description: `Não foi possível gerar o relatório: ${err.message}` });
+      toast.add({
+        type: 'error',
+        description: `Não foi possível gerar o relatório: ${err.message}`,
+      });
     } finally {
       setGerando(false);
     }

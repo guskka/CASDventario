@@ -48,8 +48,12 @@ export default function CampoBuscaSugestoes({
       const ultima = sugestoes.length - 1;
       setAtiva((atual) =>
         event.key === 'ArrowDown'
-          ? atual >= ultima ? 0 : atual + 1
-          : atual <= 0 ? ultima : atual - 1,
+          ? atual >= ultima
+            ? 0
+            : atual + 1
+          : atual <= 0
+            ? ultima
+            : atual - 1,
       );
     } else if (event.key === 'Enter' && mostrarLista) {
       event.preventDefault();

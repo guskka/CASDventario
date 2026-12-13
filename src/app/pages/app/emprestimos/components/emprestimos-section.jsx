@@ -112,7 +112,11 @@ export default function EmprestimosSection() {
         label: 'Devolver até',
         dia: (e) => diaDeData(e.previsao_devolucao),
       },
-      { value: 'data_devolucao', label: 'Devolvido em', dia: (e) => diaDeDataHora(e.data_devolucao) },
+      {
+        value: 'data_devolucao',
+        label: 'Devolvido em',
+        dia: (e) => diaDeDataHora(e.data_devolucao),
+      },
     ],
     ordens: ORDER_BY,
     ordemInicial: sorted[0],

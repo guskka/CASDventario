@@ -26,7 +26,10 @@ export default function EstoquePage() {
                     tipos.
                   </p>
                 </div>
-                <Link to="/remessas" className={buttonVariants({ variant: 'secondary', size: 'lg' })}>
+                <Link
+                  to="/remessas"
+                  className={buttonVariants({ variant: 'secondary', size: 'lg' })}
+                >
                   Ver remessas
                 </Link>
               </div>

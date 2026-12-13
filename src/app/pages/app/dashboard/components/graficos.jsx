@@ -70,7 +70,11 @@ function Legenda({ itens }) {
     <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
       {itens.map((item) => (
         <li key={item.nome} className="flex items-center gap-2">
-          <span className="size-3 shrink-0 rounded-[3px]" style={{ background: item.cor }} aria-hidden="true" />
+          <span
+            className="size-3 shrink-0 rounded-[3px]"
+            style={{ background: item.cor }}
+            aria-hidden="true"
+          />
           <span className="text-muted-foreground">{item.nome}</span>
           <span className="font-medium text-foreground">{item.texto}</span>
         </li>
@@ -136,7 +140,10 @@ function TabelaSimples({ colunas, linhas, rodape }) {
         {linhas.map((linha) => (
           <TableRow key={linha[0]}>
             {linha.map((valor, i) => (
-              <TableCell key={i} className={i > 0 ? 'text-right tabular-nums' : 'whitespace-normal'}>
+              <TableCell
+                key={i}
+                className={i > 0 ? 'text-right tabular-nums' : 'whitespace-normal'}
+              >
                 {valor}
               </TableCell>
             ))}
@@ -147,7 +154,10 @@ function TabelaSimples({ colunas, linhas, rodape }) {
         <TableFooter>
           <TableRow>
             {rodape.map((valor, i) => (
-              <TableCell key={i} className={i > 0 ? 'text-right tabular-nums font-medium' : 'font-medium'}>
+              <TableCell
+                key={i}
+                className={i > 0 ? 'text-right tabular-nums font-medium' : 'font-medium'}
+              >
                 {valor}
               </TableCell>
             ))}
@@ -222,7 +232,12 @@ export function MedidorKits({ kits, alunosAtivos }) {
           ]}
         />
         <div ref={area} className="relative mx-auto w-full max-w-64">
-          <svg viewBox="0 0 220 190" className="w-full" role="img" aria-label={`${percentual}% das entregas de ${ano} feitas`}>
+          <svg
+            viewBox="0 0 220 190"
+            className="w-full"
+            role="img"
+            aria-label={`${percentual}% das entregas de ${ano} feitas`}
+          >
             {pendentes > 0 && (
               <path
                 d={arco(cx, cy, raio, INICIO, INICIO + VARREDURA)}
@@ -327,7 +342,12 @@ export function PizzaNotebooks({ notebooks }) {
           }))}
         />
         <div ref={area} className="relative mx-auto w-full max-w-56">
-          <svg viewBox="0 0 200 200" className="w-full" role="img" aria-label={`${total} notebooks em uso`}>
+          <svg
+            viewBox="0 0 200 200"
+            className="w-full"
+            role="img"
+            aria-label={`${total} notebooks em uso`}
+          >
             {fatias.map((f) => {
               const props = {
                 fill: f.cor,
@@ -407,7 +427,10 @@ export function BarrasPorMes({ porMes }) {
               <div
                 className="relative mr-10 h-6 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 {...alvo(
-                  { valor: plural(m.quantidade, 'empréstimo', 'empréstimos'), nome: `${m.nome} de ${ano}` },
+                  {
+                    valor: plural(m.quantidade, 'empréstimo', 'empréstimos'),
+                    nome: `${m.nome} de ${ano}`,
+                  },
                   `${m.nome}: ${m.quantidade} empréstimos`,
                 )}
               >

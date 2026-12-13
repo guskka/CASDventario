@@ -8,7 +8,10 @@ import { ORIGENS, rotuloOrigem } from '@/lib/remessas-textos';
 export const situacaoDoTipo = (material) => (material.ativo ? 'Ativo' : 'Inativo');
 
 // inativosEscondidos: inativos que passariam pelos filtros, mas estão escondidos
-export function relatorioTiposMaterial(materiais, { filtros, ordem, mostrarInativos, inativosEscondidos = 0 }) {
+export function relatorioTiposMaterial(
+  materiais,
+  { filtros, ordem, mostrarInativos, inativosEscondidos = 0 },
+) {
   return {
     titulo: 'Tipos de material',
     descricao: descricaoDaExportacao('Estoque (aba Tipos de material)', ordem),

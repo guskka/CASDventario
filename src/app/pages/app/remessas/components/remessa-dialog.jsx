@@ -27,12 +27,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import CampoSelect from '@/components/campo-select';
-import {
-  atualizarRemessa,
-  cadastrarMaterial,
-  cadastrarRemessa,
-  listarMateriais,
-} from '@/lib/api';
+import { atualizarRemessa, cadastrarMaterial, cadastrarRemessa, listarMateriais } from '@/lib/api';
 import { avisar, REMESSAS_ALTERADAS } from '@/lib/eventos';
 import { ORIGENS, SEM_VOLUME, VOLUMES } from '@/lib/remessas-textos';
 import { hojeCampoData, paraCampoData } from '@/lib/datas';
@@ -426,7 +421,12 @@ export default function RemessaDialog({ remessa }) {
                     }
                   }}
                 />
-                <Button type="button" variant="secondary" onClick={adicionarTipo} disabled={!origem}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={adicionarTipo}
+                  disabled={!origem}
+                >
                   Cadastrar tipo
                 </Button>
               </div>

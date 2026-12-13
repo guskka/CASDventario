@@ -143,7 +143,10 @@ export default function NotebookDialog({ notebook }) {
     try {
       const atualizado = await adicionarFotosNotebook(notebook.id_notebook, blobs);
       setFotosSalvas(paraPainel(atualizado.cadastro?.fotos));
-      toast.add({ type: 'success', description: blobs.length === 1 ? 'Foto adicionada.' : 'Fotos adicionadas.' });
+      toast.add({
+        type: 'success',
+        description: blobs.length === 1 ? 'Foto adicionada.' : 'Fotos adicionadas.',
+      });
       avisar(NOTEBOOKS_ALTERADOS);
     } finally {
       setEnviandoFoto(false);
@@ -225,7 +228,9 @@ export default function NotebookDialog({ notebook }) {
       }
       toast.add({
         type: 'success',
-        description: editando ? 'Notebook editado com sucesso.' : 'Notebook cadastrado com sucesso.',
+        description: editando
+          ? 'Notebook editado com sucesso.'
+          : 'Notebook cadastrado com sucesso.',
       });
       avisar(NOTEBOOKS_ALTERADOS);
       setAberta(false);
@@ -266,7 +271,13 @@ export default function NotebookDialog({ notebook }) {
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
             <div className="min-w-0 space-y-6">
               <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <CampoTexto id="nb-modelo" label="Modelo" valor={modelo} onChange={setModelo} maxLength={150} />
+                <CampoTexto
+                  id="nb-modelo"
+                  label="Modelo"
+                  valor={modelo}
+                  onChange={setModelo}
+                  maxLength={150}
+                />
                 <CampoTexto
                   id="nb-processador"
                   label="Processador"
@@ -353,7 +364,9 @@ export default function NotebookDialog({ notebook }) {
                     <ChecklistCampos
                       prefixo="cadastro"
                       valores={checklist}
-                      onChange={(chave, valor) => setChecklist((atual) => ({ ...atual, [chave]: valor }))}
+                      onChange={(chave, valor) =>
+                        setChecklist((atual) => ({ ...atual, [chave]: valor }))
+                      }
                       observacoes={observacoes}
                       onObservacoes={setObservacoes}
                     />
@@ -380,18 +393,22 @@ export default function NotebookDialog({ notebook }) {
                     Estado das peças depois do conserto
                   </h4>
                   {estadoAntes === undefined ? (
-                    <p className="text-sm text-muted-foreground">Carregando o estado das peças...</p>
+                    <p className="text-sm text-muted-foreground">
+                      Carregando o estado das peças...
+                    </p>
                   ) : (
                     <>
                       <p className="text-sm text-muted-foreground">
-                        O notebook está saindo da manutenção. Marque como cada peça ficou: este passa
-                        a ser o estado atual, que aparece no próximo empréstimo.
+                        O notebook está saindo da manutenção. Marque como cada peça ficou: este
+                        passa a ser o estado atual, que aparece no próximo empréstimo.
                         {estadoAntes && ` Começa igual ao estado ${origemDoEstado(estadoAntes)}.`}
                       </p>
                       <ChecklistCampos
                         prefixo="conserto"
                         valores={conserto}
-                        onChange={(chave, valor) => setConserto((atual) => ({ ...atual, [chave]: valor }))}
+                        onChange={(chave, valor) =>
+                          setConserto((atual) => ({ ...atual, [chave]: valor }))
+                        }
                         observacoes={observacoesConserto}
                         onObservacoes={setObservacoesConserto}
                         referencia={estadoAntes ? checklistParaFormulario(estadoAntes) : undefined}
@@ -399,8 +416,8 @@ export default function NotebookDialog({ notebook }) {
                       />
                       {aindaComDano.length > 0 && (
                         <p className="rounded-md bg-yellow-500/15 px-2.5 py-1.5 text-sm text-yellow-700 dark:text-yellow-400">
-                          Ainda há peças danificadas ({aindaComDano.join(', ')}). Se o notebook ainda
-                          não pode ser emprestado, deixe-o em Manutenção.
+                          Ainda há peças danificadas ({aindaComDano.join(', ')}). Se o notebook
+                          ainda não pode ser emprestado, deixe-o em Manutenção.
                         </p>
                       )}
                     </>

@@ -160,7 +160,9 @@ export default function AlunosSection() {
       dica: 'nome, RM ou email',
       sugestoes: (a) => [{ texto: a.nome_completo, detalhe: `RM ${a.rm_aluno}` }],
     },
-    periodo: [{ value: 'criado_em', label: 'Cadastrado em', dia: (a) => diaDeDataHora(a.criado_em) }],
+    periodo: [
+      { value: 'criado_em', label: 'Cadastrado em', dia: (a) => diaDeDataHora(a.criado_em) },
+    ],
     ordens: ORDER_BY,
     ordemInicial: sorted[0],
     montar: async (linhas, opcoes) =>

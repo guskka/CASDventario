@@ -1,15 +1,15 @@
 // Entregas de kits.
 
-import { request } from "./cliente";
+import { request } from './cliente';
 
 // Mais recentes primeiro, com aluno, material e quem registrou.
 export function listarEntregas() {
-  return request("/entregas-kit");
+  return request('/entregas-kit');
 }
 
 // Desfaz uma entrega: a quantidade volta para o estoque.
 export function desfazerEntrega(id) {
-  return request(`/entregas-kit/${id}`, { method: "DELETE" });
+  return request(`/entregas-kit/${id}`, { method: 'DELETE' });
 }
 
 // "Material" = um item de resumoEstoque(): { id_material, volume_material, ano_letivo_material }.
@@ -19,7 +19,7 @@ function parametrosMaterial(material) {
     ano: material.ano_letivo_material,
   });
   if (material.volume_material) {
-    params.set("volume", material.volume_material);
+    params.set('volume', material.volume_material);
   }
   return params.toString();
 }
@@ -32,8 +32,8 @@ export function situacaoEntregas(material) {
 // Entrega 1 unidade do material a cada aluno (um só, ou vários do mesmo curso).
 // Ou entrega para todos, ou para ninguém. A resposta traz "entregas" com os ids.
 export function entregarMaterial(material, alunosRm) {
-  return request("/entregas-kit/lote", {
-    method: "POST",
+  return request('/entregas-kit/lote', {
+    method: 'POST',
     body: JSON.stringify({
       materialId: material.id_material,
       volume: material.volume_material ?? null,
@@ -45,8 +45,8 @@ export function entregarMaterial(material, alunosRm) {
 
 // Desfaz várias entregas de uma vez (o "Desfazer" depois de marcar vários).
 export function desfazerEntregas(ids) {
-  return request("/entregas-kit/desfazer", {
-    method: "POST",
+  return request('/entregas-kit/desfazer', {
+    method: 'POST',
     body: JSON.stringify({ ids }),
   });
 }

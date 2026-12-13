@@ -117,7 +117,10 @@ class Estilos {
   constructor(fonte) {
     this.fonte = fonte;
     this.fontes = [];
-    this.fundos = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'];
+    this.fundos = [
+      '<fill><patternFill patternType="none"/></fill>',
+      '<fill><patternFill patternType="gray125"/></fill>',
+    ];
     this.bordas = ['<border><left/><right/><top/><bottom/><diagonal/></border>'];
     this.formatos = [];
     this.xfs = [];
@@ -154,7 +157,9 @@ class Estilos {
   bordaXml(e) {
     if (!e.borda) return 0;
     const lado = (nome, b) =>
-      b ? `<${nome} style="${b.tipo ?? 'thin'}"><color rgb="${cor(b.cor)}"/></${nome}>` : `<${nome}/>`;
+      b
+        ? `<${nome} style="${b.tipo ?? 'thin'}"><color rgb="${cor(b.cor)}"/></${nome}>`
+        : `<${nome}/>`;
     const { esquerda, direita, cima, baixo } = e.borda;
     return this.registrar(
       this.bordas,
@@ -185,7 +190,9 @@ class Estilos {
       `<xf numFmtId="${formato}" fontId="${fonte}" fillId="${fundo}" borderId="${borda}" xfId="0"` +
       `${formato ? ' applyNumberFormat="1"' : ''}${fonte ? ' applyFont="1"' : ''}` +
       `${fundo ? ' applyFill="1"' : ''}${borda ? ' applyBorder="1"' : ''}` +
-      (alinhamento.length ? ` applyAlignment="1"><alignment ${alinhamento.join(' ')}/></xf>` : '/>');
+      (alinhamento.length
+        ? ` applyAlignment="1"><alignment ${alinhamento.join(' ')}/></xf>`
+        : '/>');
     const i = this.registrar(this.xfs, xml);
     this.indices.set(chave, i);
     return i;
@@ -263,7 +270,8 @@ function blocoDeTexto(propriedades, fonte) {
   );
 }
 
-const preenchimento = (hex) => `<c:spPr><a:solidFill><a:srgbClr val="${corSemAlfa(hex)}"/></a:solidFill></c:spPr>`;
+const preenchimento = (hex) =>
+  `<c:spPr><a:solidFill><a:srgbClr val="${corSemAlfa(hex)}"/></a:solidFill></c:spPr>`;
 
 // grafico = {
 //   titulo, serie: 'Empréstimos',
@@ -392,7 +400,8 @@ class Aba {
   xmlDaCelula(linha, coluna, { valor, estilo }) {
     const ref = celula(linha, coluna);
     const s = estilo ? ` s="${this.livro.estilos.indice(estilo)}"` : '';
-    if (valor === null || valor === undefined || valor === '') return s ? `<c r="${ref}"${s}/>` : '';
+    if (valor === null || valor === undefined || valor === '')
+      return s ? `<c r="${ref}"${s}/>` : '';
     if (typeof valor === 'object' && 'formula' in valor) {
       const { formula, resultado } = valor;
       const f = `<f>${esc(formula)}</f>`;
@@ -401,7 +410,9 @@ class Aba {
     }
     if (valor instanceof Date) return `<c r="${ref}"${s}><v>${serialDaData(valor)}</v></c>`;
     if (typeof valor === 'number') {
-      return Number.isFinite(valor) ? `<c r="${ref}"${s}><v>${valor}</v></c>` : `<c r="${ref}"${s}/>`;
+      return Number.isFinite(valor)
+        ? `<c r="${ref}"${s}><v>${valor}</v></c>`
+        : `<c r="${ref}"${s}/>`;
     }
     if (typeof valor === 'boolean') return `<c r="${ref}"${s} t="b"><v>${valor ? 1 : 0}</v></c>`;
     const texto = String(valor).replace(PROIBIDOS_NO_XML, '');
@@ -414,7 +425,8 @@ class Aba {
     const linhas = [...this.celulas.keys(), ...this.alturas.keys()];
     const ultimaLinha = Math.max(1, ...linhas);
     let ultimaColuna = 1;
-    for (const colunas of this.celulas.values()) ultimaColuna = Math.max(ultimaColuna, ...colunas.keys());
+    for (const colunas of this.celulas.values())
+      ultimaColuna = Math.max(ultimaColuna, ...colunas.keys());
 
     const sheetPr =
       this.corDaAba || this.impressao
@@ -530,7 +542,8 @@ export class Livro {
     const partes = {
       novaTabela: (t) => {
         let nome = nomeDeTabelaValido(t.nome);
-        for (let n = 2; nomesDeTabela.has(nome.toLowerCase()); n += 1) nome = `${nomeDeTabelaValido(t.nome)}${n}`;
+        for (let n = 2; nomesDeTabela.has(nome.toLowerCase()); n += 1)
+          nome = `${nomeDeTabelaValido(t.nome)}${n}`;
         nomesDeTabela.add(nome.toLowerCase());
         tabelas.push({ ...t, nomeValido: nome });
         return tabelas.length;
@@ -567,7 +580,10 @@ export class Livro {
       const ancoras = lista.map(({ de, ate, grafico }) => {
         graficos.push(grafico);
         const n = graficos.length;
-        arquivos[`xl/charts/chart${n}.xml`] = graficoXml({ ...corpoDosGraficos, ...grafico }, this.fonte.nome);
+        arquivos[`xl/charts/chart${n}.xml`] = graficoXml(
+          { ...corpoDosGraficos, ...grafico },
+          this.fonte.nome,
+        );
         tipos.push([`/xl/charts/chart${n}.xml`, `${OFFICE}.drawingml.chart+xml`]);
         const ponto = (p) =>
           `<xdr:col>${p.coluna - 1}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${p.linha - 1}</xdr:row><xdr:rowOff>0</xdr:rowOff>`;
@@ -609,7 +625,11 @@ export class Livro {
       // recalcula as fórmulas ao abrir (os resultados gravados valem até lá)
       '<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
     arquivos['xl/_rels/workbook.xml.rels'] = relacoes([
-      ...this.abas.map((_, i) => ({ id: `rId${i + 1}`, tipo: `${REL}/worksheet`, alvo: `worksheets/sheet${i + 1}.xml` })),
+      ...this.abas.map((_, i) => ({
+        id: `rId${i + 1}`,
+        tipo: `${REL}/worksheet`,
+        alvo: `worksheets/sheet${i + 1}.xml`,
+      })),
       { id: `rId${this.abas.length + 1}`, tipo: `${REL}/styles`, alvo: 'styles.xml' },
       { id: `rId${this.abas.length + 2}`, tipo: `${REL}/sharedStrings`, alvo: 'sharedStrings.xml' },
     ]);
@@ -629,7 +649,11 @@ export class Livro {
       '<Application>CASDventário</Application></Properties>';
     arquivos['_rels/.rels'] = relacoes([
       { id: 'rId1', tipo: `${REL}/officeDocument`, alvo: 'xl/workbook.xml' },
-      { id: 'rId2', tipo: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties', alvo: 'docProps/core.xml' },
+      {
+        id: 'rId2',
+        tipo: 'http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties',
+        alvo: 'docProps/core.xml',
+      },
       { id: 'rId3', tipo: `${REL}/extended-properties`, alvo: 'docProps/app.xml' },
     ]);
 
@@ -654,9 +678,7 @@ export class Livro {
 }
 
 function relacoes(lista) {
-  return (
-    `${CABECALHO_XML}<Relationships xmlns="${NS.rels}">${lista
-      .map((r) => `<Relationship Id="${r.id}" Type="${r.tipo}" Target="${r.alvo}"/>`)
-      .join('')}</Relationships>`
-  );
+  return `${CABECALHO_XML}<Relationships xmlns="${NS.rels}">${lista
+    .map((r) => `<Relationship Id="${r.id}" Type="${r.tipo}" Target="${r.alvo}"/>`)
+    .join('')}</Relationships>`;
 }

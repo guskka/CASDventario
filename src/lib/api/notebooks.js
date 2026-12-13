@@ -1,9 +1,9 @@
 // Notebooks.
 
-import { formularioComFotos, request } from "./cliente";
+import { formularioComFotos, request } from './cliente';
 
 export function listarNotebooks(status) {
-  const query = status ? `?status=${encodeURIComponent(status)}` : "";
+  const query = status ? `?status=${encodeURIComponent(status)}` : '';
   return request(`/notebooks${query}`);
 }
 
@@ -19,8 +19,8 @@ export function estadoAtualNotebook(id) {
 
 // dados inclui checklist (estado das peças ao chegar); fotos = de 1 a 8 Blobs.
 export function cadastrarNotebook(dados, fotos) {
-  return request("/notebooks", {
-    method: "POST",
+  return request('/notebooks', {
+    method: 'POST',
     body: formularioComFotos(dados, fotos),
   });
 }
@@ -29,19 +29,19 @@ export function cadastrarNotebook(dados, fotos) {
 // estado do cadastro, mande também o checklist. Devolve o notebook atualizado.
 export function adicionarFotosNotebook(id, fotos, checklist) {
   return request(`/notebooks/${id}/fotos`, {
-    method: "PATCH",
+    method: 'PATCH',
     body: formularioComFotos(checklist ? { checklist } : {}, fotos),
   });
 }
 
 // Remove uma foto do cadastro (fica sempre pelo menos 1). Devolve o notebook.
 export function removerFotoNotebook(id, idFoto) {
-  return request(`/notebooks/${id}/fotos/${idFoto}`, { method: "DELETE" });
+  return request(`/notebooks/${id}/fotos/${idFoto}`, { method: 'DELETE' });
 }
 
 export function atualizarNotebook(id, dados) {
   return request(`/notebooks/${id}`, {
-    method: "PUT",
+    method: 'PUT',
     body: JSON.stringify(dados),
   });
 }
@@ -52,18 +52,18 @@ export function conferirExclusaoNotebook(id) {
 }
 
 export function deletarNotebook(id) {
-  return request(`/notebooks/${id}`, { method: "DELETE" });
+  return request(`/notebooks/${id}`, { method: 'DELETE' });
 }
 
 // Tira o notebook de uso. motivo: QUEBRADO | PERDIDO_ROUBADO | DOADO_DEVOLVIDO | OUTRO
 export function inativarNotebook(id, { motivo, observacao }) {
   return request(`/notebooks/${id}/inativar`, {
-    method: "PATCH",
+    method: 'PATCH',
     body: JSON.stringify({ motivo, observacao }),
   });
 }
 
 // Notebook inativo volta a ficar Disponível.
 export function reativarNotebook(id) {
-  return request(`/notebooks/${id}/reativar`, { method: "PATCH" });
+  return request(`/notebooks/${id}/reativar`, { method: 'PATCH' });
 }

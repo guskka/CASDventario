@@ -45,11 +45,7 @@ function criarColunas({ salvando, esgotado, aoMarcar, aoDesmarcar }) {
       header: 'Situação',
       meta: { className: 'w-32' },
       cell: ({ row }) =>
-        row.original.entrega ? (
-          <Badge>Recebido</Badge>
-        ) : (
-          <Badge variant="outline">Pendente</Badge>
-        ),
+        row.original.entrega ? <Badge>Recebido</Badge> : <Badge variant="outline">Pendente</Badge>,
     }),
 
     columnHelper.accessor('rm_aluno', {

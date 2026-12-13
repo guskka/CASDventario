@@ -75,7 +75,13 @@ export function relatorioListaNotebooks(
       },
       { titulo: 'Modelo', valor: (nb) => nb.modelo, largura: 30 },
       { titulo: 'Processador', valor: (nb) => nb.processador, largura: 28 },
-      { titulo: 'RAM (GB)', valor: (nb) => nb.memoria_ram_gb, tipo: 'numero', largura: 10, pdf: 18 },
+      {
+        titulo: 'RAM (GB)',
+        valor: (nb) => nb.memoria_ram_gb,
+        tipo: 'numero',
+        largura: 10,
+        pdf: 18,
+      },
       {
         titulo: 'Armazenamento (GB)',
         valor: (nb) => nb.armazenamento_gb,

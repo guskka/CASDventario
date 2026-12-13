@@ -42,11 +42,7 @@ export default function SignIn() {
     <div className="h-screen flex flex-col font-geist">
       <div className="flex flex-1">
         <aside className="flex items-center justify-center w-1/2 bg-primary max-md:hidden">
-          <img
-            className="w-72 select-none"
-            src={LogoWhite}
-            alt="Logo CASDventário"
-          />
+          <img className="w-72 select-none" src={LogoWhite} alt="Logo CASDventário" />
         </aside>
         <main className="flex flex-1 items-center justify-center">
           <form
@@ -67,9 +63,7 @@ export default function SignIn() {
               <h2 className="text-center text-3xl font-bold">Entrar</h2>
             </div>
 
-            {erro && (
-              <p className="text-center text-sm text-destructive">{erro}</p>
-            )}
+            {erro && <p className="text-center text-sm text-destructive">{erro}</p>}
 
             <InputFloatingLabel
               text={'Email'}
@@ -88,12 +82,7 @@ export default function SignIn() {
             <p className="font-semibold text-primary underline active:text-foreground">
               <Link to={'/forgotpassword'}>Esqueceu a senha?</Link>
             </p>
-            <Button
-              type="submit"
-              variant="default"
-              className="py-5"
-              disabled={carregando}
-            >
+            <Button type="submit" variant="default" className="py-5" disabled={carregando}>
               {carregando ? 'Entrando...' : 'Entrar'}
             </Button>
             <p className="text-center text-sm text-muted-foreground">

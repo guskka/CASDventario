@@ -117,7 +117,12 @@ export default function TiposMaterialSection() {
       <div className="p-4 w-full space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm text-muted-foreground">Filtrar:</span>
-          <FiltroSelect items={FILTRO_ORIGEM} value={origem} onValueChange={setOrigem} dica="Origem" />
+          <FiltroSelect
+            items={FILTRO_ORIGEM}
+            value={origem}
+            onValueChange={setOrigem}
+            dica="Origem"
+          />
           <BotaoMostrarInativos
             mostrando={mostrarInativos}
             quantidade={quantidadeInativos}

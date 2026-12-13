@@ -28,7 +28,9 @@ export function relatorioEstoque(grupos, { filtros, ordem }) {
         alerta: true,
       },
     ],
-    graficos: [{ titulo: 'Itens disponíveis por material', categorias: 'nome', valores: 'disponiveis' }],
+    graficos: [
+      { titulo: 'Itens disponíveis por material', categorias: 'nome', valores: 'disponiveis' },
+    ],
     destaque: {
       linha: (g) => g.qtd_disponivel === 0,
       legenda: 'Linhas em vermelho: materiais esgotados.',
@@ -97,7 +99,13 @@ export function relatorioEstoque(grupos, { filtros, ordem }) {
         pdf: 28,
       },
       // o nome inteiro (ex.: "Kit Poliedro Vol. 1 (2026)"), para o gráfico e para filtrar
-      { chave: 'nome', titulo: 'Material, volume e ano', valor: (g) => g.nome, largura: 30, pdf: false },
+      {
+        chave: 'nome',
+        titulo: 'Material, volume e ano',
+        valor: (g) => g.nome,
+        largura: 30,
+        pdf: false,
+      },
     ],
   };
 }

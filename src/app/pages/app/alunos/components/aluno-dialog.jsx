@@ -120,7 +120,9 @@ export default function AlunoDialog({ aluno }) {
     <Dialog open={aberta} onOpenChange={abrirOuFechar}>
       {editando ? (
         <DialogTrigger
-          render={<Button variant="ghost" size="icon" aria-label={`Editar ${aluno.nome_completo}`} />}
+          render={
+            <Button variant="ghost" size="icon" aria-label={`Editar ${aluno.nome_completo}`} />
+          }
         >
           <PencilSimpleIcon />
         </DialogTrigger>

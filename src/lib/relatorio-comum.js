@@ -97,7 +97,8 @@ export function somar(relatorio, chave, condicoes = []) {
   const coluna = colunaPorChave(relatorio, chave);
   const colunas = condicoes.map((c) => colunaPorChave(relatorio, c.coluna));
   return relatorio.linhas.reduce((total, linha) => {
-    if (!condicoes.every((c, i) => mesmoValor(valorDaColuna(colunas[i], linha), c.igual))) return total;
+    if (!condicoes.every((c, i) => mesmoValor(valorDaColuna(colunas[i], linha), c.igual)))
+      return total;
     const valor = valorDaColuna(coluna, linha);
     return typeof valor === 'number' && Number.isFinite(valor) ? total + valor : total;
   }, 0);

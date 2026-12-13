@@ -110,7 +110,9 @@ export default function TipoMaterialDialog({ material }) {
       )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{editando ? 'Editar tipo de material' : 'Novo tipo de material'}</DialogTitle>
+          <DialogTitle>
+            {editando ? 'Editar tipo de material' : 'Novo tipo de material'}
+          </DialogTitle>
           <DialogDescription>
             {editando
               ? 'O nome novo aparece no Estoque, nas Entregas, nas remessas e nos relatórios. Os Logs antigos continuam com o nome de antes.'

@@ -61,7 +61,8 @@ export default function NotebooksSection() {
     () =>
       notebooks.filter(
         (nb) =>
-          (mostrarInativos || nb.status !== 'INATIVO') && (status === TODOS || nb.status === status),
+          (mostrarInativos || nb.status !== 'INATIVO') &&
+          (status === TODOS || nb.status === status),
       ),
     [notebooks, status, mostrarInativos],
   );

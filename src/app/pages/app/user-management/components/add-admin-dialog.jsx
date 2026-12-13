@@ -90,27 +90,20 @@ export default function AddAdminDialog() {
         <DialogHeader>
           <DialogTitle>Adicionar Administrador</DialogTitle>
           <DialogDescription>
-            Preencha os campos para cadastro de um novo administrador. Ele receberá um
-            email com um link para criar a própria senha.
+            Preencha os campos para cadastro de um novo administrador. Ele receberá um email com um
+            link para criar a própria senha.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit}>
           <FieldGroup>
-            {erro && (
-              <p className="text-sm text-destructive">{erro}</p>
-            )}
-              <Field>
-                <Label htmlFor="name">
-                  Nome
-                  <span className="text-destructive">*</span>
-                </Label>
-                <Input
-                  required
-                  id="name"
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
-                />
-              </Field>
+            {erro && <p className="text-sm text-destructive">{erro}</p>}
+            <Field>
+              <Label htmlFor="name">
+                Nome
+                <span className="text-destructive">*</span>
+              </Label>
+              <Input required id="name" value={nome} onChange={(e) => setNome(e.target.value)} />
+            </Field>
             <Field>
               <Label htmlFor="email">
                 Email
@@ -129,13 +122,7 @@ export default function AddAdminDialog() {
                 Cargo
                 <span className="text-destructive">*</span>
               </Label>
-              <Select
-                required
-                id="role"
-                items={ADM_ROLES}
-                value={cargo}
-                onValueChange={setCargo}
-              >
+              <Select required id="role" items={ADM_ROLES} value={cargo} onValueChange={setCargo}>
                 <SelectTrigger>
                   <SelectValue placeholder="Selecione um cargo" />
                 </SelectTrigger>

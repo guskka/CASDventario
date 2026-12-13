@@ -55,15 +55,13 @@ const columns = columnHelper.columns([
 
     cell: ({ row }) => {
       const variantMap = {
-        ATIVO: "default",
-        PENDENTE: "outline",
-        INATIVO: "muted" // etiqueta cinza
-      }
+        ATIVO: 'default',
+        PENDENTE: 'outline',
+        INATIVO: 'muted', // etiqueta cinza
+      };
 
-      return (
-        <Badge variant={variantMap[row.original.status]}>{row.original.status}</Badge>
-      )
-    }
+      return <Badge variant={variantMap[row.original.status]}>{row.original.status}</Badge>;
+    },
   }),
 
   columnHelper.accessor('role', {

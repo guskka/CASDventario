@@ -58,7 +58,10 @@ export default function DefinirSenha() {
           <img className="w-72 select-none" src={LogoWhite} alt="Logo CASDventário" />
         </aside>
         <main className="flex flex-1 items-center justify-center">
-          <form onSubmit={handleSubmit} className="flex flex-col w-full px-32 space-y-6 max-md:px-6">
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-col w-full px-32 space-y-6 max-md:px-6"
+          >
             <div className="flex flex-col space-y-3 items-center">
               <img
                 className="w-42 select-none dark:hidden"

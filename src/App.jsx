@@ -1,7 +1,7 @@
-import { ThemeProvider } from "./components/theme-provider";
-import { AppRoutes } from "./app/routes";
-import { TooltipProvider } from "./components/ui/tooltip";
-import { Toaster } from "./components/ui/toast";
+import { ThemeProvider } from './components/theme-provider';
+import { AppRoutes } from './app/routes';
+import { TooltipProvider } from './components/ui/tooltip';
+import { Toaster } from './components/ui/toast';
 
 export default function App() {
   return (

@@ -65,7 +65,11 @@ export function ChecklistLeitura({ valores }) {
       {PARTES_CHECKLIST.map((parte) => (
         <div key={parte.chave} className="min-w-0">
           <dt className="text-xs text-muted-foreground">{parte.label}</dt>
-          <dd className={temProblema(valores[parte.chave]) ? 'font-medium text-destructive' : undefined}>
+          <dd
+            className={
+              temProblema(valores[parte.chave]) ? 'font-medium text-destructive' : undefined
+            }
+          >
             {rotuloEstado(valores[parte.chave])}
           </dd>
         </div>

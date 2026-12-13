@@ -51,9 +51,7 @@ const logsColumns = columnHelper.columns([
   columnHelper.display({
     id: 'ver',
     meta: { className: 'w-12' },
-    cell: () => (
-      <EyeIcon className="text-muted-foreground" aria-label="Ver detalhes" />
-    ),
+    cell: () => <EyeIcon className="text-muted-foreground" aria-label="Ver detalhes" />,
   }),
 ]);
 

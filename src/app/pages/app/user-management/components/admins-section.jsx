@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from 'react';
 
-import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGlass';
 
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import {
   Select,
   SelectContent,
@@ -11,13 +11,13 @@ import {
   SelectValue,
   SelectItem,
   SelectGroup,
-} from "@/components/ui/select";
+} from '@/components/ui/select';
 
-import BotaoDirecaoOrdem from "@/components/botao-direcao-ordem";
-import BotaoMostrarInativos from "@/components/botao-mostrar-inativos";
-import UsersDataTable from "../columns";
-import { listarUsuarios } from "@/lib/api";
-import { USUARIOS_ALTERADOS } from "@/lib/eventos";
+import BotaoDirecaoOrdem from '@/components/botao-direcao-ordem';
+import BotaoMostrarInativos from '@/components/botao-mostrar-inativos';
+import UsersDataTable from '../columns';
+import { listarUsuarios } from '@/lib/api';
+import { USUARIOS_ALTERADOS } from '@/lib/eventos';
 
 // Busca os administradores na API e converte os nomes dos campos do banco
 // para os nomes usados pelas colunas da tabela.
@@ -27,7 +27,7 @@ async function fetchUsers() {
   return usuarios.map((u) => ({
     id: u.id_usuario,
     name: u.nome_completo,
-    username: u.apelido ?? "",
+    username: u.apelido ?? '',
     foto: u.url_foto,
     email: u.email,
     status: u.status,
@@ -36,15 +36,15 @@ async function fetchUsers() {
 }
 
 export default function AdminsSection({ title }) {
-  const [globalFilter, setGlobalFilter] = useState("");
+  const [globalFilter, setGlobalFilter] = useState('');
   const [users, setUsers] = useState([]);
-  const [sorted, getSorted] = useState([{ id: "status", desc: false }]);
+  const [sorted, getSorted] = useState([{ id: 'status', desc: false }]);
 
   const ORDER_BY = [
-    { label: "ID", value: "id" },
-    { label: "Nome", value: "name" },
-    { label: "Status", value: "status" },
-    { label: "Cargo", value: "role" },
+    { label: 'ID', value: 'id' },
+    { label: 'Nome', value: 'name' },
+    { label: 'Status', value: 'status' },
+    { label: 'Cargo', value: 'role' },
   ];
 
   const handleOrderByChange = (columnId) => {
@@ -58,22 +58,22 @@ export default function AdminsSection({ title }) {
   // Botão ao lado do "Ordenar por": inverte crescente <-> decrescente.
   const inverterOrdem = () => getSorted(([atual]) => [{ id: atual.id, desc: !atual.desc }]);
 
-  const [erro, setErro] = useState("");
+  const [erro, setErro] = useState('');
   const [mostrarInativos, setMostrarInativos] = useState(false);
 
   // Os inativos ficam escondidos até "Mostrar inativos" ser ligado.
   const usuariosVisiveis = useMemo(
-    () => (mostrarInativos ? users : users.filter((u) => u.status !== "INATIVO")),
+    () => (mostrarInativos ? users : users.filter((u) => u.status !== 'INATIVO')),
     [users, mostrarInativos],
   );
-  const quantidadeInativos = users.filter((u) => u.status === "INATIVO").length;
+  const quantidadeInativos = users.filter((u) => u.status === 'INATIVO').length;
 
   useEffect(() => {
     function carregar() {
       fetchUsers()
         .then((data) => {
           setUsers(data);
-          setErro("");
+          setErro('');
         })
         .catch((error) => {
           setErro(error.message);
@@ -142,7 +142,8 @@ export default function AdminsSection({ title }) {
             onToggle={() => setMostrarInativos(!mostrarInativos)}
           />
           <span className="ml-auto text-sm text-muted-foreground">
-            {users.length} {users.length === 1 ? "administrador cadastrado" : "administradores cadastrados"}
+            {users.length}{' '}
+            {users.length === 1 ? 'administrador cadastrado' : 'administradores cadastrados'}
           </span>
         </div>
         {erro && (

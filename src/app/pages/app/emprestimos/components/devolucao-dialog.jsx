@@ -124,7 +124,6 @@ export default function DevolucaoDialog({ emprestimo }) {
           {erro && <p className="mb-4 text-sm text-destructive">{erro}</p>}
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
             <FieldGroup className="min-w-0">
-
               <Field>
                 <Label htmlFor="devolucao-data">Data da devolução</Label>
                 <Input
@@ -144,7 +143,9 @@ export default function DevolucaoDialog({ emprestimo }) {
                 <ChecklistCampos
                   prefixo="volta"
                   valores={checklist}
-                  onChange={(chave, valor) => setChecklist((atual) => ({ ...atual, [chave]: valor }))}
+                  onChange={(chave, valor) =>
+                    setChecklist((atual) => ({ ...atual, [chave]: valor }))
+                  }
                   observacoes={observacoes}
                   onObservacoes={setObservacoes}
                   referencia={saida}

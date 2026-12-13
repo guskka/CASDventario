@@ -62,8 +62,8 @@ export default function InativarAdminDialog({ user }) {
             {pendente
               ? `${user.name} ainda não criou a senha. O convite enviado por email deixa de funcionar.`
               : `${user.name} perde o acesso ao sistema na hora.`}{' '}
-            A conta e o histórico continuam guardados. Para reativar, ligue “Mostrar inativos” e
-            use o Editar.
+            A conta e o histórico continuam guardados. Para reativar, ligue “Mostrar inativos” e use
+            o Editar.
           </DialogDescription>
         </DialogHeader>
         {erro && <p className="text-sm text-destructive">{erro}</p>}

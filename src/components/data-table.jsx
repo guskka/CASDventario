@@ -129,7 +129,9 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
         if (!termo) return linhas;
         const coluna = table.getColumn(filterColumn);
         return linhas.filter((linha, i) =>
-          String(coluna.accessorFn(linha, i) ?? '').toLowerCase().includes(termo),
+          String(coluna.accessorFn(linha, i) ?? '')
+            .toLowerCase()
+            .includes(termo),
         );
       },
       valorDaColuna: (id) => {
@@ -157,7 +159,7 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
   }
 
   return (
-    <div className='flex flex-col gap-4'>
+    <div className="flex flex-col gap-4">
       {cartao && celular ? (
         <Cartoes table={table} cartao={cartao} onRowClick={onRowClick} />
       ) : (
@@ -167,8 +169,7 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
                   {headerGroup.headers.map((header) => {
-                    const customClass =
-                      header.column.columnDef.meta?.className || '';
+                    const customClass = header.column.columnDef.meta?.className || '';
                     // truncate: título que não cabe é cortado com "..." (e a
                     // dica mostra o nome inteiro), em vez de invadir a coluna vizinha.
                     return (
@@ -176,9 +177,7 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
                         className={`font-bold select-none truncate ${customClass}`}
                         key={header.id}
                       >
-                        {header.isPlaceholder ? null : (
-                          <table.FlexRender header={header} />
-                        )}
+                        {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                       </TableHead>
                     );
                   })}
@@ -195,13 +194,9 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
                     onClick={onRowClick ? () => onRowClick(row.original) : undefined}
                   >
                     {row.getVisibleCells().map((cell) => {
-                      const customClass =
-                        cell.column.columnDef.meta?.className || '';
+                      const customClass = cell.column.columnDef.meta?.className || '';
                       return (
-                        <TableCell
-                          className={`truncate min-w-0 ${customClass}`}
-                          key={cell.id}
-                        >
+                        <TableCell className={`truncate min-w-0 ${customClass}`} key={cell.id}>
                           <table.FlexRender cell={cell} />
                         </TableCell>
                       );
@@ -210,10 +205,7 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
                 ))
               ) : (
                 <TableRow>
-                  <TableCell
-                    colSpan={columns.length}
-                    className="h-24 text-center"
-                  >
+                  <TableCell colSpan={columns.length} className="h-24 text-center">
                     Sem resultados.
                   </TableCell>
                 </TableRow>
@@ -243,7 +235,7 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
         <div className="flex items-center gap-2">
           <Button
             variant="ghost"
-            size='icon'
+            size="icon"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
             aria-label="Página anterior"
@@ -251,12 +243,11 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
             <CaretLeftIcon />
           </Button>
           <p>
-            Página {table.state.pagination.pageIndex + 1} de{' '}
-            {Math.max(1, table.getPageCount())}
+            Página {table.state.pagination.pageIndex + 1} de {Math.max(1, table.getPageCount())}
           </p>
           <Button
             variant="ghost"
-            size='icon'
+            size="icon"
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
             aria-label="Próxima página"

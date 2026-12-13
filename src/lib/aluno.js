@@ -26,7 +26,8 @@ export function dicaRm(rm) {
   if (rm.length > 0 && faltam > 0) {
     return {
       erro: false,
-      texto: faltam === 1 ? 'Falta 1 número (o RM tem 7).' : `Faltam ${faltam} números (o RM tem 7).`,
+      texto:
+        faltam === 1 ? 'Falta 1 número (o RM tem 7).' : `Faltam ${faltam} números (o RM tem 7).`,
     };
   }
   return { erro: false, texto: '7 números, sem zero na frente.' };

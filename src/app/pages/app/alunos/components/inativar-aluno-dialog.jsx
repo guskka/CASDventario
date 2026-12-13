@@ -71,7 +71,11 @@ export default function InativarAlunoDialog({ aluno }) {
           render={
             <DialogTrigger
               render={
-                <Button variant="ghost" size="icon" aria-label={`Inativar ${aluno.nome_completo}`} />
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Inativar ${aluno.nome_completo}`}
+                />
               }
             />
           }
@@ -84,13 +88,11 @@ export default function InativarAlunoDialog({ aluno }) {
         <DialogHeader>
           <DialogTitle>Inativar aluno?</DialogTitle>
           <DialogDescription>
-            {aluno.nome_completo} (RM {aluno.rm_aluno}) sai da lista, mas continua guardado com
-            todo o histórico. Para reativar, ligue “Mostrar inativos” e use o botão Reativar.
+            {aluno.nome_completo} (RM {aluno.rm_aluno}) sai da lista, mas continua guardado com todo
+            o histórico. Para reativar, ligue “Mostrar inativos” e use o botão Reativar.
           </DialogDescription>
         </DialogHeader>
-        {conferindo && (
-          <p className="text-sm text-muted-foreground">Conferindo empréstimos...</p>
-        )}
+        {conferindo && <p className="text-sm text-muted-foreground">Conferindo empréstimos...</p>}
         {emprestimoAberto && (
           <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
             Este aluno está com o notebook nº {emprestimoAberto.id_notebook} (

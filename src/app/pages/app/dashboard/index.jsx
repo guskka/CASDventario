@@ -48,7 +48,9 @@ export default function DashboardPage() {
               </div>
 
               {erro && (
-                <p className="text-sm text-destructive">Não foi possível carregar o resumo: {erro}</p>
+                <p className="text-sm text-destructive">
+                  Não foi possível carregar o resumo: {erro}
+                </p>
               )}
               {!resumo && !erro && <p className="text-sm text-muted-foreground">Carregando...</p>}
 
@@ -56,14 +58,24 @@ export default function DashboardPage() {
                 <>
                   {/* Números principais (modelo do protótipo) */}
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                    <CartaoResumo titulo="Alunos ativos" valor={resumo.alunos_ativos} icone={UsersIcon} tom="azul" />
+                    <CartaoResumo
+                      titulo="Alunos ativos"
+                      valor={resumo.alunos_ativos}
+                      icone={UsersIcon}
+                      tom="azul"
+                    />
                     <CartaoResumo
                       titulo="Kits disponíveis no estoque"
                       valor={resumo.estoque.itens_disponiveis}
                       icone={BookIcon}
                       tom="laranja"
                     />
-                    <CartaoResumo titulo="Notebooks em uso" valor={resumo.notebooks.total} icone={LaptopIcon} tom="verde" />
+                    <CartaoResumo
+                      titulo="Notebooks em uso"
+                      valor={resumo.notebooks.total}
+                      icone={LaptopIcon}
+                      tom="verde"
+                    />
                   </div>
 
                   {/* Gráficos */}
@@ -140,7 +152,10 @@ export default function DashboardPage() {
                           <DicaTextoCortado>
                             <ul className="divide-y">
                               {resumo.ultimas_entregas.map((e) => (
-                                <li key={e.id_entrega_kit} className="flex justify-between gap-4 py-2">
+                                <li
+                                  key={e.id_entrega_kit}
+                                  className="flex justify-between gap-4 py-2"
+                                >
                                   <span className="min-w-0 truncate">{e.descricao}</span>
                                   <span className="shrink-0 text-sm text-muted-foreground">
                                     {new Date(e.data_entrega_kit).toLocaleDateString('pt-BR')}

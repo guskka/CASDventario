@@ -20,19 +20,16 @@ const emprestimosColumns = columnHelper.columns([
   }),
 
   // A busca procura aqui: aluno + RM + notebook.
-  columnHelper.accessor(
-    (e) => `${e.aluno} ${e.rm_aluno} ${e.notebook} nº ${e.id_notebook}`,
-    {
-      id: 'aluno',
-      header: 'Aluno',
-      cell: ({ row }) => (
-        <div className="min-w-0">
-          <p className="truncate font-medium">{row.original.aluno}</p>
-          <p className="text-xs text-muted-foreground">RM {row.original.rm_aluno}</p>
-        </div>
-      ),
-    },
-  ),
+  columnHelper.accessor((e) => `${e.aluno} ${e.rm_aluno} ${e.notebook} nº ${e.id_notebook}`, {
+    id: 'aluno',
+    header: 'Aluno',
+    cell: ({ row }) => (
+      <div className="min-w-0">
+        <p className="truncate font-medium">{row.original.aluno}</p>
+        <p className="text-xs text-muted-foreground">RM {row.original.rm_aluno}</p>
+      </div>
+    ),
+  }),
 
   columnHelper.accessor('notebook', {
     header: 'Notebook',

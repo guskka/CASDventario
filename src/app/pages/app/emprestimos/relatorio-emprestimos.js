@@ -20,7 +20,11 @@ function grupoDoPrazo(dias) {
   return dias <= 7 ? VENCE_EM_BREVE : NO_PRAZO;
 }
 // cores das barras: vermelho = atrasado; laranja e azul = --grafico-* do Dashboard
-const CORES_SITUACAO = { [ATRASADO]: '#B42318', [VENCE_EM_BREVE]: '#E7A22C', [NO_PRAZO]: '#3193B4' };
+const CORES_SITUACAO = {
+  [ATRASADO]: '#B42318',
+  [VENCE_EM_BREVE]: '#E7A22C',
+  [NO_PRAZO]: '#3193B4',
+};
 
 export function relatorioQuemEstaComNotebook(emprestimos) {
   const abertos = emprestimos
@@ -31,8 +35,7 @@ export function relatorioQuemEstaComNotebook(emprestimos) {
 
   return {
     titulo: 'Quem está com cada notebook',
-    descricao:
-      'Todos os empréstimos em aberto, do mais atrasado para o que vence por último.',
+    descricao: 'Todos os empréstimos em aberto, do mais atrasado para o que vence por último.',
     arquivo: 'relatorio_entrega_notebooks',
     aba: 'Empréstimos em aberto',
     paisagem: true,

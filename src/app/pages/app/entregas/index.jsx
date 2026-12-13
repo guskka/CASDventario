@@ -27,8 +27,8 @@ export default function EntregasPage() {
                 <div>
                   <h3 className="font-semibold text-xl">Entrega de Kits e Livros</h3>
                   <p className="text-sm line text-muted-foreground">
-                    Escolha o material e marque quem recebeu. Cada marcação já registra a entrega
-                    e desconta 1 unidade do estoque.
+                    Escolha o material e marque quem recebeu. Cada marcação já registra a entrega e
+                    desconta 1 unidade do estoque.
                   </p>
                 </div>
                 {/* Histórico de alterações: só o Administrador Mestre vê. */}

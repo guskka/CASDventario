@@ -30,23 +30,18 @@ const remessasColumns = columnHelper.columns([
   }),
 
   // A busca procura aqui: descrição + materiais + nº.
-  columnHelper.accessor(
-    (r) => `${r.descricao ?? ''} ${r.materiais_resumo} ${r.id_remessa}`,
-    {
-      id: 'materiais',
-      header: 'Materiais',
-      cell: ({ row }) => (
-        <div className="min-w-0" title={row.original.materiais_resumo}>
-          {row.original.descricao && (
-            <p className="truncate font-medium">{row.original.descricao}</p>
-          )}
-          <p className="truncate text-muted-foreground">
-            {row.original.itens.length} material(is): {row.original.materiais_resumo}
-          </p>
-        </div>
-      ),
-    },
-  ),
+  columnHelper.accessor((r) => `${r.descricao ?? ''} ${r.materiais_resumo} ${r.id_remessa}`, {
+    id: 'materiais',
+    header: 'Materiais',
+    cell: ({ row }) => (
+      <div className="min-w-0" title={row.original.materiais_resumo}>
+        {row.original.descricao && <p className="truncate font-medium">{row.original.descricao}</p>}
+        <p className="truncate text-muted-foreground">
+          {row.original.itens.length} material(is): {row.original.materiais_resumo}
+        </p>
+      </div>
+    ),
+  }),
 
   columnHelper.accessor('total_recebido', {
     header: 'Recebidos',

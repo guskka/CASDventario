@@ -94,7 +94,11 @@ export default function RemessasSection() {
       ],
     },
     periodo: [
-      { value: 'data_recebimento', label: 'Recebida em', dia: (r) => diaDeData(r.data_recebimento) },
+      {
+        value: 'data_recebimento',
+        label: 'Recebida em',
+        dia: (r) => diaDeData(r.data_recebimento),
+      },
     ],
     ordens: ORDER_BY,
     ordemInicial: sorted[0],

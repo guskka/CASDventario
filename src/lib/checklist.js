@@ -82,5 +82,7 @@ export function checklistParaFormulario(checklist) {
   if (!checklist) {
     return checklistPadrao();
   }
-  return Object.fromEntries(PARTES_CHECKLIST.map((parte) => [parte.chave, checklist[parte.coluna]]));
+  return Object.fromEntries(
+    PARTES_CHECKLIST.map((parte) => [parte.chave, checklist[parte.coluna]]),
+  );
 }

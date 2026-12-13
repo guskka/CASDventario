@@ -60,7 +60,10 @@ function TabelaPrevia({ colunas, linhas, vazio }) {
           {linhas.map((linha) => (
             <TableRow key={linha.linha}>
               {colunas.map((c) => (
-                <TableCell key={c.titulo} className={`align-top whitespace-normal ${c.classe ?? 'break-words'}`}>
+                <TableCell
+                  key={c.titulo}
+                  className={`align-top whitespace-normal ${c.classe ?? 'break-words'}`}
+                >
                   {c.valor(linha)}
                 </TableCell>
               ))}
@@ -72,7 +75,11 @@ function TabelaPrevia({ colunas, linhas, vazio }) {
   );
 }
 
-const COLUNA_LINHA = { titulo: 'Linha', classe: 'w-16 text-muted-foreground', valor: (l) => l.linha };
+const COLUNA_LINHA = {
+  titulo: 'Linha',
+  classe: 'w-16 text-muted-foreground',
+  valor: (l) => l.linha,
+};
 
 // Como cada campo de um aluno já cadastrado aparece na lista "o que muda".
 const NOME_DO_CAMPO = { nome_completo: 'Nome', email: 'Email', curso: 'Curso', turma: 'Turma' };
@@ -182,8 +189,10 @@ export default function ImportarAlunosDialog() {
     try {
       const resultado = await importarAlunos(linhas, [...atualizar]);
       const partes = [];
-      if (resultado.importados) partes.push(plural(resultado.importados, 'aluno importado', 'alunos importados'));
-      if (resultado.atualizados) partes.push(plural(resultado.atualizados, 'aluno atualizado', 'alunos atualizados'));
+      if (resultado.importados)
+        partes.push(plural(resultado.importados, 'aluno importado', 'alunos importados'));
+      if (resultado.atualizados)
+        partes.push(plural(resultado.atualizados, 'aluno atualizado', 'alunos atualizados'));
       toast.add({ type: 'success', description: `${partes.join(' e ')}.` });
       avisar(ALUNOS_ALTERADOS);
       setAberta(false);
@@ -283,7 +292,10 @@ export default function ImportarAlunosDialog() {
             <Tabs value={aba} onValueChange={setAba}>
               {/* em tela estreita, as abas quebram em duas linhas */}
               {/* "Com problema" e "Já cadastrados" só aparecem quando têm alguma linha (item 27) */}
-              <TabsList variant="line" className="flex-wrap justify-start gap-y-2 group-data-horizontal/tabs:h-auto">
+              <TabsList
+                variant="line"
+                className="flex-wrap justify-start gap-y-2 group-data-horizontal/tabs:h-auto"
+              >
                 <TabsTrigger value="novos">Novos ({novos.length})</TabsTrigger>
                 {problemas.length > 0 && (
                   <TabsTrigger value="problemas">Com problema ({problemas.length})</TabsTrigger>
@@ -293,9 +305,7 @@ export default function ImportarAlunosDialog() {
                 )}
               </TabsList>
               <TabsContent value="novos">
-                <p className="mb-2 text-sm text-muted-foreground">
-                  Serão cadastrados como Ativos.
-                </p>
+                <p className="mb-2 text-sm text-muted-foreground">Serão cadastrados como Ativos.</p>
                 <TabelaPrevia
                   vazio="Nenhum aluno novo nesta planilha."
                   linhas={novos}
@@ -346,7 +356,9 @@ export default function ImportarAlunosDialog() {
                         <>
                           {l.nome || '—'}
                           {l.ja_cadastrado && (
-                            <span className="block text-xs text-muted-foreground">já cadastrado</span>
+                            <span className="block text-xs text-muted-foreground">
+                              já cadastrado
+                            </span>
                           )}
                         </>
                       ),
@@ -425,8 +437,13 @@ export default function ImportarAlunosDialog() {
                           <ul className="space-y-0.5">
                             {l.mudancas.map((m) => (
                               <li key={m.campo}>
-                                <span className="text-muted-foreground">{NOME_DO_CAMPO[m.campo]}:</span>{' '}
-                                {valorDoCampo(m.campo, m.antes)} → <strong className="font-medium">{valorDoCampo(m.campo, m.depois)}</strong>
+                                <span className="text-muted-foreground">
+                                  {NOME_DO_CAMPO[m.campo]}:
+                                </span>{' '}
+                                {valorDoCampo(m.campo, m.antes)} →{' '}
+                                <strong className="font-medium">
+                                  {valorDoCampo(m.campo, m.depois)}
+                                </strong>
                               </li>
                             ))}
                           </ul>
@@ -442,13 +459,19 @@ export default function ImportarAlunosDialog() {
         )}
 
         {erro && (
-          <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
             {erro}
           </p>
         )}
 
         {problemas.length > 0 && (
-          <p id="importar-bloqueado" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p
+            id="importar-bloqueado"
+            className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
             {problemas.length === 1
               ? '1 linha tem problema'
               : `${problemas.length} linhas têm problema`}

@@ -68,8 +68,8 @@ export default function DesfazerDevolucaoDialog({ emprestimo }) {
           <DialogTitle>Desfazer devolução?</DialogTitle>
           <DialogDescription>
             A devolução de {emprestimo.descricao} e o checklist de volta serão apagados. O
-            empréstimo volta a ficar em aberto e o notebook volta a constar como emprestado. Use isto
-            só para corrigir uma devolução registrada por engano.
+            empréstimo volta a ficar em aberto e o notebook volta a constar como emprestado. Use
+            isto só para corrigir uma devolução registrada por engano.
           </DialogDescription>
         </DialogHeader>
         {erro && <p className="text-sm text-destructive">{erro}</p>}

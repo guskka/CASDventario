@@ -308,9 +308,7 @@ export default function LogsSection({ areaInicial = 'todos' }) {
             dica="Tipo de ação"
           />
           <span className="ml-auto text-sm text-muted-foreground" aria-live="polite">
-            {carregando
-              ? 'Carregando...'
-              : contagem(resposta.total, filtrando)}
+            {carregando ? 'Carregando...' : contagem(resposta.total, filtrando)}
           </span>
         </div>
 
@@ -319,7 +317,9 @@ export default function LogsSection({ areaInicial = 'todos' }) {
             Não foi possível carregar o histórico: {resposta.erro}
           </p>
         )}
-        <p className="text-sm text-muted-foreground">Clique numa linha para ver todos os detalhes.</p>
+        <p className="text-sm text-muted-foreground">
+          Clique numa linha para ver todos os detalhes.
+        </p>
         <LogsDataTable
           logs={resposta.logs}
           sorting={sorted}

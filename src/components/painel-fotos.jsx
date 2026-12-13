@@ -91,7 +91,11 @@ export default function PainelFotos({
       <div className="relative aspect-[4/3] overflow-hidden rounded-lg border bg-muted/40">
         {foto ? (
           <a href={foto.src} target="_blank" rel="noreferrer" title="Abrir a foto em tamanho real">
-            <img src={foto.src} alt={`Foto ${atual + 1} de ${fotos.length}`} className="size-full object-contain" />
+            <img
+              src={foto.src}
+              alt={`Foto ${atual + 1} de ${fotos.length}`}
+              className="size-full object-contain"
+            />
           </a>
         ) : (
           <div className="flex size-full flex-col items-center justify-center gap-2 text-muted-foreground">
@@ -105,10 +109,21 @@ export default function PainelFotos({
             {confirmando ? (
               <>
                 <span className="px-1 text-xs">Remover esta foto?</span>
-                <Button type="button" size="xs" variant="destructive" onClick={remover} disabled={travado}>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="destructive"
+                  onClick={remover}
+                  disabled={travado}
+                >
                   Sim
                 </Button>
-                <Button type="button" size="xs" variant="ghost" onClick={() => setConfirmando(false)}>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="ghost"
+                  onClick={() => setConfirmando(false)}
+                >
                   Não
                 </Button>
               </>
@@ -130,7 +145,10 @@ export default function PainelFotos({
       </div>
 
       {fotos.length > 1 && (
-        <nav className="flex flex-wrap items-center justify-center gap-1" aria-label="Trocar de foto">
+        <nav
+          className="flex flex-wrap items-center justify-center gap-1"
+          aria-label="Trocar de foto"
+        >
           <Button
             type="button"
             size="icon-sm"

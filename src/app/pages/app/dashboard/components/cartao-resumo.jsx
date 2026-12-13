@@ -4,7 +4,8 @@ import { Card, CardContent } from '@/components/ui/card';
 // O número e o título usam as cores de texto do tema.
 const TONS = {
   azul: 'bg-[color-mix(in_oklab,var(--grafico-azul)_15%,transparent)] text-[var(--grafico-azul)]',
-  laranja: 'bg-[color-mix(in_oklab,var(--grafico-laranja)_18%,transparent)] text-[var(--grafico-marrom)] dark:text-[var(--grafico-laranja)]',
+  laranja:
+    'bg-[color-mix(in_oklab,var(--grafico-laranja)_18%,transparent)] text-[var(--grafico-marrom)] dark:text-[var(--grafico-laranja)]',
   verde: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
 };
 
@@ -13,7 +14,9 @@ export default function CartaoResumo({ titulo, valor, icone: Icone, tom = 'azul'
   return (
     <Card>
       <CardContent className="flex items-center gap-4">
-        <div className={`flex size-12 shrink-0 items-center justify-center rounded-lg ${TONS[tom]}`}>
+        <div
+          className={`flex size-12 shrink-0 items-center justify-center rounded-lg ${TONS[tom]}`}
+        >
           {Icone && <Icone className="size-6" aria-hidden="true" />}
         </div>
         <div className="min-w-0">

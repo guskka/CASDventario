@@ -1,12 +1,12 @@
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/app-sidebar";
-import Header from "@/components/ui/header";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { PencilSimpleIcon } from "@phosphor-icons/react/dist/csr/PencilSimple";
-import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
-import { Button } from "@/components/ui/button";
+import { SidebarProvider } from '@/components/ui/sidebar';
+import { AppSidebar } from '@/components/app-sidebar';
+import Header from '@/components/ui/header';
+import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { PencilSimpleIcon } from '@phosphor-icons/react/dist/csr/PencilSimple';
+import { TrashIcon } from '@phosphor-icons/react/dist/csr/Trash';
+import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
@@ -14,11 +14,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
-import { useEffect, useState } from "react";
-import { useRef } from "react";
-import { toast } from "@/components/ui/toast";
+} from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { useEffect, useState } from 'react';
+import { useRef } from 'react';
+import { toast } from '@/components/ui/toast';
 import {
   atualizarSessao,
   atualizarUsuario,
@@ -26,22 +26,22 @@ import {
   enviarFoto,
   removerFoto,
   usuarioLogado,
-} from "@/lib/api";
-import { urlAvatar } from "@/lib/avatar";
-import { reduzirFotoPerfil } from "@/lib/fotos";
-import TrocarSenhaDialog from "./trocar-senha-dialog";
-import DesativarContaDialog from "./desativar-conta-dialog";
+} from '@/lib/api';
+import { urlAvatar } from '@/lib/avatar';
+import { reduzirFotoPerfil } from '@/lib/fotos';
+import TrocarSenhaDialog from './trocar-senha-dialog';
+import DesativarContaDialog from './desativar-conta-dialog';
 
 // Foto de perfil: os mesmos tipos que o backend aceita. Item 35: a foto é
 // reduzida e convertida para WebP no navegador antes de enviar (fica abaixo
 // dos 2 MB da API), então a original pode ser maior, até um teto que evita
 // travar o navegador com imagens enormes.
-const TIPOS_FOTO = ["image/jpeg", "image/png", "image/webp"];
+const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp'];
 const TAMANHO_MAXIMO_ORIGINAL = 20 * 1024 * 1024; // 20 MB
 
 // Data do banco -> "dd/mm/aaaa" (ou "—" enquanto carrega).
 function formatarData(valor) {
-  return valor ? new Date(valor).toLocaleDateString("pt-BR") : "—";
+  return valor ? new Date(valor).toLocaleDateString('pt-BR') : '—';
 }
 
 export default function ProfilePage() {
@@ -49,14 +49,14 @@ export default function ProfilePage() {
 
   // Dados da conta como estão no banco + o que está sendo digitado.
   const [conta, setConta] = useState(null);
-  const [user, setUser] = useState("");
-  const [username, setUsername] = useState("");
-  const [erro, setErro] = useState("");
+  const [user, setUser] = useState('');
+  const [username, setUsername] = useState('');
+  const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
 
   const roles = [
-    { label: "Administrador Básico", value: "BASICO" },
-    { label: "Administrador Mestre", value: "MESTRE" },
+    { label: 'Administrador Básico', value: 'BASICO' },
+    { label: 'Administrador Mestre', value: 'MESTRE' },
   ];
 
   useEffect(() => {
@@ -64,18 +64,18 @@ export default function ProfilePage() {
       .then((dados) => {
         setConta(dados);
         setUser(dados.nome_completo);
-        setUsername(dados.apelido ?? "");
+        setUsername(dados.apelido ?? '');
       })
       .catch((err) => setErro(err.message));
   }, [idUsuario]);
 
   const mudou =
     conta !== null &&
-    (user.trim() !== conta.nome_completo || username.trim() !== (conta.apelido ?? ""));
+    (user.trim() !== conta.nome_completo || username.trim() !== (conta.apelido ?? ''));
 
   async function salvarPerfil(event) {
     event.preventDefault();
-    setErro("");
+    setErro('');
     setSalvando(true);
 
     try {
@@ -86,7 +86,7 @@ export default function ProfilePage() {
       setConta(atualizado);
       // O cabeçalho lê o nome da sessão: atualiza para mostrar o nome novo.
       atualizarSessao({ nome_completo: atualizado.nome_completo, apelido: atualizado.apelido });
-      toast.add({ type: "success", description: "Perfil atualizado com sucesso." });
+      toast.add({ type: 'success', description: 'Perfil atualizado com sucesso.' });
     } catch (err) {
       setErro(err.message);
     } finally {
@@ -104,30 +104,30 @@ export default function ProfilePage() {
   function fotoAtualizada(atualizado, mensagem) {
     setConta(atualizado);
     atualizarSessao({ url_foto: atualizado.url_foto });
-    toast.add({ type: "success", description: mensagem });
+    toast.add({ type: 'success', description: mensagem });
   }
 
   // Ao escolher um arquivo, a foto é reduzida (WebP, abaixo de 2 MB) e já enviada.
   const handleFileChange = async (event) => {
     const arquivo = event.target.files?.[0];
-    event.target.value = ""; // permite escolher o mesmo arquivo de novo depois
+    event.target.value = ''; // permite escolher o mesmo arquivo de novo depois
     if (!arquivo) {
       return;
     }
-    setErro("");
+    setErro('');
     if (!TIPOS_FOTO.includes(arquivo.type)) {
-      setErro("Formato não aceito: escolha uma imagem JPG, PNG ou WebP.");
+      setErro('Formato não aceito: escolha uma imagem JPG, PNG ou WebP.');
       return;
     }
     if (arquivo.size > TAMANHO_MAXIMO_ORIGINAL) {
-      setErro("A imagem pode ter no máximo 20 MB.");
+      setErro('A imagem pode ter no máximo 20 MB.');
       return;
     }
 
     setEnviandoFoto(true);
     try {
       const reduzida = await reduzirFotoPerfil(arquivo);
-      fotoAtualizada(await enviarFoto(idUsuario, reduzida), "Foto de perfil atualizada.");
+      fotoAtualizada(await enviarFoto(idUsuario, reduzida), 'Foto de perfil atualizada.');
     } catch (err) {
       setErro(err.message);
     } finally {
@@ -136,10 +136,10 @@ export default function ProfilePage() {
   };
 
   async function handleRemoverFoto() {
-    setErro("");
+    setErro('');
     setEnviandoFoto(true);
     try {
-      fotoAtualizada(await removerFoto(idUsuario), "Foto de perfil removida.");
+      fotoAtualizada(await removerFoto(idUsuario), 'Foto de perfil removida.');
     } catch (err) {
       setErro(err.message);
     } finally {
@@ -152,7 +152,7 @@ export default function ProfilePage() {
       <div className="flex w-full font-geist">
         <AppSidebar />
         <div className="flex flex-1 flex-col min-w-0 w-full h-full">
-          <Header headerTitle={"Perfil"} />
+          <Header headerTitle={'Perfil'} />
           <main className="flex-1 p-6 max-md:p-4">
             <div className="space-y-6">
               <div className="flex flex-col">
@@ -162,7 +162,10 @@ export default function ProfilePage() {
                 </p>
                 {erro && <p className="mt-2 text-sm text-destructive">{erro}</p>}
               </div>
-              <form className="flex gap-12 max-md:flex-col-reverse max-md:gap-2" onSubmit={salvarPerfil}>
+              <form
+                className="flex gap-12 max-md:flex-col-reverse max-md:gap-2"
+                onSubmit={salvarPerfil}
+              >
                 <FieldGroup>
                   <Field>
                     <FieldLabel htmlFor="name">Nome</FieldLabel>
@@ -208,7 +211,7 @@ export default function ProfilePage() {
                     <FieldLabel htmlFor="email">Email</FieldLabel>
                     <Input
                       id="email"
-                      value={conta?.email ?? ""}
+                      value={conta?.email ?? ''}
                       autoComplete="off"
                       type="email"
                       disabled
@@ -242,7 +245,7 @@ export default function ProfilePage() {
                   </Field>
                   <Field orientation="horizontal">
                     <Button type="submit" disabled={!mudou || salvando}>
-                      {salvando ? "Salvando..." : "Salvar alterações"}
+                      {salvando ? 'Salvando...' : 'Salvar alterações'}
                     </Button>
                   </Field>
                 </FieldGroup>
@@ -250,7 +253,7 @@ export default function ProfilePage() {
                   <Avatar className="w-56 h-56">
                     <AvatarImage
                       src={avatarUrl}
-                      alt={conta?.email ?? "Avatar"}
+                      alt={conta?.email ?? 'Avatar'}
                       className="object-cover"
                     />
                     <AvatarFallback>{conta?.nome_completo}</AvatarFallback>
@@ -260,7 +263,7 @@ export default function ProfilePage() {
                     type="file"
                     ref={fileInputRef}
                     onChange={handleFileChange}
-                    accept={TIPOS_FOTO.join(",")}
+                    accept={TIPOS_FOTO.join(',')}
                     className="hidden"
                     aria-label="Escolher foto de perfil"
                   />
@@ -273,7 +276,7 @@ export default function ProfilePage() {
                     onClick={() => fileInputRef.current?.click()} // Abre a janela de arquivos
                   >
                     <PencilSimpleIcon />
-                    {enviandoFoto ? "Enviando..." : "Editar"}
+                    {enviandoFoto ? 'Enviando...' : 'Editar'}
                   </Button>
                   <div className="-mt-8 space-y-1">
                     {conta?.url_foto && (

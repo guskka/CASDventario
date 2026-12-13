@@ -23,7 +23,14 @@ import { toast } from '@/components/ui/toast';
 // nome: curto, para o botão e o aviso ("Ana Souza", "Notebook nº 12").
 // descricao: o sujeito da frase ("O aluno Ana Souza (RM 2026123)").
 // aviso (opcional): o que mais sai junto (ex.: as fotos do notebook).
-export default function ExcluirDeVezDialog({ nome, descricao, aviso, conferir, excluir, aoExcluir }) {
+export default function ExcluirDeVezDialog({
+  nome,
+  descricao,
+  aviso,
+  conferir,
+  excluir,
+  aoExcluir,
+}) {
   const [aberta, setAberta] = useState(false);
   const [conferencia, setConferencia] = useState(null); // null = conferindo
   const [erro, setErro] = useState('');

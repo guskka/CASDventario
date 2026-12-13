@@ -95,7 +95,9 @@ export default function EmprestimoDetalhesDialog({ emprestimo, onFechar }) {
                   <TableRow>
                     <TableHead className="font-bold whitespace-normal">Parte</TableHead>
                     <TableHead className="font-bold whitespace-normal">Na saída</TableHead>
-                    {volta && <TableHead className="font-bold whitespace-normal">Na devolução</TableHead>}
+                    {volta && (
+                      <TableHead className="font-bold whitespace-normal">Na devolução</TableHead>
+                    )}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
