@@ -10,6 +10,7 @@ import EstoqueDataTable from '../columns';
 import { resumoEstoque } from '@/lib/api';
 import { REMESSAS_ALTERADAS } from '@/lib/eventos';
 import { filtrosDaTela, ordemDaTela } from '@/lib/exportar';
+import { selecaoDaTela } from '@/lib/relatorio-escolhas';
 import { relatorioEstoque } from '../exportar-estoque';
 
 // Tela Estoque: quanto há de cada material (somando todas as remessas).
@@ -22,6 +23,11 @@ const ORDER_BY = [
 ];
 
 const TODOS = 'TODOS';
+// só na janela "Gerar relatório" (item 18c)
+const SITUACOES_ESTOQUE = [
+  { label: 'Com saldo', value: 'COM_SALDO' },
+  { label: 'Esgotado', value: 'ESGOTADO' },
+];
 
 export default function EstoqueSection() {
   const [grupos, setGrupos] = useState([]);
@@ -94,6 +100,40 @@ export default function EstoqueSection() {
     });
   }
 
+  // Item 18c: a janela "Gerar relatório" (formato em lib/relatorio-escolhas.js),
+  // começando com os filtros da tela. Sem período: o estoque já tem o ano letivo.
+  const janela = {
+    tela: 'Estoque',
+    linhas: grupos,
+    tabelaRef,
+    filtros: [
+      {
+        id: 'material',
+        rotulo: 'Tipo de material',
+        opcoes: filtroMaterial.filter((o) => o.value !== TODOS),
+        valor: (g) => g.material,
+        inicial: selecaoDaTela(material, TODOS),
+      },
+      {
+        id: 'ano',
+        rotulo: 'Ano letivo',
+        opcoes: filtroAno.filter((o) => o.value !== TODOS),
+        valor: (g) => String(g.ano_letivo_material),
+        inicial: selecaoDaTela(ano, TODOS),
+      },
+      {
+        id: 'situacao',
+        rotulo: 'Situação',
+        opcoes: SITUACOES_ESTOQUE,
+        valor: (g) => (g.qtd_disponivel > 0 ? 'COM_SALDO' : 'ESGOTADO'),
+      },
+    ],
+    busca: { texto: busca, dica: 'material' },
+    ordens: ORDER_BY,
+    ordemInicial: sorted[0],
+    montar: (linhas, opcoes) => relatorioEstoque(linhas, opcoes),
+  };
+
   const handleOrderByChange = (columnId) => {
     if (columnId) {
       setSorted(([atual]) => [{ id: columnId, desc: atual?.desc ?? false }]);
@@ -141,7 +181,7 @@ export default function EstoqueSection() {
             {grupos.length} {grupos.length === 1 ? 'material' : 'materiais'} · {totalDisponivel}{' '}
             itens disponíveis · {esgotados} esgotado(s)
           </span>
-          <BotaoExportar montarRelatorio={montarRelatorio} />
+          <BotaoExportar montarRelatorio={montarRelatorio} janela={janela} />
         </div>
 
         {erro && (

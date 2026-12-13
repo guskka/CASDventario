@@ -11,6 +11,8 @@ import NotebooksDataTable from '../columns';
 import { listarNotebooks } from '@/lib/api';
 import { NOTEBOOKS_ALTERADOS } from '@/lib/eventos';
 import { filtrosDaTela, ordemDaTela } from '@/lib/exportar';
+import { diaDeDataHora } from '@/lib/relatorio';
+import { selecaoDaTela } from '@/lib/relatorio-escolhas';
 import { relatorioListaNotebooks } from '../exportar-notebooks';
 import { STATUS_NOTEBOOK } from '../notebooks-textos';
 
@@ -98,6 +100,31 @@ export default function NotebooksSection() {
     });
   }
 
+  // Item 18c: a janela "Gerar relatório" (formato em lib/relatorio-escolhas.js),
+  // começando com os filtros da tela.
+  const janela = {
+    tela: 'Notebooks',
+    linhas: notebooks,
+    tabelaRef,
+    filtros: [
+      {
+        id: 'status',
+        rotulo: 'Status',
+        opcoes: STATUS_NOTEBOOK,
+        valor: (nb) => nb.status,
+        inicial: selecaoDaTela(status, TODOS, STATUS_NOTEBOOK, mostrarInativos ? null : 'INATIVO'),
+      },
+    ],
+    inativo: { filtro: 'status', valor: 'INATIVO' },
+    busca: { texto: busca, dica: 'modelo, processador...' },
+    periodo: [
+      { value: 'criado_em', label: 'Cadastrado em', dia: (nb) => diaDeDataHora(nb.criado_em) },
+    ],
+    ordens: ORDER_BY,
+    ordemInicial: sorted[0],
+    montar: (linhas, opcoes) => relatorioListaNotebooks(linhas, opcoes),
+  };
+
   const handleOrderByChange = (columnId) => {
     if (columnId) {
       setSorted(([atual]) => [{ id: columnId, desc: atual?.desc ?? false }]);
@@ -149,7 +176,7 @@ export default function NotebooksSection() {
             {notebooks.length - contagem.INATIVO} em uso · {contagem.DISPONIVEL} disponíveis ·{' '}
             {contagem.INDISPONIVEL} emprestados · {contagem.MANUTENCAO} em manutenção
           </span>
-          <BotaoExportar montarRelatorio={montarRelatorio} />
+          <BotaoExportar montarRelatorio={montarRelatorio} janela={janela} />
         </div>
 
         {erro && (

@@ -36,6 +36,8 @@ import { lerLinhasSalvas, OPCOES_LINHAS, salvarLinhas } from '@/lib/linhas-por-p
 // estão na tela (busca, filtros e ordem), de todas as páginas. É o que o botão
 // "Exportar" leva para o arquivo (item 18a). E passamNaBusca(linhas), para
 // contar no resumo os inativos escondidos que a busca acharia (item 18b).
+// Item 18c: passamNaBusca(linhas, texto) usa outro texto (o da janela "Gerar
+// relatório"), e valorDaColuna(id) dá o valor que a tabela usa para ordenar.
 // paginacao (opcional): páginas feitas pela API (aba Logs, item 22b):
 // { pagina (a partir de 1), porPagina, total, aoMudar({ pagina, porPagina }) }.
 // Aí `data` já é só a página atual, e a tabela não ordena nem busca sozinha.
@@ -114,13 +116,17 @@ const TabelaDeDados = React.memo(function TabelaDeDados({
       // Quais destas linhas, de fora da tabela (ex.: os inativos escondidos),
       // passariam pela busca da tela. Mesma regra da busca: o texto digitado
       // dentro do valor da coluna, sem diferenciar maiúsculas (item 18b).
-      passamNaBusca: (linhas) => {
-        const termo = filterValue ? String(filterValue).toLowerCase() : '';
+      passamNaBusca: (linhas, texto = filterValue) => {
+        const termo = texto ? String(texto).toLowerCase() : '';
         if (!termo) return linhas;
         const coluna = table.getColumn(filterColumn);
         return linhas.filter((linha, i) =>
           String(coluna.accessorFn(linha, i) ?? '').toLowerCase().includes(termo),
         );
+      },
+      valorDaColuna: (id) => {
+        const coluna = table.getColumn(id);
+        return (linha) => coluna.accessorFn(linha, 0);
       },
     }),
     [table, filterValue, filterColumn],

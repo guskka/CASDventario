@@ -12,6 +12,8 @@ import AlunosDataTable from '../columns';
 import { listarAlunos, listarEmprestimos, listarEntregas, resumoEstoque } from '@/lib/api';
 import { ALUNOS_ALTERADOS } from '@/lib/eventos';
 import { filtrosDaTela, ordemDaTela } from '@/lib/exportar';
+import { diaDeDataHora } from '@/lib/relatorio';
+import { selecaoDaTela } from '@/lib/relatorio-escolhas';
 import { CURSOS, SEM_TURMA, STATUS_ALUNO, TURMAS } from '@/lib/alunos-textos';
 import { relatorioListaAlunos } from '../exportar-alunos';
 
@@ -85,9 +87,19 @@ export default function AlunosSection() {
     setMostrarInativos(!mostrarInativos);
   }
 
+  // Item 18b: o resumo usa os empréstimos e as entregas, buscados na hora.
+  async function dadosDoResumo() {
+    const [emprestimos, materiais, entregas] = await Promise.all([
+      listarEmprestimos(),
+      resumoEstoque(),
+      listarEntregas(),
+    ]);
+    return { emprestimos, materiais, entregas };
+  }
+
   // Item 18a: o que está na tela (busca, filtros e ordem), de todas as páginas.
   // Item 18b: o resumo conta também os inativos escondidos que passariam pelos
-  // filtros e pela busca, e busca os empréstimos e as entregas na hora.
+  // filtros e pela busca.
   async function montarRelatorio() {
     // a tela no momento do clique (antes de esperar a API)
     const tabela = tabelaRef.current;
@@ -96,16 +108,9 @@ export default function AlunosSection() {
       ? []
       : alunos.filter((aluno) => aluno.status === 'INATIVO' && passaNosFiltros(aluno));
     const inativosEscondidos = (tabela?.passamNaBusca(escondidos) ?? escondidos).length;
-    const [emprestimos, materiais, entregas] = await Promise.all([
-      listarEmprestimos(),
-      resumoEstoque(),
-      listarEntregas(),
-    ]);
     return relatorioListaAlunos(linhas, {
       inativosEscondidos,
-      emprestimos,
-      materiais,
-      entregas,
+      ...(await dadosDoResumo()),
       filtros: filtrosDaTela({
         filtros: [
           { rotulo: 'Curso', valor: curso, opcoes: FILTRO_CURSO, todos: TODOS },
@@ -119,6 +124,44 @@ export default function AlunosSection() {
       mostrarInativos,
     });
   }
+
+  // Item 18c: a janela "Gerar relatório" (formato em lib/relatorio-escolhas.js),
+  // começando com os filtros da tela.
+  const janela = {
+    tela: 'Alunos',
+    linhas: alunos,
+    tabelaRef,
+    filtros: [
+      {
+        id: 'status',
+        rotulo: 'Status',
+        opcoes: STATUS_ALUNO,
+        valor: (a) => a.status,
+        inicial: selecaoDaTela(status, TODOS, STATUS_ALUNO, mostrarInativos ? null : 'INATIVO'),
+      },
+      {
+        id: 'curso',
+        rotulo: 'Curso',
+        opcoes: CURSOS,
+        valor: (a) => a.curso,
+        inicial: selecaoDaTela(curso, TODOS),
+      },
+      {
+        id: 'turma',
+        rotulo: 'Turma',
+        opcoes: TURMAS,
+        valor: (a) => a.turma ?? SEM_TURMA,
+        inicial: selecaoDaTela(turma, TODOS),
+      },
+    ],
+    inativo: { filtro: 'status', valor: 'INATIVO' },
+    busca: { texto: busca, dica: 'nome, RM ou email' },
+    periodo: [{ value: 'criado_em', label: 'Cadastrado em', dia: (a) => diaDeDataHora(a.criado_em) }],
+    ordens: ORDER_BY,
+    ordemInicial: sorted[0],
+    montar: async (linhas, opcoes) =>
+      relatorioListaAlunos(linhas, { ...opcoes, ...(await dadosDoResumo()) }),
+  };
 
   const handleOrderByChange = (columnId) => {
     if (columnId) {
@@ -172,7 +215,7 @@ export default function AlunosSection() {
           <span className="ml-auto text-sm text-muted-foreground">
             {alunos.length} {alunos.length === 1 ? 'aluno cadastrado' : 'alunos cadastrados'}
           </span>
-          <BotaoExportar montarRelatorio={montarRelatorio} />
+          <BotaoExportar montarRelatorio={montarRelatorio} janela={janela} />
         </div>
 
         {erro && (

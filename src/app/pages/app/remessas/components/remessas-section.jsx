@@ -10,6 +10,8 @@ import RemessasDataTable from '../columns';
 import { listarRemessas } from '@/lib/api';
 import { REMESSAS_ALTERADAS } from '@/lib/eventos';
 import { filtrosDaTela, ordemDaTela } from '@/lib/exportar';
+import { diaDeData } from '@/lib/relatorio';
+import { selecaoDaTela } from '@/lib/relatorio-escolhas';
 import { relatorioListaRemessas } from '../exportar-remessas';
 import { ORIGENS } from '@/lib/remessas-textos';
 
@@ -68,6 +70,30 @@ export default function RemessasSection() {
     });
   }
 
+  // Item 18c: a janela "Gerar relatório" (formato em lib/relatorio-escolhas.js),
+  // começando com os filtros da tela.
+  const janela = {
+    tela: 'Remessas',
+    linhas: remessas,
+    tabelaRef,
+    filtros: [
+      {
+        id: 'origem',
+        rotulo: 'Origem',
+        opcoes: ORIGENS,
+        valor: (r) => r.origem,
+        inicial: selecaoDaTela(origem, TODAS),
+      },
+    ],
+    busca: { texto: busca, dica: 'material ou descrição' },
+    periodo: [
+      { value: 'data_recebimento', label: 'Recebida em', dia: (r) => diaDeData(r.data_recebimento) },
+    ],
+    ordens: ORDER_BY,
+    ordemInicial: sorted[0],
+    montar: (linhas, opcoes) => relatorioListaRemessas(linhas, opcoes),
+  };
+
   const handleOrderByChange = (columnId) => {
     if (columnId) {
       setSorted(([atual]) => [{ id: columnId, desc: atual?.desc ?? false }]);
@@ -114,7 +140,7 @@ export default function RemessasSection() {
             {remessas.length} {remessas.length === 1 ? 'remessa' : 'remessas'} · {totalDisponivel}{' '}
             itens disponíveis no estoque
           </span>
-          <BotaoExportar montarRelatorio={montarRelatorio} />
+          <BotaoExportar montarRelatorio={montarRelatorio} janela={janela} />
         </div>
 
         {erro && (

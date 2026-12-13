@@ -11,6 +11,9 @@ import EmprestimoDetalhesDialog from './emprestimo-detalhes-dialog';
 import { listarEmprestimos } from '@/lib/api';
 import { EMPRESTIMOS_ALTERADOS } from '@/lib/eventos';
 import { filtrosDaTela, ordemDaTela } from '@/lib/exportar';
+import { diaDeData, diaDeDataHora } from '@/lib/relatorio';
+import { selecaoDaTela } from '@/lib/relatorio-escolhas';
+import { CURSOS } from '@/lib/alunos-textos';
 import { SITUACOES } from '../emprestimos-textos';
 import { relatorioListaEmprestimos } from '../relatorio-emprestimos';
 
@@ -72,6 +75,43 @@ export default function EmprestimosSection() {
     });
   }
 
+  // Item 18c: a janela "Gerar relatório" (formato em lib/relatorio-escolhas.js),
+  // começando com os filtros da tela. Tem também o curso do aluno e 3 datas
+  // para o período.
+  const janela = {
+    tela: 'Empréstimos',
+    linhas: emprestimos,
+    tabelaRef,
+    filtros: [
+      {
+        id: 'situacao',
+        rotulo: 'Situação',
+        opcoes: FILTRO_SITUACAO.filter((o) => o.value !== TODAS),
+        valor: (e) => e.situacao,
+        inicial: selecaoDaTela(filtroSituacao, TODAS),
+      },
+      {
+        id: 'curso',
+        rotulo: 'Curso do aluno',
+        opcoes: CURSOS,
+        valor: (e) => e.aluno_detalhes?.curso ?? null,
+      },
+    ],
+    busca: { texto: busca, dica: 'aluno, RM ou notebook' },
+    periodo: [
+      { value: 'data_entrega', label: 'Emprestado em', dia: (e) => diaDeDataHora(e.data_entrega) },
+      {
+        value: 'previsao_devolucao',
+        label: 'Devolver até',
+        dia: (e) => diaDeData(e.previsao_devolucao),
+      },
+      { value: 'data_devolucao', label: 'Devolvido em', dia: (e) => diaDeDataHora(e.data_devolucao) },
+    ],
+    ordens: ORDER_BY,
+    ordemInicial: sorted[0],
+    montar: (linhas, opcoes) => relatorioListaEmprestimos(linhas, opcoes),
+  };
+
   const handleOrderByChange = (columnId) => {
     if (columnId) {
       setSorted(([atual]) => [{ id: columnId, desc: atual?.desc ?? false }]);
@@ -118,7 +158,7 @@ export default function EmprestimosSection() {
             {contar('EM_ANDAMENTO')} em andamento · {contar('ATRASADO')} atrasado(s) ·{' '}
             {contar('DEVOLVIDO')} devolvido(s)
           </span>
-          <BotaoExportar montarRelatorio={montarRelatorio} />
+          <BotaoExportar montarRelatorio={montarRelatorio} janela={janela} />
         </div>
 
         {erro && (
