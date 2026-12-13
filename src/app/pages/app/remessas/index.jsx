@@ -13,8 +13,8 @@ export default function RemessasPage() {
         <div className="flex flex-1 flex-col min-w-0 w-full h-full">
           <Header headerTitle={'Remessas'} />
           <main className="flex-1 overflow-y-hidden">
-            <div className="px-6 pt-6 space-y-6">
-              <div className="flex items-center justify-between">
+            <div className="px-6 pt-6 space-y-6 max-md:px-4 max-md:pt-4">
+              <div className="flex items-center justify-between max-md:flex-col max-md:items-stretch max-md:gap-3">
                 <div>
                   <h3 className="font-semibold text-xl">Gerenciamento de Remessas</h3>
                   <p className="text-sm line text-muted-foreground">

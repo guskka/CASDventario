@@ -16,7 +16,7 @@ export default function AppearancePage() {
         <AppSidebar />
         <div className="flex flex-1 flex-col min-w-0 w-full h-full">
           <Header headerTitle={"Aparência"} AccountName={user} AccountPosition={roles[0].label} />
-          <main className="flex-1 px-6 pt-6">
+          <main className="flex-1 px-6 pt-6 max-md:px-4 max-md:pt-4">
             <div className="space-y-6">
               <div className="flex flex-col">
                 <h3 className="font-semibold text-xl">Preferência de tema</h3>

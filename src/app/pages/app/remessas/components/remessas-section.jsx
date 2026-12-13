@@ -110,10 +110,10 @@ export default function RemessasSection() {
 
   return (
     <div className="rounded-md border-2">
-      <div className="flex items-center justify-between rounded-t-md px-4 w-full h-16 bg-card">
+      <div className="flex items-center justify-between rounded-t-md px-4 w-full h-16 bg-card max-md:h-auto max-md:flex-col max-md:items-stretch max-md:gap-2 max-md:py-3">
         <h4 className="font-semibold text-lg">Remessas</h4>
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 max-md:w-full">
           <FiltroSelect
             items={ORDER_BY}
             value={sorted[0]?.id}
@@ -121,7 +121,7 @@ export default function RemessasSection() {
             dica="Ordenar por"
           />
           <BotaoDirecaoOrdem desc={sorted[0]?.desc} onToggle={inverterOrdem} />
-          <InputGroup className="ml-2">
+          <InputGroup className="ml-2 max-md:ml-0 max-md:min-w-0 max-md:flex-1">
             <InputGroupInput
               placeholder="Buscar por material ou descrição..."
               value={busca}

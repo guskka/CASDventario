@@ -22,9 +22,9 @@ export default function AdmUserManagement() {
             AccountPosition={roles[0].label}
           />
           <main className="flex-1 overflow-y-hidden">
-            <div className="px-6 pt-6 space-y-6">
+            <div className="px-6 pt-6 space-y-6 max-md:px-4 max-md:pt-4">
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between max-md:flex-col max-md:items-stretch max-md:gap-3">
                   <div>
                     <h3 className="font-semibold text-xl">
                       Gerenciamento de Administradores

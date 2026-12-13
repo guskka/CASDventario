@@ -89,10 +89,10 @@ export default function AdminsSection({ title }) {
 
   return (
     <div className="rounded-md border-2">
-      <div className="flex items-center justify-between rounded-t-md px-4 w-full h-16 bg-card">
+      <div className="flex items-center justify-between rounded-t-md px-4 w-full h-16 bg-card max-md:h-auto max-md:flex-col max-md:items-stretch max-md:gap-2 max-md:py-3">
         <h4 className="font-semibold text-lg">{title}</h4>
 
-        <div className="flex gap-4">
+        <div className="flex gap-4 max-md:w-full max-md:gap-2">
           <div className="flex gap-2">
             <Select
               items={ORDER_BY}
@@ -118,7 +118,7 @@ export default function AdminsSection({ title }) {
             </Select>
             <BotaoDirecaoOrdem desc={sorted[0]?.desc} onToggle={inverterOrdem} />
           </div>
-          <div className="flex space-x-2 transition-all ease-in-out">
+          <div className="flex space-x-2 transition-all ease-in-out max-md:min-w-0 max-md:flex-1">
             <InputGroup>
               <InputGroupInput
                 placeholder={`Buscar ${title.toLowerCase()}...`}

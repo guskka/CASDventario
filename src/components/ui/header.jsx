@@ -43,11 +43,11 @@ export default function Header({ headerTitle, AccountName, AccountPosition }) {
   const avatarUrl = urlAvatar(nome, usuario?.url_foto);
 
   return (
-    <header className="flex items-center justify-between w-full h-24 px-6 border-b">
-      <div className="flex gap-4">
+    <header className="flex items-center justify-between w-full h-24 px-6 border-b max-md:h-16 max-md:px-4">
+      <div className="flex gap-4 max-md:min-w-0">
         <SidebarTrigger className="-mr-1" />
         <Separator orientation="vertical" />
-        <h2 className="font-semibold text-xl">{headerTitle}</h2>
+        <h2 className="font-semibold text-xl max-md:truncate max-md:text-lg">{headerTitle}</h2>
       </div>
       <div className="flex items-center gap-2">
         <DropdownMenu>

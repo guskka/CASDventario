@@ -39,7 +39,7 @@ export default function DashboardPage() {
         <div className="flex flex-1 flex-col min-w-0 w-full h-full">
           <Header headerTitle={'Dashboard'} />
           <main className="flex-1 overflow-y-auto">
-            <div className="px-6 py-6 space-y-6">
+            <div className="px-6 py-6 space-y-6 max-md:px-4 max-md:py-4">
               <div>
                 <h3 className="font-semibold text-xl">Dashboard</h3>
                 <p className="text-sm text-muted-foreground">

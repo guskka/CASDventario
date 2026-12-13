@@ -22,7 +22,7 @@ export default function EntregasPage() {
           <main className="flex-1 overflow-y-hidden">
             {/* pb-28: o aviso com "Desfazer" fica no canto de baixo por alguns
                 segundos; o espaço extra deixa rolar a paginação para cima dele. */}
-            <div className="px-6 pt-6 pb-28 space-y-6">
+            <div className="px-6 pt-6 pb-28 space-y-6 max-md:px-4 max-md:pt-4">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h3 className="font-semibold text-xl">Entrega de Kits e Livros</h3>
