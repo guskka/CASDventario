@@ -70,6 +70,10 @@ export const AREAS_LOG = [
       { value: 'editou_remessa', label: 'Editou remessa' },
       { value: 'excluiu_remessa', label: 'Excluiu remessa' },
       { value: 'cadastrou_material', label: 'Cadastrou tipo de material' },
+      { value: 'editou_material', label: 'Editou tipo de material' },
+      { value: 'inativou_material', label: 'Inativou tipo de material' },
+      { value: 'reativou_material', label: 'Reativou tipo de material' },
+      { value: 'excluiu_material', label: 'Excluiu tipo de material' },
     ],
   },
   {

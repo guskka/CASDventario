@@ -4,10 +4,10 @@ import Header from '@/components/ui/header';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/app-sidebar';
 import { buttonVariants } from '@/components/ui/button';
-import EstoqueSection from './components/estoque-section';
+import EstoqueTabs from './components/estoque-tabs';
 
 // Página Estoque (item 10 do PLAN.md): quanto há de cada livro ou kit.
-// Antigo item "Livros" do menu (decisão D9).
+// Antigo item "Livros" do menu (decisão D9). Item C: aba "Tipos de material".
 export default function EstoquePage() {
   return (
     <SidebarProvider>
@@ -16,20 +16,21 @@ export default function EstoquePage() {
         <div className="flex flex-1 flex-col min-w-0 w-full h-full">
           <Header headerTitle={'Estoque'} />
           <main className="flex-1 overflow-y-hidden">
-            <div className="px-6 pt-6 space-y-6">
+            <div className="px-6 pt-6 space-y-3">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="font-semibold text-xl">Estoque de livros e kits</h3>
                   <p className="text-sm line text-muted-foreground">
                     Quanto chegou, quanto já foi entregue e quanto ainda há de cada material,
-                    somando todas as remessas.
+                    somando todas as remessas. Na aba Tipos de material, renomeie ou inative os
+                    tipos.
                   </p>
                 </div>
                 <Link to="/remessas" className={buttonVariants({ variant: 'secondary', size: 'lg' })}>
                   Ver remessas
                 </Link>
               </div>
-              <EstoqueSection />
+              <EstoqueTabs />
             </div>
           </main>
         </div>
