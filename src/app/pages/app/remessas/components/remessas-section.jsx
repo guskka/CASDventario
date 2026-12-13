@@ -85,7 +85,14 @@ export default function RemessasSection() {
         inicial: selecaoDaTela(origem, TODAS),
       },
     ],
-    busca: { texto: busca, dica: 'material ou descrição' },
+    busca: {
+      texto: busca,
+      dica: 'material ou descrição',
+      sugestoes: (r) => [
+        { texto: r.descricao, detalhe: 'descrição' },
+        ...r.itens.map((i) => ({ texto: i.material, detalhe: 'material' })),
+      ],
+    },
     periodo: [
       { value: 'data_recebimento', label: 'Recebida em', dia: (r) => diaDeData(r.data_recebimento) },
     ],

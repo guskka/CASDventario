@@ -155,7 +155,11 @@ export default function AlunosSection() {
       },
     ],
     inativo: { filtro: 'status', valor: 'INATIVO' },
-    busca: { texto: busca, dica: 'nome, RM ou email' },
+    busca: {
+      texto: busca,
+      dica: 'nome, RM ou email',
+      sugestoes: (a) => [{ texto: a.nome_completo, detalhe: `RM ${a.rm_aluno}` }],
+    },
     periodo: [{ value: 'criado_em', label: 'Cadastrado em', dia: (a) => diaDeDataHora(a.criado_em) }],
     ordens: ORDER_BY,
     ordemInicial: sorted[0],

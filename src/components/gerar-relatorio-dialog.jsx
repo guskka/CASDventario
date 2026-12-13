@@ -17,24 +17,34 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import BotaoDirecaoOrdem from '@/components/botao-direcao-ordem';
+import CampoBuscaSugestoes from '@/components/campo-busca-sugestoes';
 import CampoSelect from '@/components/campo-select';
 import { baixarExcel, baixarPdf } from '@/lib/relatorio';
 import {
   colunasDaJanela,
+  colunasDoFormato,
+  colunasRetiradas,
   escolhasIniciais,
   filtrosDoRelatorio,
   linhasDoRelatorio,
   problemaNasEscolhas,
+  semColunas,
   semFiltros,
-  soComColunas,
+  sugestoesDaBusca,
   textoDaOrdem,
 } from '@/lib/relatorio-escolhas';
 
 // Item 18c: janela "Gerar relatório", aberta pelo menu Exportar das listas.
-// A pessoa escolhe os filtros (vários valores de uma vez), um período, a
-// ordem e as colunas, e baixa em PDF ou Excel. Começa com os filtros da tela.
+// A pessoa escolhe o formato (PDF ou Excel), os filtros (vários valores de uma
+// vez), a busca (com sugestões enquanto digita), um período, a ordem e as
+// colunas do formato escolhido. Começa em PDF, com os filtros da tela.
 // As regras ficam em lib/relatorio-escolhas.js (lá está o formato de "janela").
 // A janela é montada de novo a cada abertura (key no BotaoExportar).
+
+const FORMATOS = [
+  { label: 'PDF', value: 'pdf' },
+  { label: 'Excel', value: 'excel' },
+];
 
 function Secao({ titulo, children }) {
   return (
@@ -98,11 +108,12 @@ export default function GerarRelatorioDialog({ janela, aberta, onOpenChange }) {
 
   const problema = problemaNasEscolhas(janela, escolhas);
   const resultado = problema ? null : linhasDoRelatorio(janela, escolhas);
-  const colunasFora = (colunas ?? [])
-    .filter((c) => !c.fixa && !escolhas.colunas.includes(c.titulo))
-    .map((c) => c.titulo);
+  const pdf = escolhas.formato === 'pdf';
+  const nomeFormato = pdf ? 'PDF' : 'Excel';
+  const colunasDaVez = colunasDoFormato(colunas ?? [], escolhas.formato);
+  const colunasFora = colunasRetiradas(colunas ?? [], escolhas);
 
-  async function baixar(formato) {
+  async function baixar() {
     setErro('');
     setGerando(true);
     try {
@@ -114,14 +125,14 @@ export default function GerarRelatorioDialog({ janela, aberta, onOpenChange }) {
         inativosEscondidos: resultado.inativosEscondidos,
       });
       const relatorio = {
-        ...soComColunas(base, escolhas.colunas),
+        ...semColunas(base, colunasFora),
         titulo: escolhas.titulo.trim() || base.titulo,
         descricao: `Relatório gerado na tela ${janela.tela}, com os filtros escolhidos${ordem ? ` (ordem: ${ordem})` : ''}.`,
       };
-      await (formato === 'pdf' ? baixarPdf(relatorio) : baixarExcel(relatorio));
+      await (pdf ? baixarPdf(relatorio) : baixarExcel(relatorio));
       toast.add({
         type: 'success',
-        description: `"${relatorio.titulo}" baixado em ${formato === 'pdf' ? 'PDF' : 'Excel'}.`,
+        description: `"${relatorio.titulo}" baixado em ${nomeFormato}.`,
       });
     } catch (err) {
       setErro(`Não foi possível gerar o relatório: ${err.message}`);
@@ -146,15 +157,24 @@ export default function GerarRelatorioDialog({ janela, aberta, onOpenChange }) {
         </DialogHeader>
 
         <div className="space-y-5">
-          <div className="space-y-2">
-            <Label htmlFor="relatorio-titulo">Título do relatório</Label>
-            <Input
-              id="relatorio-titulo"
-              maxLength={80}
-              placeholder={tituloPadrao}
-              value={escolhas.titulo}
-              onChange={(e) => mudar({ titulo: e.target.value })}
+          <div className="grid gap-4 sm:grid-cols-[11rem_1fr]">
+            <CampoSelect
+              id="relatorio-formato"
+              label="Formato do arquivo"
+              opcoes={FORMATOS}
+              valor={escolhas.formato}
+              onChange={(formato) => formato && mudar({ formato })}
             />
+            <div className="space-y-2">
+              <Label htmlFor="relatorio-titulo">Título do relatório</Label>
+              <Input
+                id="relatorio-titulo"
+                maxLength={80}
+                placeholder={tituloPadrao}
+                value={escolhas.titulo}
+                onChange={(e) => mudar({ titulo: e.target.value })}
+              />
+            </div>
           </div>
 
           <div className="flex items-center justify-between gap-2">
@@ -185,15 +205,14 @@ export default function GerarRelatorioDialog({ janela, aberta, onOpenChange }) {
           ))}
 
           {janela.busca && (
-            <div className="space-y-2">
-              <Label htmlFor="relatorio-busca">Busca</Label>
-              <Input
-                id="relatorio-busca"
-                placeholder={`Buscar por ${janela.busca.dica}...`}
-                value={escolhas.busca}
-                onChange={(e) => mudar({ busca: e.target.value })}
-              />
-            </div>
+            <CampoBuscaSugestoes
+              id="relatorio-busca"
+              label="Busca"
+              placeholder={`Buscar por ${janela.busca.dica}...`}
+              valor={escolhas.busca}
+              onChange={(busca) => mudar({ busca })}
+              sugestoes={sugestoesDaBusca(janela, escolhas)}
+            />
           )}
 
           {janela.periodo && (
@@ -258,14 +277,14 @@ export default function GerarRelatorioDialog({ janela, aberta, onOpenChange }) {
             />
           </div>
 
-          <Secao titulo="Colunas">
+          <Secao titulo={`Colunas do ${nomeFormato}`}>
             {!colunas && !erro && (
               <p className="text-sm text-muted-foreground">Carregando as colunas...</p>
             )}
             {colunas && (
               <>
                 <div className="grid gap-x-5 gap-y-2 sm:grid-cols-2">
-                  {colunas.map((c) => (
+                  {colunasDaVez.map((c) => (
                     <Caixinha
                       key={c.titulo}
                       marcado={c.fixa || escolhas.colunas.includes(c.titulo)}
@@ -274,8 +293,6 @@ export default function GerarRelatorioDialog({ janela, aberta, onOpenChange }) {
                     >
                       {c.titulo}
                       {c.fixa && <span className="text-muted-foreground"> (sempre entra)</span>}
-                      {c.soExcel && <span className="text-muted-foreground"> (só no Excel)</span>}
-                      {c.soPdf && <span className="text-muted-foreground"> (só no PDF)</span>}
                     </Caixinha>
                   ))}
                 </div>
@@ -290,8 +307,9 @@ export default function GerarRelatorioDialog({ janela, aberta, onOpenChange }) {
                   </Button>
                 )}
                 <p className="text-xs text-muted-foreground">
-                  Os cartões e os gráficos do resumo que usam uma coluna retirada também saem do
-                  arquivo.
+                  {pdf
+                    ? 'Os cartões do resumo que usam uma coluna retirada também saem do arquivo.'
+                    : 'Os cartões, as tabelas e os gráficos da aba Resumo que usam uma coluna retirada também saem do arquivo.'}
                 </p>
               </>
             )}
@@ -313,13 +331,9 @@ export default function GerarRelatorioDialog({ janela, aberta, onOpenChange }) {
           </div>
           <DialogFooter className="mx-0 mb-0">
             <DialogClose render={<Button variant="outline">Fechar</Button>} />
-            <Button variant="outline" disabled={!pronto} onClick={() => baixar('pdf')}>
-              <FilePdfIcon />
-              {gerando ? 'Gerando...' : 'Baixar em PDF'}
-            </Button>
-            <Button disabled={!pronto} onClick={() => baixar('excel')}>
-              <FileXlsIcon />
-              {gerando ? 'Gerando...' : 'Baixar em Excel'}
+            <Button disabled={!pronto} onClick={baixar}>
+              {pdf ? <FilePdfIcon /> : <FileXlsIcon />}
+              {gerando ? 'Gerando...' : `Baixar em ${nomeFormato}`}
             </Button>
           </DialogFooter>
         </div>

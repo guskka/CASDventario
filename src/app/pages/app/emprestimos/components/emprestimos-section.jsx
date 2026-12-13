@@ -97,7 +97,14 @@ export default function EmprestimosSection() {
         valor: (e) => e.aluno_detalhes?.curso ?? null,
       },
     ],
-    busca: { texto: busca, dica: 'aluno, RM ou notebook' },
+    busca: {
+      texto: busca,
+      dica: 'aluno, RM ou notebook',
+      sugestoes: (e) => [
+        { texto: e.aluno, detalhe: `RM ${e.rm_aluno}` },
+        { texto: e.notebook, detalhe: 'notebook' },
+      ],
+    },
     periodo: [
       { value: 'data_entrega', label: 'Emprestado em', dia: (e) => diaDeDataHora(e.data_entrega) },
       {

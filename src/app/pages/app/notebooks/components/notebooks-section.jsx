@@ -116,7 +116,11 @@ export default function NotebooksSection() {
       },
     ],
     inativo: { filtro: 'status', valor: 'INATIVO' },
-    busca: { texto: busca, dica: 'modelo, processador...' },
+    busca: {
+      texto: busca,
+      dica: 'modelo, processador...',
+      sugestoes: (nb) => [{ texto: nb.modelo }],
+    },
     periodo: [
       { value: 'criado_em', label: 'Cadastrado em', dia: (nb) => diaDeDataHora(nb.criado_em) },
     ],

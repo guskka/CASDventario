@@ -128,7 +128,7 @@ export default function EstoqueSection() {
         valor: (g) => (g.qtd_disponivel > 0 ? 'COM_SALDO' : 'ESGOTADO'),
       },
     ],
-    busca: { texto: busca, dica: 'material' },
+    busca: { texto: busca, dica: 'material', sugestoes: (g) => [{ texto: g.nome }] },
     ordens: ORDER_BY,
     ordemInicial: sorted[0],
     montar: (linhas, opcoes) => relatorioEstoque(linhas, opcoes),

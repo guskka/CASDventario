@@ -9,7 +9,10 @@
 //            caixinhas de marcar; inicial = os valores marcados ao abrir (sem = todos)
 //   inativo (opcional): { filtro: 'status', valor: 'INATIVO' }, nas telas que
 //            escondem os inativos (para o cartão "Inativos fora da lista")
-//   busca: { texto, dica }             a busca da tela e o que ela procura
+//   busca: { texto, dica, sugestoes(linha) }
+//            a busca da tela, o que ela procura e o que sugerir enquanto a
+//            pessoa digita: [{ texto, detalhe? }] de cada linha (ex.: o nome
+//            do aluno e "RM 2026001"); escolher uma sugestão põe o texto na busca
 //   periodo (opcional): [{ value, label, dia(linha) }], as datas que dá para
 //            usar; dia() devolve a data como meia-noite em UTC (diaDeData/diaDeDataHora)
 //   ordens: [{ label, value }]         as mesmas opções do "Ordenar por" da tela
@@ -21,9 +24,10 @@
 // Escolhas: o que a pessoa marcou na janela
 // ---------------------------------------------------------------------------
 
-// Como a janela começa: com os filtros da tela e todas as colunas.
+// Como a janela começa: em PDF, com os filtros da tela e todas as colunas.
 export function escolhasIniciais(janela, colunas = []) {
   return {
+    formato: 'pdf',
     titulo: '',
     filtros: Object.fromEntries(
       janela.filtros.map((f) => [f.id, f.inicial ?? f.opcoes.map((o) => o.value)]),
@@ -35,7 +39,8 @@ export function escolhasIniciais(janela, colunas = []) {
   };
 }
 
-// "Limpar filtros": tudo marcado, sem busca e sem período (título, ordem e colunas ficam).
+// "Limpar filtros": tudo marcado, sem busca e sem período (formato, título,
+// ordem e colunas ficam).
 export function semFiltros(janela, escolhas) {
   return {
     ...escolhas,
@@ -85,10 +90,11 @@ function passamNaBusca(janela, linhas, texto) {
   return texto && tabela ? tabela.passamNaBusca(linhas, texto) : linhas;
 }
 
-// Linhas que passam pelas escolhas. ignorar = id de um filtro que não vale.
+// Linhas que passam pelas escolhas. ignorar = id de um filtro que não vale;
+// comBusca: false = sem aplicar a busca (para as sugestões).
 // Filtro com todas as opções marcadas não tira nada (nem linha sem o valor,
 // como empréstimo de aluno sem curso).
-function filtrar(janela, escolhas, ignorar) {
+function filtrar(janela, escolhas, { ignorar, comBusca = true } = {}) {
   const valem = janela.filtros.filter(
     (f) => f.id !== ignorar && (escolhas.filtros[f.id]?.length ?? 0) < f.opcoes.length,
   );
@@ -97,7 +103,7 @@ function filtrar(janela, escolhas, ignorar) {
       valem.every((f) => escolhas.filtros[f.id].includes(f.valor(linha))) &&
       passaNoPeriodo(linha, janela, escolhas.periodo),
   );
-  return passamNaBusca(janela, filtradas, escolhas.busca.trim());
+  return comBusca ? passamNaBusca(janela, filtradas, escolhas.busca.trim()) : filtradas;
 }
 
 // Compara dois valores de uma coluna: números como números, texto em ordem
@@ -140,10 +146,49 @@ export function linhasDoRelatorio(janela, escolhas) {
     !mostrarInativos &&
     filtro.opcoes.every((o) => o.value === inativo.valor || marcados.includes(o.value));
   const inativosEscondidos = soEscondeuInativos
-    ? filtrar(janela, escolhas, inativo.filtro).filter((l) => filtro.valor(l) === inativo.valor)
-        .length
+    ? filtrar(janela, escolhas, { ignorar: inativo.filtro }).filter(
+        (l) => filtro.valor(l) === inativo.valor,
+      ).length
     : 0;
   return { linhas, mostrarInativos, inativosEscondidos };
+}
+
+// ---------------------------------------------------------------------------
+// Sugestões do campo Busca
+// ---------------------------------------------------------------------------
+
+// Para comparar sem ligar para acento e maiúscula ("joao" acha "João").
+function semAcento(texto) {
+  return String(texto ?? '')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+}
+
+// O que sugerir enquanto a pessoa digita na Busca: as sugestões (nome do
+// aluno, do notebook, do material...) das linhas que passam pelos outros
+// filtros e que têm o texto digitado no texto ou no detalhe, sem repetir.
+// Primeiro as que têm uma palavra começando pelo texto, depois em ordem
+// alfabética. Até "maximo" sugestões; sem texto, nenhuma.
+export function sugestoesDaBusca(janela, escolhas, maximo = 8) {
+  const termo = semAcento(escolhas.busca.trim());
+  const sugerir = janela.busca?.sugestoes;
+  if (!termo || !sugerir) return [];
+
+  const achadas = new Map();
+  for (const linha of filtrar(janela, escolhas, { comBusca: false })) {
+    for (const { texto, detalhe } of sugerir(linha)) {
+      if (!texto) continue;
+      const chave = `${texto}\n${detalhe ?? ''}`;
+      if (achadas.has(chave) || !semAcento(`${texto} ${detalhe ?? ''}`).includes(termo)) continue;
+      const comeca = ` ${semAcento(texto)}`.includes(` ${termo}`);
+      achadas.set(chave, { texto, detalhe, comeca });
+    }
+  }
+  return [...achadas.values()]
+    .sort((a, b) => b.comeca - a.comeca || compararValores(a.texto, b.texto))
+    .slice(0, maximo)
+    .map(({ texto, detalhe }) => (detalhe ? { texto, detalhe } : { texto }));
 }
 
 // ---------------------------------------------------------------------------
@@ -208,11 +253,25 @@ export function colunasDaJanela(relatorio) {
   }));
 }
 
-// O relatório só com as colunas escolhidas (pelo título). Os cartões, tabelas
+// As colunas que existem no formato escolhido: as "só no Excel" não
+// aparecem quando o formato é PDF, e as "só no PDF" quando é Excel.
+export function colunasDoFormato(colunas, formato) {
+  return colunas.filter((c) => (formato === 'excel' ? !c.soPdf : !c.soExcel));
+}
+
+// Os títulos das colunas que a pessoa tirou, só do formato escolhido (uma
+// coluna "só no Excel" desmarcada não muda nada no PDF).
+export function colunasRetiradas(colunas, escolhas) {
+  return colunasDoFormato(colunas, escolhas.formato)
+    .filter((c) => !c.fixa && !escolhas.colunas.includes(c.titulo))
+    .map((c) => c.titulo);
+}
+
+// O relatório sem as colunas retiradas (pelo título). Os cartões, tabelas
 // e gráficos do resumo que usam uma coluna retirada saem junto.
-export function soComColunas(relatorio, titulos) {
-  const escolhidas = new Set(titulos);
-  const colunas = relatorio.colunas.filter((c, i) => i === 0 || escolhidas.has(c.titulo));
+export function semColunas(relatorio, retiradas) {
+  const fora = new Set(retiradas);
+  const colunas = relatorio.colunas.filter((c, i) => i === 0 || !fora.has(c.titulo));
   const chaves = new Set(colunas.map((c) => c.chave).filter(Boolean));
   const tem = (chave) => chave === undefined || chaves.has(chave);
   const contasServem = (conta) => !conta || [].concat(conta).every((c) => tem(c.coluna));
