@@ -153,7 +153,7 @@ export default function ProfilePage() {
         <AppSidebar />
         <div className="flex flex-1 flex-col min-w-0 w-full h-full">
           <Header headerTitle={"Perfil"} />
-          <main className="flex-1 p-6">
+          <main className="flex-1 p-6 max-md:p-4">
             <div className="space-y-6">
               <div className="flex flex-col">
                 <h3 className="font-semibold text-xl">Informações do perfil</h3>
@@ -162,7 +162,7 @@ export default function ProfilePage() {
                 </p>
                 {erro && <p className="mt-2 text-sm text-destructive">{erro}</p>}
               </div>
-              <form className="flex gap-12" onSubmit={salvarPerfil}>
+              <form className="flex gap-12 max-md:flex-col-reverse max-md:gap-2" onSubmit={salvarPerfil}>
                 <FieldGroup>
                   <Field>
                     <FieldLabel htmlFor="name">Nome</FieldLabel>
@@ -246,7 +246,7 @@ export default function ProfilePage() {
                     </Button>
                   </Field>
                 </FieldGroup>
-                <div className="relative mx-16 inline-flex flex-col items-start">
+                <div className="relative mx-16 inline-flex flex-col items-start max-md:mx-auto max-md:items-center max-md:text-center">
                   <Avatar className="w-56 h-56">
                     <AvatarImage
                       src={avatarUrl}

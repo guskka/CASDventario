@@ -88,24 +88,25 @@ export default function EmprestimoDetalhesDialog({ emprestimo, onFechar }) {
               <dd>{STATUS_NOTEBOOK[emprestimo.status_notebook] ?? emprestimo.status_notebook}</dd>
             </dl>
 
+            {/* whitespace-normal: no celular (item 40) o texto quebra em vez de alargar a janela */}
             <div className="rounded-md border">
               <Table>
                 <TableHeader className="bg-card">
                   <TableRow>
-                    <TableHead className="font-bold">Parte</TableHead>
-                    <TableHead className="font-bold">Na saída</TableHead>
-                    {volta && <TableHead className="font-bold">Na devolução</TableHead>}
+                    <TableHead className="font-bold whitespace-normal">Parte</TableHead>
+                    <TableHead className="font-bold whitespace-normal">Na saída</TableHead>
+                    {volta && <TableHead className="font-bold whitespace-normal">Na devolução</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {PARTES_CHECKLIST.map((parte) => (
                     <TableRow key={parte.chave}>
-                      <TableCell className="font-medium">{parte.label}</TableCell>
-                      <TableCell>
+                      <TableCell className="font-medium whitespace-normal">{parte.label}</TableCell>
+                      <TableCell className="whitespace-normal">
                         <Estado valor={saida?.[parte.coluna]} />
                       </TableCell>
                       {volta && (
-                        <TableCell>
+                        <TableCell className="whitespace-normal">
                           <Estado
                             valor={volta[parte.coluna]}
                             mudou={volta[parte.coluna] !== saida?.[parte.coluna]}

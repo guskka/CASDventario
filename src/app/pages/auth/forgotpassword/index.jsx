@@ -35,7 +35,7 @@ export default function ForgotPassword() {
   return (
     <div className="h-screen flex flex-col font-geist">
       <div className="flex flex-1">
-        <aside className="flex items-center justify-center w-1/2 bg-primary">
+        <aside className="flex items-center justify-center w-1/2 bg-primary max-md:hidden">
           <img
             className="w-72 select-none"
             src={LogoWhite}
@@ -43,7 +43,7 @@ export default function ForgotPassword() {
           />
         </aside>
         <main className="flex flex-1 items-center justify-center">
-          <form onSubmit={handleSubmit} className="flex flex-col w-full px-32 space-y-6">
+          <form onSubmit={handleSubmit} className="flex flex-col w-full px-32 space-y-6 max-md:px-6">
             <div className="flex flex-col space-y-3 items-center">
               <img
                 className="w-42 select-none dark:hidden"

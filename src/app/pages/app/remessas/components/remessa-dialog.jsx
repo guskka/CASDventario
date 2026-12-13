@@ -77,6 +77,19 @@ function linhaVazia() {
 // dados da chegada + lista de materiais (tipo, volume, ano, quantidade).
 // Item 34: só aparecem os tipos da origem escolhida (e, na edição, os que a
 // remessa já tinha). Um tipo novo é cadastrado com a origem da remessa.
+// No celular (item 40) cada material vira um bloco, e cada campo mostra o
+// próprio rótulo; no computador, os rótulos ficam numa linha só, em cima.
+function CampoDaLinha({ rotulo, className = '', children }) {
+  return (
+    <div className={`flex min-w-0 flex-col gap-1 ${className}`}>
+      <span aria-hidden="true" className="hidden text-xs text-muted-foreground max-md:block">
+        {rotulo}
+      </span>
+      {children}
+    </div>
+  );
+}
+
 export default function RemessaDialog({ remessa }) {
   const editando = Boolean(remessa);
 
@@ -302,7 +315,7 @@ export default function RemessaDialog({ remessa }) {
               <Label>
                 Materiais<span className="text-destructive">*</span>
               </Label>
-              <div className="grid grid-cols-[1fr_8rem_6rem_7rem_2.25rem] gap-2 text-xs text-muted-foreground">
+              <div className="grid grid-cols-[1fr_8rem_6rem_7rem_2.25rem] gap-2 text-xs text-muted-foreground max-md:hidden">
                 <span>Tipo de material</span>
                 <span>Volume</span>
                 <span>Ano letivo</span>
@@ -313,45 +326,56 @@ export default function RemessaDialog({ remessa }) {
                 const travado = item.entregue > 0; // já teve entregas: só a quantidade muda
                 return (
                   <div key={item.chave} className="space-y-1">
-                    <div className="grid grid-cols-[1fr_8rem_6rem_7rem_2.25rem] items-center gap-2">
-                      <SelectLinha
-                        rotulo={`Tipo do material ${indice + 1}`}
-                        opcoes={opcoesMaterial}
-                        valor={item.materialId}
-                        onChange={(valor) => alterarItem(item.chave, 'materialId', valor)}
-                        placeholder={origem ? 'Selecione' : 'Escolha a origem'}
-                        disabled={travado || !origem}
-                      />
-                      <SelectLinha
-                        rotulo={`Volume do material ${indice + 1}`}
-                        opcoes={VOLUMES}
-                        valor={item.volume}
-                        onChange={(valor) => alterarItem(item.chave, 'volume', valor)}
-                        disabled={travado}
-                      />
-                      <Input
-                        aria-label={`Ano letivo do material ${indice + 1}`}
-                        type="number"
-                        min="1901"
-                        max="2155"
-                        required
-                        disabled={travado}
-                        value={item.anoLetivo}
-                        onChange={(e) => alterarItem(item.chave, 'anoLetivo', e.target.value)}
-                      />
-                      <Input
-                        aria-label={`Quantidade do material ${indice + 1}`}
-                        type="number"
-                        min={Math.max(1, item.entregue)}
-                        required
-                        value={item.quantidade}
-                        onChange={(e) => alterarItem(item.chave, 'quantidade', e.target.value)}
-                      />
+                    <div className="grid grid-cols-[1fr_8rem_6rem_7rem_2.25rem] items-center gap-2 max-md:grid-cols-[1.4fr_1fr_1fr] max-md:items-end max-md:rounded-md max-md:border max-md:p-2">
+                      <CampoDaLinha
+                        rotulo="Tipo de material"
+                        className="max-md:order-first max-md:col-span-2"
+                      >
+                        <SelectLinha
+                          rotulo={`Tipo do material ${indice + 1}`}
+                          opcoes={opcoesMaterial}
+                          valor={item.materialId}
+                          onChange={(valor) => alterarItem(item.chave, 'materialId', valor)}
+                          placeholder={origem ? 'Selecione' : 'Escolha a origem'}
+                          disabled={travado || !origem}
+                        />
+                      </CampoDaLinha>
+                      <CampoDaLinha rotulo="Volume">
+                        <SelectLinha
+                          rotulo={`Volume do material ${indice + 1}`}
+                          opcoes={VOLUMES}
+                          valor={item.volume}
+                          onChange={(valor) => alterarItem(item.chave, 'volume', valor)}
+                          disabled={travado}
+                        />
+                      </CampoDaLinha>
+                      <CampoDaLinha rotulo="Ano letivo">
+                        <Input
+                          aria-label={`Ano letivo do material ${indice + 1}`}
+                          type="number"
+                          min="1901"
+                          max="2155"
+                          required
+                          disabled={travado}
+                          value={item.anoLetivo}
+                          onChange={(e) => alterarItem(item.chave, 'anoLetivo', e.target.value)}
+                        />
+                      </CampoDaLinha>
+                      <CampoDaLinha rotulo="Quantidade">
+                        <Input
+                          aria-label={`Quantidade do material ${indice + 1}`}
+                          type="number"
+                          min={Math.max(1, item.entregue)}
+                          required
+                          value={item.quantidade}
+                          onChange={(e) => alterarItem(item.chave, 'quantidade', e.target.value)}
+                        />
+                      </CampoDaLinha>
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon"
-                        className="text-destructive"
+                        className="text-destructive max-md:order-first max-md:justify-self-end"
                         aria-label={`Remover material ${indice + 1}`}
                         disabled={travado || itens.length === 1}
                         onClick={() =>

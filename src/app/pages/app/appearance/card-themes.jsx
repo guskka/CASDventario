@@ -18,7 +18,7 @@ export default function CardThemes() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <div className="flex gap-8 w-full">
+    <div className="flex gap-8 w-full max-md:flex-col max-md:gap-4">
       <button className="w-full" onClick={() => setTheme("light")}>
         <Card
           className={`border-2 hover:border-primary transition-all ${theme === "light" ? "border-primary" : "border-transparent"}`}
