@@ -6,12 +6,9 @@ import LogotypeWhite from '../../../../assets/brand/casdventario-white-logotype.
 import { Link } from 'react-router-dom';
 import InputFloatingLabel from '../../../../components/ui/input-floating-label';
 import { Button } from '@/components/ui/button';
-import { useTheme } from '../../../../components/theme-provider';
-import { login } from '@/lib/api';
+import { login, salvarSessao } from '@/lib/api';
 
 export default function SignIn() {
-  const theme = useTheme();
-  const isDark = theme === 'dark';
   const navigate = useNavigate();
 
   // Guarda o que a pessoa digita nos campos.
@@ -28,11 +25,12 @@ export default function SignIn() {
     try {
       const usuario = await login(email, senha);
 
-      // Login OK. Ainda não temos token (JWT), então isso não é uma sessão
-      // segura de verdade — serve só pra testar o fluxo por enquanto.
-      sessionStorage.setItem('usuario', JSON.stringify(usuario));
+      // Login OK: guarda os dados do usuário e o token (JWT) para todas as abas
+      // deste navegador (item 36). Se outra conta estava aberta, ela é trocada
+      // nas outras abas também. O token vai em toda chamada à API (ver lib/api.js).
+      salvarSessao(usuario);
 
-      navigate('/usermanagement'); // troque pelo caminho real da tela principal, se for outro
+      navigate('/'); // página inicial: o Dashboard
     } catch (err) {
       setErro(err.message);
     } finally {
@@ -43,17 +41,13 @@ export default function SignIn() {
   return (
     <div className="h-screen flex flex-col font-geist">
       <div className="flex flex-1">
-        <aside className="flex items-center justify-center w-1/2 bg-primary">
-          <img
-            className="w-72 select-none"
-            src={LogoWhite}
-            alt="Logo CASDventário"
-          />
+        <aside className="flex items-center justify-center w-1/2 bg-primary max-md:hidden">
+          <img className="w-72 select-none" src={LogoWhite} alt="Logo CASDventário" />
         </aside>
         <main className="flex flex-1 items-center justify-center">
           <form
             onSubmit={handleSubmit}
-            className="flex flex-col w-full px-32 space-y-6"
+            className="flex flex-col w-full px-32 space-y-6 max-md:px-6"
           >
             <div className="flex flex-col space-y-3 items-center">
               <img
@@ -69,9 +63,7 @@ export default function SignIn() {
               <h2 className="text-center text-3xl font-bold">Entrar</h2>
             </div>
 
-            {erro && (
-              <p className="text-center text-sm text-destructive">{erro}</p>
-            )}
+            {erro && <p className="text-center text-sm text-destructive">{erro}</p>}
 
             <InputFloatingLabel
               text={'Email'}
@@ -90,22 +82,11 @@ export default function SignIn() {
             <p className="font-semibold text-primary underline active:text-foreground">
               <Link to={'/forgotpassword'}>Esqueceu a senha?</Link>
             </p>
-            <Button
-              type="submit"
-              variant="default"
-              className="py-5"
-              disabled={carregando}
-            >
+            <Button type="submit" variant="default" className="py-5" disabled={carregando}>
               {carregando ? 'Entrando...' : 'Entrar'}
             </Button>
-            <p className="text-center">
-              Não tem uma conta?{' '}
-              <Link
-                to={'/signup'}
-                className="font-semibold text-primary underline active:text-foreground"
-              >
-                Registre-se
-              </Link>
+            <p className="text-center text-sm text-muted-foreground">
+              Não tem uma conta? Peça a um Administrador Mestre para cadastrar você.
             </p>
           </form>
         </main>

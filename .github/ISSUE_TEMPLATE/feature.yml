@@ -1,13 +1,13 @@
 name: ✨ Feature
 description: Relate uma nova funcionalidade para a aplicação.
-title: "feat(): "
+title: 'feat(): '
 
 body:
   - type: markdown
     attributes:
       value: |
         Preencha os campos abaixo para entender a nova funcionalidade.
-        
+
   - type: textarea
     id: user-story
     attributes:

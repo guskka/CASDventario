@@ -27,7 +27,36 @@ export default defineConfig([
     settings: { react: { version: 'detect' } },
     rules: {
       'react/prop-types': 'off',
+      // Item 38: importar de '@phosphor-icons/react' carrega TODOS os ícones no
+      // modo de desenvolvimento (16,7 MB a cada vez que a página abre). Importe
+      // um ícone por vez, pelo nome sem "Icon" no fim do caminho.
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@phosphor-icons/react',
+              message:
+                "Importe um ícone por vez: import { XIcon } from '@phosphor-icons/react/dist/csr/X' (item 38).",
+            },
+          ],
+        },
+      ],
     },
+  },
+  {
+    // Componentes gerados pelo shadcn: exportam variantes/hooks junto dos
+    // componentes e importam React por padrão. Não vale editar o código gerado.
+    files: ['src/components/ui/**/*.{js,jsx}'],
+    rules: {
+      'react-refresh/only-export-components': 'off',
+      'no-unused-vars': ['error', { varsIgnorePattern: '^React$' }],
+    },
+  },
+  {
+    // Arquivos de configuração rodam no Node (ex: __dirname no vite.config.js).
+    files: ['*.config.js'],
+    languageOptions: { globals: globals.node },
   },
   {
     files: ['**/*.json'],

@@ -1,9 +1,14 @@
 import * as React from "react"
 import { Toast as ToastPrimitive } from "@base-ui/react/toast"
-import { cn } from "cn"
+import { cn } from "@/lib/utils"
 
 import { Button } from "@/components/ui/button"
-import { XIcon, CheckCircleIcon, InfoIcon, WarningIcon, XCircleIcon, SpinnerIcon } from "@phosphor-icons/react"
+import { XIcon } from "@phosphor-icons/react/dist/csr/X"
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle"
+import { InfoIcon } from "@phosphor-icons/react/dist/csr/Info"
+import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning"
+import { XCircleIcon } from "@phosphor-icons/react/dist/csr/XCircle"
+import { SpinnerIcon } from "@phosphor-icons/react/dist/csr/Spinner"
 
 const toast = ToastPrimitive.createToastManager()
 
@@ -43,9 +48,13 @@ function Toast({
       data-slot="toast"
       className={cn(
         "group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl border bg-popover text-popover-foreground shadow-lg will-change-transform outline-none select-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        "data-[type=success]:bg-green-500/15 data-[type=success]:text-green-500 data-[type=success]:border-green-500",
-        "data-[type=warning]:bg-yellow-500/15 data-[type=warning]:text-yellow-500 data-[type=warning]:border-yellow-500",
-        "data-[type=error]:bg-destructive/15 data-[type=error]:text-destructive data-[type=error]:border-destructive",
+        // 50% de transparência: a cor tinge a base do aviso (30%) e o conjunto fica com 50% de opacidade,
+        // para o texto colorido continuar legível. Pintar a cor pura a 50% derrubava o contraste.
+        // No tema claro, verde e amarelo usam o tom 700 no texto (o 500 ficava quase invisível no fundo claro).
+        // O desfoque (só nesses três, que são transparentes) embaça o que está atrás para o texto do aviso ficar nítido.
+        "data-[type=success]:bg-[color-mix(in_oklab,var(--color-green-500)_30%,var(--popover))]/50 data-[type=success]:text-green-700 dark:data-[type=success]:text-green-500 data-[type=success]:border-green-500 data-[type=success]:backdrop-blur-[3px]",
+        "data-[type=warning]:bg-[color-mix(in_oklab,var(--color-yellow-500)_30%,var(--popover))]/50 data-[type=warning]:text-yellow-700 dark:data-[type=warning]:text-yellow-500 data-[type=warning]:border-yellow-500 data-[type=warning]:backdrop-blur-[3px]",
+        "data-[type=error]:bg-[color-mix(in_oklab,var(--destructive)_30%,var(--popover))]/50 data-[type=error]:text-destructive data-[type=error]:border-destructive data-[type=error]:backdrop-blur-[3px]",
         "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
         "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
         "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",

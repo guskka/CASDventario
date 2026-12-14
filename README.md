@@ -32,22 +32,27 @@ A ONG distribui **kits** e realiza o **empréstimo de notebooks** a alunos, e es
   - [Pré-requisitos](#-pré-requisitos)
   - [Instalação](#-instalação)
 - [Como o sistema funciona](#-como-o-sistema-funciona)
-- [Estrutura de pastas](#-estrutura-de-pastas)
+- [Estrutura de pastas](#️-estrutura-de-pastas)
 - [Scripts disponíveis](#-scripts-disponíveis)
 - [Implantação](#-implantação)
 - [Construído com](#️-construído-com)
 - [Colaborando](#️-colaborando)
+- [Documentação](#-documentação)
 - [Autores](#️-autores)
 - [Licença](#-licença)
 
 ## ✨ Funcionalidades
 
-- 🔐 **Autenticação**: cadastro (*sign-up*) e login (*sign-in*) de usuários.
-- 👥 **Gerenciamento de usuários**: listagem em tabela com busca (rota `/usermanagement`).
-- 🎓 **Alunos**: cadastro dos alunos atendidos pela ONG.
-- 📦 **Remessas e estoque**: controle da entrada e do estoque de kits.
-- 🎁 **Entrega de kits** aos alunos.
-- 💻 **Notebooks**: cadastro, empréstimos e devoluções.
+- 🔐 **Acesso seguro**: login com sessão de 8 horas, convite por email para novos administradores e "esqueci minha senha". Não há cadastro aberto: só um Administrador Mestre cria contas.
+- 📊 **Dashboard**: resumo do estoque, dos notebooks e dos alunos, gráficos de kits entregues e de empréstimos por mês, empréstimos atrasados ou vencendo e as últimas entregas.
+- 👥 **Administradores** (só Mestre): convite, edição, inativação e o **histórico de alterações** (aba Logs), separado por área, com busca e o que mudou em cada registro.
+- 🙋 **Perfil**: nome, apelido, foto, troca de senha e desativação da própria conta.
+- 🎓 **Alunos**: cadastro, importação por planilha (Excel ou CSV), email institucional montado sozinho, inativação e "Ver histórico" de cada aluno.
+- 📦 **Remessas e estoque**: entrada de materiais (kits Poliedro, apostilas...), o saldo de cada um e a lista dos tipos de material.
+- 🎁 **Entrega de kits** como lista de chamada: marca quem recebeu, com baixa automática do estoque e entrega para a turma toda de uma vez.
+- 💻 **Notebooks**: cadastro com fotos e estado das peças, empréstimos, devoluções com checklist, manutenção e inativação com motivo.
+- 📄 **Relatórios em PDF e Excel**: cada lista exporta o que está na tela, e a janela "Gerar relatório..." deixa escolher filtros, período e colunas.
+- 📱 **Celular**: as telas se ajustam, e as listas viram cartões.
 - 🌗 **Tema claro/escuro** (*theme switcher*).
 
 ## 🏗️ Arquitetura
@@ -127,6 +132,8 @@ npm run dev
 
 Acesse o endereço exibido no terminal (por padrão, `http://localhost:5173`).
 
+> O frontend procura a API em `http://127.0.0.1:3333`. Se o backend estiver em outro endereço, crie um arquivo `.env` nesta pasta com `VITE_API_URL=http://endereco:porta` e reinicie o `npm run dev`.
+
 **Ordem de inicialização:**
 
 ```text
@@ -135,11 +142,11 @@ XAMPP (MariaDB)  →  Backend (API)  →  Frontend (npm run dev)
 
 ## 🧭 Como o sistema funciona
 
-1. **Cadastro e login**: o usuário cria a conta na página de *sign-up* e entra pela página de *sign-in*. Após autenticar, a sessão fica guardada no `sessionStorage` e o usuário é redirecionado para `/usermanagement`.
-2. **Gerenciamento de usuários**: a página administrativa lista os usuários vindos da API em uma tabela com campo de busca.
-3. **Remessas e estoque**: as remessas recebidas alimentam o estoque de kits.
-4. **Entrega de kits**: ao registrar uma entrega para um aluno, o estoque é atualizado automaticamente pelo backend.
-5. **Empréstimo de notebooks**: ao emprestar um notebook, seu status muda; na devolução, o checklist de estado é registrado e o status é atualizado novamente.
+1. **Acesso**: um Administrador Mestre cadastra a pessoa, que recebe um email para criar a própria senha. Depois ela entra pela página de *sign-in*; a sessão (com o token de 8 horas) fica no `localStorage`, vale para todas as abas do navegador, e a pessoa cai no **Dashboard** (`/`).
+2. **Administradores**: o Mestre lista, edita e desativa contas e acompanha o histórico de alterações. Administradores Básicos não veem essa tela.
+3. **Remessas e estoque**: cada remessa registra os materiais que chegaram e as quantidades, que somam no estoque.
+4. **Entrega de kits**: cada aluno recebe 1 unidade de cada material. Ao marcar um aluno na lista de chamada, o backend desconta do estoque (e recusa se não houver saldo ou se o aluno já recebeu).
+5. **Empréstimo de notebooks**: o empréstimo registra o checklist de saída e o notebook passa a "emprestado". Na devolução, o checklist de volta é registrado e o notebook volta a ficar disponível, ou vai para manutenção se voltou com dano.
 
 ## 🗂️ Estrutura de pastas
 
@@ -150,6 +157,13 @@ CASDventario/
 ├── .vscode/                # Configurações do editor
 ├── public/                 # Arquivos estáticos (logo, logotipo, favicon)
 ├── src/                    # Código-fonte da aplicação React
+│   ├── app/pages/          # Uma pasta por tela (auth/ = telas públicas, app/ = telas internas)
+│   ├── app/routes/         # Endereços das telas e proteção por login
+│   ├── components/         # Peças usadas por mais de uma tela (tabela, janelas, botões)
+│   ├── components/ui/      # Componentes do shadcn/ui (gerados pela ferramenta)
+│   ├── lib/                # Regras e funções comuns (relatórios, datas, fotos...)
+│   └── lib/api/            # Todas as chamadas à API, um arquivo por assunto
+├── .git-blame-ignore-revs  # Commit de formatação que o "blame" deve pular
 ├── .gitignore
 ├── .prettierignore
 ├── .prettierrc
@@ -169,6 +183,15 @@ CASDventario/
 |---|---|
 | `npm run dev` | Inicia o servidor de desenvolvimento (Vite) |
 | `npm run build` | Gera a build de produção |
+| `npm run preview` | Abre a build de produção localmente, para conferir |
+| `npm run apresentar` | Gera a build e já a abre em `http://localhost:4173`. Use em apresentações ou num computador com pouca memória: as telas ficam de 2 a 3 vezes mais rápidas e cada aba gasta menos memória que no `npm run dev` |
+| `npm run lint` | Verifica o código e os `.md` com o ESLint (precisa dar 0 erros) |
+| `npm run format` | Formata o código com o Prettier |
+| `npm run format:check` | Só confere se o código está formatado, sem mudar nada |
+
+> **Desempenho no `npm run dev`:**
+> - **Ícones:** importe um ícone por vez (`import { XIcon } from '@phosphor-icons/react/dist/csr/X'`). Importar de `'@phosphor-icons/react'` traz todos os 3.000 ícones (16,7 MB) a cada vez que a página abre, e o lint recusa.
+> - **Memória do Vite:** quando o terminal mostrar "dependencies optimized", o servidor de desenvolvimento pode passar de 1 GB. Feche e rode `npm run dev` de novo uma vez: ele volta para uns 300 MB.
 
 ## 📦 Implantação
 
@@ -178,7 +201,7 @@ Para gerar a versão de produção do frontend:
 npm run build
 ```
 
-Os arquivos estáticos otimizados são gerados na pasta `dist/` e podem ser publicados em qualquer servidor web. Em produção, o frontend precisa conseguir acessar a API do `CASDventario-Backend`, que por sua vez depende do banco de dados MariaDB em execução.
+Os arquivos estáticos otimizados são gerados na pasta `dist/` e podem ser publicados em qualquer servidor web. O endereço da API entra na build: se ela não estiver em `http://127.0.0.1:3333`, defina `VITE_API_URL` **antes** de rodar o `npm run build`. Em produção, o frontend precisa conseguir acessar a API do `CASDventario-Backend`, que por sua vez depende do banco de dados MariaDB em execução.
 
 ## 🛠️ Construído com
 
@@ -205,9 +228,16 @@ Contribuições da equipe seguem este fluxo:
    refactor(server): remove server/API/server.js
    ```
 
-3. Abra um **Pull Request** para a `main` e aguarde a revisão de outro integrante.
+3. Antes de cada commit, rode `npm run format` e `npm run lint` (0 erros).
+4. Abra um **Pull Request** para a `main` e aguarde a revisão de outro integrante.
 
 Tarefas maiores são registradas por meio dos templates de *issue* disponíveis em `.github/ISSUE_TEMPLATE`.
+
+O commit que formatou todo o código de uma vez está no arquivo `.git-blame-ignore-revs`. O GitHub já o ignora ao mostrar quem mudou cada linha ("blame"). No terminal, use `git config blame.ignoreRevsFile .git-blame-ignore-revs` uma vez.
+
+## 📚 Documentação
+
+Os documentos do projeto inteiro ficam na pasta `docs/` do repositório `CASDventario-Backend` (privado): o inventário de todas as rotas da API e de qual tela chama cada uma, o plano e o histórico do que foi feito, os requisitos e casos de teste do TCC e os protótipos de tela.
 
 ## ✒️ Autores
 

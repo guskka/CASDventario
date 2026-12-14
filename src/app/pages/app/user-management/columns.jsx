@@ -2,18 +2,19 @@
 
 import { createColumnHelper } from '@tanstack/react-table';
 
-import { DataTable } from './data-table';
+import { DataTable } from '@/components/data-table';
 
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
-import { ArrowsDownUpIcon } from '@phosphor-icons/react';
-
 import EditAdminDialog from './components/edit-admin-dialog';
+import InativarAdminDialog from './components/inativar-admin-dialog';
+import ExcluirAdminDialog from './components/excluir-admin-dialog';
+import { usuarioLogado } from '@/lib/api';
+import { urlAvatar } from '@/lib/avatar';
 
 const columnHelper = createColumnHelper();
 
-export const columns = columnHelper.columns([
+const columns = columnHelper.columns([
   columnHelper.accessor('id', {
     header: 'ID',
 
@@ -23,17 +24,16 @@ export const columns = columnHelper.columns([
   columnHelper.accessor('name', {
     header: 'Nome',
 
-    cell: ({ getValue }) => {
+    cell: ({ getValue, row }) => {
       const name = getValue();
 
-      const avatarUrl = `https://api.dicebear.com/10.x/shadows/svg?seed=${encodeURIComponent(
-        name
-      )}`;
+      // Foto de perfil, se a pessoa enviou uma; senão, o avatar automático.
+      const avatarUrl = urlAvatar(name, row.original.foto);
 
       return (
         <div className="flex items-center gap-4">
           <img
-            className="w-8 h-8 rounded-full"
+            className="w-8 h-8 rounded-full object-cover"
             src={avatarUrl}
             alt={`Avatar de ${name}`}
           />
@@ -55,15 +55,13 @@ export const columns = columnHelper.columns([
 
     cell: ({ row }) => {
       const variantMap = {
-        ATIVO: "default",
-        PENDENTE: "outline",
-        INATIVO: "destructive"
-      }
+        ATIVO: 'default',
+        PENDENTE: 'outline',
+        INATIVO: 'muted', // etiqueta cinza
+      };
 
-      return (
-        <Badge variant={variantMap[row.original.status]}>{row.original.status}</Badge>
-      )
-    }
+      return <Badge variant={variantMap[row.original.status]}>{row.original.status}</Badge>;
+    },
   }),
 
   columnHelper.accessor('role', {
@@ -76,13 +74,22 @@ export const columns = columnHelper.columns([
     id: 'actions',
 
     meta: {
-      className: 'w-15',
+      className: 'w-24',
     },
 
+    // "Inativar" não aparece na própria linha nem em quem já está inativo.
+    // Em quem está inativo aparece "Excluir de vez" (item 16c; esta tela é só do Mestre).
     cell: ({ row }) => {
+      const ehVoceMesmo = usuarioLogado()?.id_usuario === row.original.id;
       return (
-        <div>
+        <div className="flex">
           <EditAdminDialog user={row.original} />
+          {!ehVoceMesmo &&
+            (row.original.status === 'INATIVO' ? (
+              <ExcluirAdminDialog user={row.original} />
+            ) : (
+              <InativarAdminDialog user={row.original} />
+            ))}
         </div>
       );
     },
@@ -94,10 +101,19 @@ export default function UsersDataTable({ users, filterValue, sorting, onSortingC
     <DataTable
       columns={columns}
       data={users}
-      pageSize={5}
+      chaveLinhas="administradores"
       filterValue={filterValue}
       sorting={sorting}
       onSortingChange={onSortingChange}
+      cartao={CARTAO_ADMIN}
     />
   );
 }
+
+// No celular (item 40): nome e status no topo, email e cargo no meio.
+const CARTAO_ADMIN = {
+  titulo: 'name',
+  selo: 'status',
+  detalhes: ['id', 'email', 'role'],
+  acoes: 'actions',
+};
